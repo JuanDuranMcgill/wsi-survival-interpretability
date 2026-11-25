@@ -55,6 +55,7 @@ create table if not exists kv(k text primary key, v text);"""
 
 def init_ledger():
     c = db(); c.execute("pragma journal_mode=wal"); c.executescript(SCHEMA)
+    if "mpp" not in [r[1] for r in c.execute("pragma table_info(slides)")]: c.execute("alter table slides add column mpp text")
     with txn() as c:
         for r in csv.DictReader(open(ORDER)):
             c.execute("insert or ignore into slides(idx,file_id,file_name,patient,type,size,md5,state) values (?,?,?,?,?,?,?,'pending')",
@@ -205,7 +206,8 @@ def write_status(commit=False):
     L += [f"- {r['idx']} {r['file_name'][:23]} state={r['state']} dl={r['dl_attempts']} proc={r['proc_attempts']}: {r['error']}" for r in errs]
     L += ["", "## Checks", "",
           "- 20-slide check (2026-11-22 00:45): all 20 output files open with the expected shapes (`uni2` N x 1536, `conch` N x 512 with norm 1.0000, `conch_probs` N x 9, `conch_probs8` N x 8, `coords` N x 2 int32), all float16, no non-finite values. Speed 2.94 s per 1,000 tiles (processing test 2.96), 350 tiles/s on slides with at least 20,000 tiles (test 346), GPU 97.6%, 4,138 bytes per tile (test 4,122). No fix needed; the run continued.",
-          "- Restart test (2026-11-22): the download service was restarted mid-run; in-flight downloads resumed from their partial files (see Errors for any that did not)."]
+          "- Restart test (2026-11-22): the download service was restarted mid-run; in-flight downloads resumed from their partial files (see Errors for any that did not).",
+          "- **Crash and fix (2026-11-23 07:55):** the GPU service was killed (exit 137, out of memory) on slide 813, TCGA-5P-A9KC (KIRP, 3.7 GB): a Mirax scan converted to SVS with a single level, 190,464 x 251,630 px at 0.11 um/px. Making its 1/32 thumbnail decodes the whole level (over 180 GB of RAM), and the full-resolution tissue mask alone is 48 GB. I stopped the service (no other slide was affected) and changed three things: (1) the tile grid is now computed band by band from the small mask, with no full-resolution mask; identical coordinates on 10 test slides; (2) a slide whose thumbnail would need more than 2 gigapixels from one level is skipped and marked failed with the reason, for Juan to decide (it is also at a different scale: a 256 px tile is 28 um, not about 64 um); (3) a crash now counts as a processing attempt, so a slide that kills the process cannot loop forever. Each slide's mpp is now recorded in the ledger and in the output `meta` (slides done before this have no mpp in the ledger)."]
     L += ["", "## Choices made unattended", "",
           "- Downloads land on the fast scratch disk (`/data/scratch/juan/pancan_slides/_inbox`), where the tile loaders read them, and move to `/data/storage/juan/pancan_slides/<type>/` after processing. `/data/storage` is not read during the run, as the storage rule requires. When `/data/storage` has under 300 GB free the slide stays in `/data/scratch/juan/pancan_slides/<type>/`; the ledger column `raw_loc` says where each slide is.",
           "- `/data/storage` had 6.5 TB free at the start (df shows 6.0 TiB) against 7.15 TB of slides, and 300 GB is kept free, so about 0.9 TB of slides will stay on scratch.",
@@ -231,7 +233,9 @@ def process_service():
     with txn() as c:
         for r in c.execute("select * from slides where state='processing'").fetchall():
             if os.path.exists(out_path(r)): c.execute("update slides set state='done', t_done=? where idx=?", (now(), r["idx"]))
-            else: c.execute("update slides set state='downloaded' where idx=?", (r["idx"],))
+            elif r["proc_attempts"] >= MAX_PROC:     # it crashed the process on every attempt
+                c.execute("update slides set state='failed_process', error=? where idx=?", (f"process: crashed the process {r['proc_attempts']} times", r["idx"]))
+            else: c.execute("update slides set state='downloaded', error=coalesce(error, 'process: interrupted (crash or restart)') where idx=?", (r["idx"],))
     for dp, _, fs in os.walk(FEAT):
         for f in fs:
             if f.endswith(".tmp"): os.remove(os.path.join(dp, f))
@@ -266,7 +270,7 @@ def process_service():
             log("PAUSE: /data/processed nearly full"); time.sleep(300); continue
         with txn() as c:
             r = c.execute("select * from slides where state='downloaded' order by idx limit 1").fetchone()
-            if r: c.execute("update slides set state='processing' where idx=?", (r["idx"],))
+            if r: c.execute("update slides set state='processing', proc_attempts=proc_attempts+1 where idx=?", (r["idx"],))
         if r is None:
             if db().execute("select count(*) from slides where state in ('pending','downloading','downloaded','processing')").fetchone()[0] == 0:
                 write_status(); log("all slides finished"); return 0
@@ -274,8 +278,8 @@ def process_service():
         try:
             process_one(r)
         except Exception as e:
-            a = r["proc_attempts"] + 1; msg = f"process: {type(e).__name__}: {e}"[:300]
-            upd(r["idx"], state="failed_process" if a >= MAX_PROC else "downloaded", proc_attempts=a, error=msg)
+            a = r["proc_attempts"] + 1; msg = f"process: {type(e).__name__}: {e}"[:400]     # already counted at claim
+            upd(r["idx"], state="failed_process" if (a >= MAX_PROC or isinstance(e, SkipSlide)) else "downloaded", error=msg)
             log("process failed", r["file_name"], msg); log(traceback.format_exc())
             if "CUDA" in msg or "cuda" in msg: log("CUDA error: exiting for a clean restart"); sys.exit(3)
 
@@ -301,16 +305,34 @@ def wait_gpu():
     p = now() - t; PAUSED = False; kv_set("gpu_paused_since", ""); kv_set("gpu_pause_total_s", float(kv_get("gpu_pause_total_s", 0)) + p)
     log(f"RESUME after {p:.0f}s"); return p
 
+class SkipSlide(Exception):
+    """A slide the pipeline cannot process safely; marked failed at once, not retried."""
+
+THUMB_MAX_PX = 2e9   # get_thumbnail reads one whole pyramid level; above this (8 GB as RGBA) the slide is skipped
+
 def tiling(path):
+    """Same tile selection as the tested pipeline (Otsu mask on a 1/32 thumbnail, nearest-neighbour upscale, tile kept
+    if more than 20% tissue), computed band by band from the small mask instead of building the full-resolution mask
+    (which needs W x H bytes, 48 GB for the largest slide). Checked identical on 10 slides (2026-11-23)."""
     t = now(); s = OpenSlide(path); W, H = s.level_dimensions[0]
-    mag = s.properties.get("aperio.AppMag"); thumb = s.get_thumbnail((W // 32, H // 32)).convert("RGB"); s.close()
+    mag = s.properties.get("aperio.AppMag"); mpp = s.properties.get("openslide.mpp-x")
+    lv = s.get_best_level_for_downsample(max(W / (W // 32), H / (H // 32))); lw, lh = s.level_dimensions[lv]
+    if lw * lh > THUMB_MAX_PX:
+        msg = (f"thumbnail would read {lw}x{lh} px from level {lv} of {len(s.level_dimensions)} "
+               f"(slide {W}x{H}, mpp {mpp}, AppMag {mag}): no usable pyramid; skipped to protect memory")
+        s.close(); raise SkipSlide(msg)
+    thumb = s.get_thumbnail((W // 32, H // 32)).convert("RGB"); s.close()
     g = cv2.cvtColor(np.array(thumb), cv2.COLOR_RGB2GRAY); _, m = cv2.threshold(g, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    mask = cv2.resize(cv2.bitwise_not(m), (W, H), interpolation=cv2.INTER_NEAREST); coords = []
+    sm = cv2.bitwise_not(m) > 0; h, w = sm.shape
+    # OpenCV INTER_NEAREST source index: min(floor(x * (1 / (dst / src))), src - 1)
+    xs = np.minimum(np.floor(np.arange(W, dtype=np.float64) * (1.0 / (W / w))).astype(np.int64), w - 1)
+    ys = np.minimum(np.floor(np.arange(H, dtype=np.float64) * (1.0 / (H / h))).astype(np.int64), h - 1)
+    x0 = np.arange(0, W, TILE); widths = np.minimum(TILE, W - x0); coords = []
     for y in range(0, H, TILE):
-        for x in range(0, W, TILE):
-            pm = mask[y:y + TILE, x:x + TILE]
-            if pm.size and np.mean(pm > 0) > (1 - THR): coords.append((x, y))
-    return np.array(coords, dtype=np.int64).reshape(-1, 2), {"tiling_s": now() - t, "width": W, "height": H, "app_mag": mag}
+        band = sm[ys[y:y + TILE]][:, xs]
+        frac = np.add.reduceat(band.sum(0, dtype=np.int64), x0) / (band.shape[0] * widths)
+        coords += [(int(x), y) for x in x0[frac > (1 - THR)]]
+    return np.array(coords, dtype=np.int64).reshape(-1, 2), {"tiling_s": now() - t, "width": W, "height": H, "app_mag": mag, "mpp": mpp}
 
 class Tiles:
     """Dataset (duck-typed for torch DataLoader): one read per tile, both transforms applied to that image."""
@@ -365,12 +387,12 @@ def process_one(r):
         and o["conch_probs8"].shape == (k, 8) and all(o[x].dtype == torch.half for x in ("uni2", "conch", "conch_probs", "conch_probs8")), "bad output shapes or dtypes"
     assert all(bool(torch.isfinite(o[x]).all()) for x in ("uni2", "conch", "conch_probs", "conch_probs8")), "non-finite values"
     o["meta"] = {"file_id": r["file_id"], "file_name": r["file_name"], "type": r["type"], "tile": TILE, "level": 0, "threshold": THR,
-                 "width": tm["width"], "height": tm["height"], "app_mag": tm["app_mag"], "n_tiles": k, "dtype": "float16"}
+                 "width": tm["width"], "height": tm["height"], "app_mag": tm["app_mag"], "mpp": tm["mpp"], "n_tiles": k, "dtype": "float16"}
     final = out_path(r); os.makedirs(os.path.dirname(final), exist_ok=True); tmp = final + ".tmp"; t = now()
     with open(tmp, "wb") as f: torch.save(o, f); f.flush(); os.fsync(f.fileno())
     os.replace(tmp, final); save_s = now() - t
     upd(r["idx"], state="done", tiles=k, tiling_s=tm["tiling_s"], embed_s=res["embed_s"], pause_s=res["pause_s"], tiles_per_s=n / res["embed_s"],
-        gpu_util=res["gpu_util"], save_s=save_s, out_bytes=os.path.getsize(final), t_done=now(), app_mag=tm["app_mag"], error=None)
+        gpu_util=res["gpu_util"], save_s=save_s, out_bytes=os.path.getsize(final), t_done=now(), app_mag=tm["app_mag"], mpp=tm["mpp"], error=None)
     log(f"done {r['idx']} {r['type']} {r['file_name'][:23]} tiles={k} tiling={tm['tiling_s']:.1f}s embed={res['embed_s']:.0f}s ({n/res['embed_s']:.0f} t/s) "
         f"gpu={res['gpu_util'] or 0:.0f}% pause={res['pause_s']:.0f}s out={os.path.getsize(final)/1e6:.0f}MB")
 
