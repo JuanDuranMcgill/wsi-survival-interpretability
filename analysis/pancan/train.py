@@ -31,6 +31,7 @@ sys.path.insert(0, str(ROOT / "analysis"))
 from abmil_compartment_shapley import GatedABMIL  # noqa: E402
 from region_ablation import IPGGraphFormer, normalize_xy, set_seed  # noqa: E402
 
+from analysis.pancan.fusion import FUSION_KINDS, drop_compartments, make_fusion  # noqa: E402
 from analysis.pancan.metrics import cindex_within, cox_loss_stratified  # noqa: E402
 from analysis.pancan.splits import site_rounds, type_batches  # noqa: E402
 
@@ -93,6 +94,8 @@ def make_model(kind, R):
         from analysis.pancan.model import PancanFormer
         g, c = GRAPH_KINDS[kind]
         return PancanFormer(num_regions=R, use_graph=g, use_ctx=c)
+    if kind in FUSION_KINDS:
+        return make_fusion(kind, R)
     return IPGGraphFormer(num_regions=R) if kind == "ours" else GatedABMIL()
 
 
@@ -101,7 +104,7 @@ def risks_of(model, kind, feats, pos, device, train, extras=None):
         if extras is None or extras["A"][0] is None and extras["ctx"][0] is None:
             raise ValueError(f"{kind} needs graph and context bags (bags.py <variant> ctx; train.py --bags _ctx)")
         return model.forward_batch(feats, pos, extras["A"], extras["ctx"])
-    if kind == "ours":
+    if kind == "ours" or kind in FUSION_KINDS:
         return model.forward_batch(feats, pos)
     return torch.stack([model.forward_bag(f, device, ABMIL_MAX_TILES if train else None) for f in feats])
 
@@ -114,12 +117,13 @@ def optimiser(model, kind, steps_per_epoch, epochs, rw_lr=1e-3, beta_lr=None):
     where they stay within 1.00 +- 0.01, so the graph is a fixed H + AH + A2H + A3H)."""
     if kind == "abmil":
         return torch.optim.AdamW(model.parameters(), lr=1e-4, weight_decay=1e-4), None
-    special = {"region_weights"} | ({n for n, _ in model.named_parameters() if n.startswith("beta.")}
-                                    if beta_lr is not None else set())
-    groups = [{"params": [p for n, p in model.named_parameters() if n not in special], "weight_decay": 1e-3},
-              {"params": [model.region_weights], "lr": rw_lr, "weight_decay": 0.0}]
+    fast = model.fast_params() if hasattr(model, "fast_params") else [model.region_weights]  # fusion models: gates
+    slow = list(model.beta) if beta_lr is not None else []
+    special = {id(p) for p in fast + slow}
+    groups = [{"params": [p for p in model.parameters() if id(p) not in special], "weight_decay": 1e-3},
+              {"params": fast, "lr": rw_lr, "weight_decay": 0.0}]
     if beta_lr is not None:
-        groups.append({"params": list(model.beta), "lr": beta_lr, "weight_decay": 0.0})
+        groups.append({"params": slow, "lr": beta_lr, "weight_decay": 0.0})
     opt = torch.optim.AdamW(groups, lr=3e-5)
     warm = min(3, max(epochs - 1, 1)) * steps_per_epoch
     total = max(epochs * steps_per_epoch - warm, 1)
@@ -138,9 +142,20 @@ def predict(model, kind, loader, device):
     return np.concatenate(out)
 
 
+def stated_weights(model, kind):
+    """The compartment shares the model states: the paper's normalised region weights, or a fusion model's own."""
+    if kind in FUSION_KINDS:
+        return model.stated_weights()
+    w = torch.relu(model.region_weights) + 0.01
+    return w / w.sum()
+
+
 def train_round(kind, R, train_table, oob_table, out_dir, epochs, device, batch_size=32, workers=8, seed=0,
-                rw_lr=1e-3, beta_lr=None):
+                rw_lr=1e-3, beta_lr=None, comp_drop=0.0, aux_weight=0.5):
+    """comp_drop: compartment dropout in training (fusion.drop_compartments). aux_weight: fusion models' deep
+    supervision, the mean Cox loss of their experts alone."""
     set_seed(seed)
+    gen = torch.Generator().manual_seed(seed)
     out_dir.mkdir(parents=True, exist_ok=True)
     model = make_model(kind, R).to(device)
     sampler = TypeBatchSampler(train_table["type"].values, batch_size, seed)
@@ -156,13 +171,19 @@ def train_round(kind, R, train_table, oob_table, out_dir, epochs, device, batch_
                 if sched is not None:
                     sched.step()
                 continue
+            if comp_drop > 0:
+                feats = drop_compartments(feats, comp_drop, gen)
             r = risks_of(model, kind, feats, pos, device, train=True, extras=ex)
-            loss = cox_loss_stratified(r, torch.tensor(t, dtype=torch.float32, device=device),
-                                       torch.tensor(e, dtype=torch.float32, device=device), ty)
+            tt = torch.tensor(t, dtype=torch.float32, device=device)
+            ee = torch.tensor(e, dtype=torch.float32, device=device)
+            loss = cox_loss_stratified(r, tt, ee, ty)
             if kind == "ours" or kind in GRAPH_KINDS:
-                w = torch.relu(model.region_weights) + 0.01
-                w = w / w.sum()
+                w = stated_weights(model, kind)
                 loss = loss + 1e-3 * (-(w * torch.log(w + 1e-8)).sum())
+            if kind in FUSION_KINDS:
+                aux = model.last_aux
+                loss = loss + model.penalty() + aux_weight * sum(
+                    cox_loss_stratified(aux[:, j], tt, ee, ty) for j in range(aux.size(1))) / aux.size(1)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step()
@@ -173,9 +194,8 @@ def train_round(kind, R, train_table, oob_table, out_dir, epochs, device, batch_
         c = cindex_within(oob_table["pfi_time"].values, oob_table["pfi_event"].values, p, oob_table["type"].values)
         risk.append(p)
         cidx.append(c)
-        if kind == "ours" or kind in GRAPH_KINDS:
-            w = torch.relu(model.region_weights.detach().cpu()) + 0.01
-            weights.append((w / w.sum()).numpy())
+        if kind == "ours" or kind in GRAPH_KINDS or kind in FUSION_KINDS:
+            weights.append(stated_weights(model, kind).detach().cpu().numpy())
         torch.save(model.state_dict(), out_dir / f"epoch_{ep:02d}.pt")
         print(f"  epoch {ep}/{epochs} loss={tot / max(nb, 1):.4f} OOB within-type C={c:.4f}", flush=True)
     np.savez(out_dir / "oob.npz", patient=np.asarray(oob_table["patient"], dtype=str),
@@ -210,7 +230,7 @@ def run_table(meta):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", choices=["ours", "abmil", *GRAPH_KINDS], required=True)
+    ap.add_argument("--model", choices=["ours", "abmil", *GRAPH_KINDS, *FUSION_KINDS], required=True)
     ap.add_argument("--bags", default="", help="bag folder suffix, e.g. _ctx for graph and context bags")
     ap.add_argument("--variant", choices=["main", "stroma"], required=True)
     ap.add_argument("--rounds", default=f"0:{N_ROUNDS}")
@@ -224,9 +244,10 @@ def main(argv=None):
     ap.add_argument("--tag", default="", help="run folder name instead of the subset name")
     ap.add_argument("--rw-lr", type=float, default=1e-3, help="learning rate of the region weights (1e-3 = paper)")
     ap.add_argument("--beta-lr", type=float, default=None, help="learning rate of the graph hop weights (none = paper)")
+    ap.add_argument("--comp-drop", type=float, default=0.0, help="compartment dropout in training (0 = paper)")
     a = ap.parse_args(argv)
     meta = {"variant": a.variant, "subset": a.subset, "outcome": a.outcome, "bags": a.bags, "rw_lr": a.rw_lr,
-            "beta_lr": a.beta_lr}
+            "beta_lr": a.beta_lr, "comp_drop": a.comp_drop}
     run_dir = Path(a.out) / a.variant / a.model / (a.tag or a.subset)
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "meta.json").write_text(json.dumps(meta))
@@ -246,7 +267,7 @@ def main(argv=None):
         print(f"round {r}: train {len(train_t)} ({train_t['pfi_event'].sum()} events), "
               f"OOB {len(oob_t)} ({oob_t['pfi_event'].sum()} events)", flush=True)
         train_round(a.model, R, train_t, oob_t, out, a.epochs, a.device, a.batch_size, a.workers, seed=r,
-                    rw_lr=a.rw_lr, beta_lr=a.beta_lr)
+                    rw_lr=a.rw_lr, beta_lr=a.beta_lr, comp_drop=a.comp_drop)
 
 
 if __name__ == "__main__":

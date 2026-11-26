@@ -29,20 +29,23 @@ from region_shapley import (aggregate, cache_region_embeddings, coalition_risks,
                             interaction_from_table, shapley_from_table)
 
 from analysis.pancan.metrics import best_mean_epoch, cindex_within  # noqa: E402
-from analysis.pancan.train import GRAPH_KINDS, BagDataset, collate, make_model, risks_of  # noqa: E402
+from analysis.pancan.fusion import FUSION_KINDS  # noqa: E402
+from analysis.pancan.train import GRAPH_KINDS, BagDataset, collate, make_model, risks_of, stated_weights  # noqa: E402
 
 
 @torch.no_grad()
 def cache_embeddings(model, kind, loader, device):
     """region_shapley.cache_region_embeddings for any of the run's models: graph and context models embed each
     compartment with their kNN graph and tissue context, and the full risk is the trained model's own."""
-    if kind not in GRAPH_KINDS:
+    if kind not in GRAPH_KINDS and kind not in FUSION_KINDS:
         return cache_region_embeddings(model, loader, device)
     model.eval()
     E, T, Ev, R_full = [], [], [], []
     for feats, pos, t, e, _, ex in loader:
         risk = risks_of(model, kind, feats, pos, device, train=False, extras=ex)
-        for si in range(len(feats)):
+        if kind in FUSION_KINDS:
+            E.extend(model.embed(feats, pos).cpu())
+        for si in range(len(feats) if kind in GRAPH_KINDS else 0):
             E.append(torch.stack([torch.zeros(model.d_model, device=device) if f is None else
                                   model.bag(f, pos[si][ri], ex["A"][si][ri], ex["ctx"][si][ri], ri)
                                   for ri, f in enumerate(feats[si])]).cpu())
@@ -50,6 +53,20 @@ def cache_embeddings(model, kind, loader, device):
         T.extend(np.asarray(t).tolist())
         Ev.extend(np.asarray(e).tolist())
     return torch.stack(E), np.array(T), np.array(Ev), np.array(R_full)
+
+
+@torch.no_grad()
+def fusion_coalitions(model, E, device, chunk=4096):
+    """coalition_risks for the fusion models (analysis/pancan/fusion.py): their own fuse() with the removed
+    compartments zeroed. (2^R, n), bit r set = compartment r kept."""
+    model.eval()
+    n, R, _ = E.shape
+    out = np.zeros((1 << R, n), dtype=np.float64)
+    for mask in range(1 << R):
+        keep = torch.tensor([(mask >> r) & 1 == 1 for r in range(R)], device=device)
+        out[mask] = torch.cat([model.fuse(E[s:s + chunk].to(device), keep)[0].cpu()
+                               for s in range(0, n, chunk)]).numpy()
+    return out
 
 
 def shapley_round(round_dir, table, R, out_dir, device="cpu", *, epoch, kind="ours"):
@@ -62,7 +79,7 @@ def shapley_round(round_dir, table, R, out_dir, device="cpu", *, epoch, kind="ou
     model.to(device).eval()
     loader = DataLoader(BagDataset(oob), batch_size=16, shuffle=False, collate_fn=collate)
     E, times, events, risk_full = cache_embeddings(model, kind, loader, device)
-    tab = coalition_risks(model, E, device)
+    tab = fusion_coalitions(model, E, device) if kind in FUSION_KINDS else coalition_risks(model, E, device)
     full = (1 << R) - 1
     head_check = float(np.max(np.abs(tab[full] - risk_full)))
     if head_check > 1e-3:
@@ -73,7 +90,7 @@ def shapley_round(round_dir, table, R, out_dir, device="cpu", *, epoch, kind="ou
     I_loc = interaction_from_table(tab, R)
     share = np.abs(phi_loc) / np.maximum(np.abs(phi_loc).sum(0, keepdims=True), 1e-12)
     risk_sd = float(np.std(risk_full)) or 1.0
-    w = torch.relu(model.region_weights.detach().cpu()) + 0.01
+    w = stated_weights(model, kind).detach().cpu()
     rnd = int(round_dir.name.split("_")[1])
     rec = {"round": rnd, "epoch": epoch, "best_epoch": epoch, "epoch_rule": "best mean within-type OOB C over rounds",
            "kind": kind, "n_oob": len(oob), "oob_events": int(events.sum()),
@@ -107,7 +124,7 @@ def main(argv=None):
     variant, subset = meta["variant"], run.name
     comps = torch.load(table["bag"].iat[0], map_location="cpu", weights_only=False)["compartments"]
     kind = run.parent.name
-    if kind != "ours" and kind not in GRAPH_KINDS:
+    if kind != "ours" and kind not in GRAPH_KINDS and kind not in FUSION_KINDS:
         raise SystemExit(f"check I needs the paper's model or a graph/context model, not {kind}")
     rounds = [rd for rd in sorted(run.glob("round_*")) if (rd / "oob.npz").exists()]
     epoch = best_mean_epoch([np.load(rd / "oob.npz")["cindex"] for rd in rounds]) + 1
