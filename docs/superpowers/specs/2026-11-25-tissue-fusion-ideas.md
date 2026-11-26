@@ -37,3 +37,13 @@ mine.
 - For each: within-type OOB C-index, the stated weights, check I (Shapley on the 5 rounds), and whether
   faithful would pass.
 - Winners get all 20 rounds and checks I and R.
+
+## Added 2026-11-26, after the first screens
+The first screens showed why the experts were not faithful: the mix expert carries stroma (its share 24%, stated
+19%), and an expert's Shapley value is measured from its output on a zeroed embedding, an arbitrary point that
+differs per expert. Calibrated experts (`TissueExpertsCal`) remove both causes, as a model design rather than a
+change to the check: each term is exactly 0 when its tissue is absent or removed (the same zero embedding the
+model already gets for a slide without that tissue), centred over the slides that have it, and scaled to mean
+|z| = 1. The gate is then each term's share of the risk, and the exact Shapley value is the term itself (plus half
+of each pair term). The mix is a set of calibrated pair terms (two tissues together), started small and paid for,
+so a pair is used only when it beats the single tissues. Screens: experts_cal, experts_calpair (s5_rw1e-2).
