@@ -23,6 +23,10 @@ TissueGAM      risk = s * (sum_k a_k z_k + sum_{k<l} b_kl z_kl): z_k standardise
                standardised pair effects f_kl(E_k, E_l), a = softmax over compartments, b sparse (L1). Shapley
                values of this model are each main effect plus half of each pair effect, so it is faithful by
                design. Stated weight of k: a_k + sum_l |b_kl| / 2, normalised.
+TissueExpertsCal  (2026-11-26) the experts made faithful by construction: every term is 0 when its compartment is
+               absent or removed, centred over the slides that have it and scaled to mean |z| = 1, so the gate is
+               each term's share of the risk and the Shapley value is known exactly. experts_cal: single tissues
+               only; experts_calpair: plus one calibrated term per pair of tissues (the mix), split half-half.
 """
 import sys
 from itertools import combinations
@@ -155,8 +159,103 @@ class TissueGAM(_FusionBase):
         return [self.region_weights, self.pair_weights, self.log_scale]
 
 
+class _Calibrate(nn.Module):
+    """Centre each column over the slides where its term is present (mean 0 there) and scale it by its mean absolute
+    value over all slides (mean |z| = 1); a term that is absent is exactly 0. Training uses the batch (gradients
+    flow through the centre and scale, so a term cannot grow its share by growing its values); eval and a batch of
+    one use running estimates."""
+
+    def __init__(self, m, momentum=0.1):
+        super().__init__()
+        self.momentum = momentum
+        self.register_buffer("centre", torch.zeros(m))
+        self.register_buffer("scale", torch.ones(m))
+
+    def forward(self, x, present):
+        p = present.to(x.dtype)
+        if self.training and x.size(0) > 1:
+            n_present = p.sum(0)
+            centre = (x * p).sum(0) / n_present.clamp_min(1)
+            c = p * (x - centre)
+            scale = c.abs().mean(0).clamp_min(1e-6)
+            with torch.no_grad():
+                seen = n_present > 0
+                self.centre[seen] = (1 - self.momentum) * self.centre[seen] + self.momentum * centre.detach()[seen]
+                self.scale[seen] = (1 - self.momentum) * self.scale[seen] + self.momentum * scale.detach()[seen]
+            return c / scale
+        return p * (x - self.centre) / self.scale
+
+
+class TissueExpertsCal(_FusionBase):
+    """Calibrated tissue experts: risk = s * (sum_k g_k z_k [+ sum_pairs g_kl z_kl]), one softmax gate g over all
+    terms. Each term is calibrated (_Calibrate): 0 when its compartment (or either member of its pair) is absent or
+    removed, mean 0 over the slides that have it, mean |z| = 1. So the gate is each term's share of the risk, and the
+    exact Shapley value of compartment k is s * (g_k z_k + sum_l g_kl z_kl / 2): its own term plus half of each of
+    its pair terms. Stated weight of k: g_k + sum_l g_kl / 2. The pair terms are the "mix" signals (two tissues
+    together); they start small (logit -2) and pay pair_l1 * their total gate, so a pair is used only when it
+    beats the single tissues."""
+
+    def __init__(self, num_regions, use_pairs=False, pair_l1=0.05, pair_hidden=64, **kw):
+        super().__init__(num_regions, **kw)
+        R, d = num_regions, self.d_model
+        self.pairs = list(combinations(range(R), 2)) if use_pairs else []
+        self.pair_l1 = pair_l1
+        self.experts = nn.ModuleList([nn.Sequential(nn.LayerNorm(d), nn.Dropout(0.2), nn.Linear(d, 1))
+                                      for _ in range(R)])
+        self.cal_main = _Calibrate(R)
+        logits = torch.zeros(R + len(self.pairs))
+        if self.pairs:
+            logits[R:] = -2.0
+            self.pair_norm = nn.LayerNorm(d)
+            self.pair_mlp = nn.ModuleList([nn.Sequential(nn.Linear(3 * d, pair_hidden), nn.ReLU(), nn.Dropout(0.2),
+                                                         nn.Linear(pair_hidden, 1)) for _ in self.pairs])
+            self.cal_pair = _Calibrate(len(self.pairs))
+        self.region_weights = nn.Parameter(logits)  # gate logits: R single tissues, then the pairs
+        self.log_scale = nn.Parameter(torch.tensor(0.5413))  # softplus = 1
+        del self.head, self.cross_region_attn, self.cross_region_norm
+
+    def terms(self, E, keep=None):
+        """(z_main (n, R), z_pair (n, P) or None), calibrated; removed compartments are zeroed first."""
+        E = self._keep(E, keep)
+        present = E.abs().sum(-1) > 0
+        main = torch.cat([self.experts[k](E[:, k]) for k in range(self.num_regions)], dim=1)
+        z_main = self.cal_main(main, present)
+        if not self.pairs:
+            return z_main, None
+        N = self.pair_norm(E)
+        pair = torch.cat([self.pair_mlp[j](torch.cat([N[:, k], N[:, l], N[:, k] * N[:, l]], dim=1))
+                          for j, (k, l) in enumerate(self.pairs)], dim=1)
+        both = torch.stack([present[:, k] & present[:, l] for k, l in self.pairs], dim=1)
+        return z_main, self.cal_pair(pair, both)
+
+    def fuse(self, E, keep=None):
+        z_main, z_pair = self.terms(E, keep)
+        z = z_main if z_pair is None else torch.cat([z_main, z_pair], dim=1)
+        return self._scale() * (z @ torch.softmax(self.region_weights, dim=0)), z_main
+
+    def stated_weights(self):
+        g = torch.softmax(self.region_weights, dim=0)
+        R = self.num_regions
+        w = g[:R]
+        for j, (k, l) in enumerate(self.pairs):
+            w = w + (F.one_hot(torch.tensor(k), R) + F.one_hot(torch.tensor(l), R)).to(w) * g[R + j] / 2
+        return w
+
+    def penalty(self):
+        return self.pair_l1 * torch.softmax(self.region_weights, dim=0)[self.num_regions:].sum()
+
+    def fast_params(self):
+        return [self.region_weights, self.log_scale]
+
+
+class TissueExpertsCalPair(TissueExpertsCal):
+    def __init__(self, num_regions, **kw):
+        super().__init__(num_regions, use_pairs=True, **kw)
+
+
 FUSION_KINDS = {"experts": (TissueExperts, {}), "experts_pen": (TissueExperts, {"mix_penalty": 0.1}),
-                "experts_nomix": (TissueExperts, {"use_mix": False}), "gam": (TissueGAM, {})}
+                "experts_nomix": (TissueExperts, {"use_mix": False}), "gam": (TissueGAM, {}),
+                "experts_cal": (TissueExpertsCal, {}), "experts_calpair": (TissueExpertsCalPair, {})}
 
 
 def make_fusion(kind, R):
