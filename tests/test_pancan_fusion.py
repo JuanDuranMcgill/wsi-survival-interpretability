@@ -5,7 +5,7 @@ torch = pytest.importorskip("torch")
 
 from test_pancan_train import _bags  # noqa: E402  (tests/ is on sys.path under pytest)
 
-FUSION = ["experts", "experts_pen", "gam"]
+FUSION = ["experts", "experts_pen", "experts_nomix", "gam"]
 
 
 @pytest.mark.parametrize("kind", FUSION)
@@ -92,3 +92,13 @@ def test_optimiser_puts_every_parameter_in_exactly_one_group(kind, beta_lr):
     fast = model.fast_params() if hasattr(model, "fast_params") else [model.region_weights]
     assert {id(p) for p in opt.param_groups[1]["params"]} == {id(p) for p in fast}
     assert opt.param_groups[1]["initial_lr"] == pytest.approx(1e-2)
+
+
+def test_experts_without_mix_state_their_gate():
+    from analysis.pancan.fusion import TissueExperts
+    m = TissueExperts(num_regions=3, use_mix=False).eval()
+    with torch.no_grad():
+        m.region_weights.copy_(torch.tensor([1.0, 0.0, -1.0]))
+    assert torch.allclose(m.stated_weights(), torch.softmax(torch.tensor([1.0, 0.0, -1.0]), 0))
+    risk, raw = m.fuse(torch.randn(4, 3, m.d_model))
+    assert raw.shape == (4, 3) and risk.shape == (4,) and float(m.penalty()) == 0.0

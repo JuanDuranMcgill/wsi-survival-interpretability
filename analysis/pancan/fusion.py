@@ -18,6 +18,7 @@ TissueExperts  one risk head per compartment on that compartment's embedding onl
                risk; a learned scale s sets the overall strength. Every expert is also trained alone (aux Cox
                loss), so the gate can only favour an expert that predicts. mix_penalty * g_mix makes the model use
                the mix only when it beats the single tissues. Stated weight of compartment k: g_k + g_mix / R.
+               experts_nomix: no mix expert at all, a purely additive model of the tissues (stated weight = gate).
 TissueGAM      risk = s * (sum_k a_k z_k + sum_{k<l} b_kl z_kl): z_k standardised per-tissue effects f_k(E_k), z_kl
                standardised pair effects f_kl(E_k, E_l), a = softmax over compartments, b sparse (L1). Shapley
                values of this model are each main effect plus half of each pair effect, so it is faithful by
@@ -75,33 +76,36 @@ class _FusionBase(IPGGraphFormer):
 
 
 class TissueExperts(_FusionBase):
-    def __init__(self, num_regions, mix_penalty=0.0, **kw):
+    def __init__(self, num_regions, mix_penalty=0.0, use_mix=True, **kw):
         super().__init__(num_regions, **kw)
         R, d = num_regions, self.d_model
-        self.mix_penalty = mix_penalty
+        self.mix_penalty, self.use_mix = mix_penalty, use_mix
+        m = R + 1 if use_mix else R
         self.experts = nn.ModuleList([nn.Sequential(nn.LayerNorm(d), nn.Dropout(0.2), nn.Linear(d, 1))
                                       for _ in range(R)])
         self.mix_head = nn.Sequential(nn.Dropout(0.2), nn.Linear(d, 1))
-        self.region_weights = nn.Parameter(torch.zeros(R + 1))  # gate logits: R tissues, then the mix
+        self.region_weights = nn.Parameter(torch.zeros(m))  # gate logits: R tissues, then the mix if used
         self.log_scale = nn.Parameter(torch.tensor(0.5413))  # softplus = 1
-        self.std = _Standardise(R + 1)
+        self.std = _Standardise(m)
         del self.head
+        if not use_mix:
+            del self.mix_head, self.cross_region_attn, self.cross_region_norm
 
     def fuse(self, E, keep=None):
         E = self._keep(E, keep)
-        own = torch.cat([self.experts[k](E[:, k]) for k in range(self.num_regions)], dim=1)
-        attn, _ = self.cross_region_attn(E, E, E, need_weights=False)
-        mix = self.mix_head(self.cross_region_norm(E + attn).mean(dim=1))
-        raw = torch.cat([own, mix], dim=1)
+        raw = torch.cat([self.experts[k](E[:, k]) for k in range(self.num_regions)], dim=1)
+        if self.use_mix:
+            attn, _ = self.cross_region_attn(E, E, E, need_weights=False)
+            raw = torch.cat([raw, self.mix_head(self.cross_region_norm(E + attn).mean(dim=1))], dim=1)
         g = torch.softmax(self.region_weights, dim=0)
         return self._scale() * (self.std(raw) @ g), raw
 
     def stated_weights(self):
         g = torch.softmax(self.region_weights, dim=0)
-        return g[:-1] + g[-1] / self.num_regions
+        return g[:-1] + g[-1] / self.num_regions if self.use_mix else g
 
     def penalty(self):
-        return self.mix_penalty * torch.softmax(self.region_weights, dim=0)[-1]
+        return self.mix_penalty * torch.softmax(self.region_weights, dim=0)[-1] if self.use_mix else             self.region_weights.sum() * 0.0
 
     def fast_params(self):
         return [self.region_weights, self.log_scale]
@@ -152,7 +156,7 @@ class TissueGAM(_FusionBase):
 
 
 FUSION_KINDS = {"experts": (TissueExperts, {}), "experts_pen": (TissueExperts, {"mix_penalty": 0.1}),
-                "gam": (TissueGAM, {})}
+                "experts_nomix": (TissueExperts, {"use_mix": False}), "gam": (TissueGAM, {})}
 
 
 def make_fusion(kind, R):
