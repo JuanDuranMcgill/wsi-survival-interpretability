@@ -53,15 +53,15 @@ hospital-held-out rounds, on 1,052 finished slides (302 PFI events), stroma-kept
 
 | Kind of information | Alone | Shapley share of the gain |
 |---|---|---|
-| Global (mean embedding of all tissue) | 0.584 (0.039) | +0.032 |
-| Arrangement (which tissues touch, tumour pieces) | 0.545 (0.038) | +0.029 |
-| Morphology (mean embedding per compartment) | 0.571 (0.045) | +0.020 |
-| Composition (tissue shares) | 0.535 (0.036) | +0.012 |
+| Global (mean embedding of all tissue) | 0.584 (0.039) | +0.031 |
+| Arrangement (which tissues touch, tumour pieces) | 0.545 (0.038) | +0.028 |
+| Morphology (mean embedding per compartment) | 0.571 (0.045) | +0.019 |
+| Composition (tissue shares) | 0.535 (0.036) | +0.011 |
 | Heterogeneity (spread within tissue, 1 mm region differences) | 0.517 (0.027) | +0.001 |
-| All five | 0.595 (0.038) | |
+| All five | 0.590 (0.038) | |
 | Clinical (age, sex, stage, grade) | 0.616 (0.037) | |
-| Clinical plus all five | 0.625 (0.032) | |
+| Clinical plus all five | 0.624 (0.034) | |
 
-Arrangement is weak alone but adds what the others lack: adding it to the other four raised the C-index by 0.027 on
-average, in all 20 of 20 rounds. The images added 0.009 to the clinical variables (better in 16 of 20 rounds).
+Arrangement is weak alone but adds what the others lack: adding it to the other four raised the C-index by 0.024 on
+average, in 18 of 20 rounds. The images added 0.008 to the clinical variables (better in 14 of 20 rounds).
 Region-level heterogeneity added nothing here. Partial cohort; to be repeated on all slides.

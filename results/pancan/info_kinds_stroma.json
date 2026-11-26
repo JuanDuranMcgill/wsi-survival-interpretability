@@ -10,15 +10,15 @@
     "morphology": 0.5709360695592529,
     "global": 0.583580158482465
   },
-  "all_five": 0.5945807057916809,
+  "all_five": 0.5898570948060903,
   "clinical": 0.616032918313062,
-  "clinical_plus_all": 0.6252402966810262,
+  "clinical_plus_all": 0.6237033998035304,
   "shapley_over_kinds": {
-    "composition": 0.012063699763975493,
-    "arrangement": 0.02918056898370141,
-    "heterogeneity": 0.0008031077267700727,
-    "morphology": 0.020340438294906758,
-    "global": 0.032192891022327155
+    "composition": 0.01141307908199638,
+    "arrangement": 0.028305625983226543,
+    "heterogeneity": 0.0005143750711901723,
+    "morphology": 0.018885780971128387,
+    "global": 0.030738233698548792
   },
   "note": "exploratory; partial cohort; numbers are not results"
 }
