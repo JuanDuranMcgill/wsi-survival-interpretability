@@ -71,3 +71,13 @@ def test_graph_and_context_models_train_from_context_bags(tmp_path, kind):
     train_round(kind, 2, t.iloc[:8], t.iloc[8:], tmp_path / "out", epochs=1, device="cpu", batch_size=4, workers=0)
     o = np.load(tmp_path / "out" / "oob.npz")
     assert np.isfinite(o["risk"]).all() and o["region_weights"].shape == (1, 2)
+
+
+@pytest.mark.parametrize("rw_lr", [1e-3, 3e-2])
+def test_optimiser_gives_region_weights_their_own_learning_rate(rw_lr):
+    from analysis.pancan.train import make_model, optimiser
+    model = make_model("ours", 5)
+    opt, _ = optimiser(model, "ours", steps_per_epoch=10, epochs=5, rw_lr=rw_lr)
+    rw = [g for g in opt.param_groups if any(p is model.region_weights for p in g["params"])]
+    assert len(rw) == 1 and rw[0]["initial_lr"] == pytest.approx(rw_lr)
+    assert opt.param_groups[0]["initial_lr"] == pytest.approx(3e-5)
