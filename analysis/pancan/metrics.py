@@ -50,3 +50,10 @@ def patient_error_within(time, event, risk, stratum):
         m = s == g
         err[m], n[m] = symmetric_concordance_error(np.asarray(time)[m], np.asarray(event)[m], np.asarray(risk)[m])
     return err, n
+
+
+def best_mean_epoch(cindex_by_round):
+    """0-based index of the epoch with the best mean within-type OOB C-index across rounds (the paper's oob_risk.py
+    rule). Checks I and R both read every round at this one epoch, so they audit the same model."""
+    C = np.array(cindex_by_round, dtype=float)
+    return int(np.nanargmax(np.nanmean(C, 0)))

@@ -49,3 +49,18 @@ def test_family_shapley_recovers_additive_values():
          for s in [(), ("a",), ("b",), ("c",), ("a", "b"), ("a", "c"), ("b", "c"), ("a", "b", "c")]}
     phi = family_shapley(v, names)
     assert phi == pytest.approx(gain)
+
+
+def test_design_gives_global_all_its_components_and_morphology_half_each():
+    import pandas as pd
+    from analysis.pancan.info_kinds import N_PCS, _design
+    rng = np.random.default_rng(0)
+    n = 60
+    d = pd.DataFrame(index=[f"P{i}" for i in range(n)])
+    morph = rng.normal(size=(n, 3, 40))  # 3 compartments of 40-d morphology
+    glob = rng.normal(size=(n, 40))
+    tr = np.arange(n) < 40
+    # each dense block adds its components plus one missing-indicator column (constant here, so dropped)
+    X = _design({"morphology", "global"}, d, morph, glob, None, tr)
+    assert X.shape[1] == 3 * (N_PCS // 2) + N_PCS
+    assert _design({"global"}, d, morph, glob, None, tr).shape[1] == N_PCS

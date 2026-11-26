@@ -17,9 +17,19 @@ def test_oob_risk_uses_the_epoch_with_the_best_mean_cindex_and_averages_over_rou
     _round(tmp_path / "round_000", ["P1", "P2"], [0.65, 0.6], [[9, 9], [1.0, 2.0]])
     _round(tmp_path / "round_001", ["P2", "P3"], [0.5, 0.7], [[9, 9], [3.0, 5.0]])
     r = oob_risk(tmp_path).set_index("patient")
-    assert r.loc["P1", "risk"] == 1.0 and r.loc["P3", "risk"] == 5.0
-    assert r.loc["P2", "risk"] == pytest.approx(2.5) and r.loc["P2", "n_oob"] == 2
+    # each round's risks are put on one scale (z within round and type) before averaging: [1, 2] and [3, 5] -> [-1, 1]
+    assert r.loc["P1", "risk"] == pytest.approx(-1.0) and r.loc["P3", "risk"] == pytest.approx(1.0)
+    assert r.loc["P2", "risk"] == pytest.approx(0.0) and r.loc["P2", "n_oob"] == 2
     assert int(r.attrs["epoch"]) == 2
+
+
+def test_oob_risk_removes_each_rounds_own_offset_and_scale(tmp_path):
+    # the same ranking from two models on different scales: after pooling, P1 and P3 (each round's top) are equal
+    _round(tmp_path / "round_000", ["P1", "P2"], [0.6], [[101.0, 100.0]])
+    _round(tmp_path / "round_001", ["P3", "P4"], [0.6], [[0.2, 0.1]])
+    r = oob_risk(tmp_path).set_index("patient")
+    assert r.loc["P1", "risk"] == pytest.approx(r.loc["P3", "risk"])
+    assert r.loc["P2", "risk"] == pytest.approx(r.loc["P4", "risk"]) and r.loc["P1", "risk"] > r.loc["P2", "risk"]
 
 
 def test_clinical_matrix_codes_stage_grade_sex_and_type():

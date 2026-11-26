@@ -2,7 +2,10 @@
 
   python -I check_i.py <run_dir> [--device cuda]    run_dir = .../runs/<variant>/ours/<subset>
 
-Per round (as analysis/region_shapley.py run_round, from the round's best epoch by OOB within-type C-index): the
+Per round (as analysis/region_shapley.py run_round), at ONE epoch for all rounds: the epoch with the best mean
+within-type OOB C-index across rounds, the epoch check R uses (2026-11-25 review: each round's own best epoch was
+chosen on the same OOB patients, often epoch 5-6, once 1, and differed from check R's). The model is the run's own
+(ours, ours_graph, ours_ctx from the run folder's name) with its kNN graph and tissue context. Per round: the
 model's per-compartment embeddings of the OOB patients, the risk of every coalition of compartments, the exact
 Shapley values with the within-type C-index as payoff (global) and with each patient's risk as payoff (local).
 Writes <run_dir>/shapley/round_###.json and round_###_local.npz in the paper's format, then the paper's
@@ -22,24 +25,43 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "analysis"))
 
-from region_ablation import IPGGraphFormer  # noqa: E402
 from region_shapley import (aggregate, cache_region_embeddings, coalition_risks,  # noqa: E402
                             interaction_from_table, shapley_from_table)
 
-from analysis.pancan.metrics import cindex_within  # noqa: E402
-from analysis.pancan.train import BagDataset, collate  # noqa: E402
+from analysis.pancan.metrics import best_mean_epoch, cindex_within  # noqa: E402
+from analysis.pancan.train import GRAPH_KINDS, BagDataset, collate, make_model, risks_of  # noqa: E402
 
 
-def shapley_round(round_dir, table, R, out_dir, device="cpu"):
+@torch.no_grad()
+def cache_embeddings(model, kind, loader, device):
+    """region_shapley.cache_region_embeddings for any of the run's models: graph and context models embed each
+    compartment with their kNN graph and tissue context, and the full risk is the trained model's own."""
+    if kind not in GRAPH_KINDS:
+        return cache_region_embeddings(model, loader, device)
+    model.eval()
+    E, T, Ev, R_full = [], [], [], []
+    for feats, pos, t, e, _, ex in loader:
+        risk = risks_of(model, kind, feats, pos, device, train=False, extras=ex)
+        for si in range(len(feats)):
+            E.append(torch.stack([torch.zeros(model.d_model, device=device) if f is None else
+                                  model.bag(f, pos[si][ri], ex["A"][si][ri], ex["ctx"][si][ri], ri)
+                                  for ri, f in enumerate(feats[si])]).cpu())
+        R_full.extend(risk.detach().cpu().tolist())
+        T.extend(np.asarray(t).tolist())
+        Ev.extend(np.asarray(e).tolist())
+    return torch.stack(E), np.array(T), np.array(Ev), np.array(R_full)
+
+
+def shapley_round(round_dir, table, R, out_dir, device="cpu", *, epoch, kind="ours"):
+    """epoch: 1-based, the same for every round of a run (main: best mean epoch across rounds)."""
     o = np.load(round_dir / "oob.npz")
-    best = int(np.nanargmax(o["cindex"])) + 1
     oob = table.set_index("patient").loc[o["patient"]].reset_index()
     types = oob["type"].values
-    model = IPGGraphFormer(num_regions=R)
-    model.load_state_dict(torch.load(round_dir / f"epoch_{best:02d}.pt", map_location="cpu"))
+    model = make_model(kind, R)
+    model.load_state_dict(torch.load(round_dir / f"epoch_{epoch:02d}.pt", map_location="cpu"))
     model.to(device).eval()
     loader = DataLoader(BagDataset(oob), batch_size=16, shuffle=False, collate_fn=collate)
-    E, times, events, risk_full = cache_region_embeddings(model, loader, device)
+    E, times, events, risk_full = cache_embeddings(model, kind, loader, device)
     tab = coalition_risks(model, E, device)
     full = (1 << R) - 1
     head_check = float(np.max(np.abs(tab[full] - risk_full)))
@@ -53,7 +75,8 @@ def shapley_round(round_dir, table, R, out_dir, device="cpu"):
     risk_sd = float(np.std(risk_full)) or 1.0
     w = torch.relu(model.region_weights.detach().cpu()) + 0.01
     rnd = int(round_dir.name.split("_")[1])
-    rec = {"round": rnd, "best_epoch": best, "n_oob": len(oob), "oob_events": int(events.sum()),
+    rec = {"round": rnd, "epoch": epoch, "best_epoch": epoch, "epoch_rule": "best mean within-type OOB C over rounds",
+           "kind": kind, "n_oob": len(oob), "oob_events": int(events.sum()),
            "removal": "zeroed", "baseline_cindex": float(v[full]), "empty_coalition_cindex": float(v[0]),
            "head_check_max_abs_diff": head_check, "efficiency_gap": float(abs(phi.sum() - (v[full] - v[0]))),
            "fusion_weights": (w / w.sum()).numpy().tolist(), "v_perf": v.tolist(), "phi_perf": phi.tolist(),
@@ -83,11 +106,19 @@ def main(argv=None):
     table = run_table(meta)
     variant, subset = meta["variant"], run.name
     comps = torch.load(table["bag"].iat[0], map_location="cpu", weights_only=False)["compartments"]
+    kind = run.parent.name
+    if kind != "ours" and kind not in GRAPH_KINDS:
+        raise SystemExit(f"check I needs the paper's model or a graph/context model, not {kind}")
+    rounds = [rd for rd in sorted(run.glob("round_*")) if (rd / "oob.npz").exists()]
+    epoch = best_mean_epoch([np.load(rd / "oob.npz")["cindex"] for rd in rounds]) + 1
     out = run / "shapley"
-    for rd in sorted(run.glob("round_*")):
-        if (rd / "oob.npz").exists() and not (out / f"{rd.name}.json").exists():
-            r = shapley_round(rd, table, len(comps), out, a.device)
-            print(f"{rd.name}: baseline within-type C {r['baseline_cindex']:.4f}, best epoch {r['best_epoch']}")
+    print(f"{kind}: {len(rounds)} rounds, all read at epoch {epoch} (best mean within-type OOB C)", flush=True)
+    for rd in rounds:
+        done = out / f"{rd.name}.json"
+        if done.exists() and json.loads(done.read_text()).get("epoch") == epoch:
+            continue
+        r = shapley_round(rd, table, len(comps), out, a.device, epoch=epoch, kind=kind)
+        print(f"{rd.name}: within-type C {r['baseline_cindex']:.4f} at epoch {epoch}", flush=True)
     aggregate(str(out), comps, str(out / "region_shapley.json"), f"pancan-{variant}-{subset}")
 
 

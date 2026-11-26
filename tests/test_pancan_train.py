@@ -37,7 +37,7 @@ def test_shapley_round_reproduces_the_model_and_is_efficient(tmp_path):
     t = _bags(tmp_path, n=16)
     rd = tmp_path / "run" / "round_000"
     train_round("ours", 2, t.iloc[:8], t.iloc[8:], rd, epochs=1, device="cpu", batch_size=4, workers=0)
-    rec = shapley_round(rd, t, 2, tmp_path / "run" / "shapley")
+    rec = shapley_round(rd, t, 2, tmp_path / "run" / "shapley", epoch=1)
     assert rec["head_check_max_abs_diff"] < 1e-3
     assert rec["efficiency_gap"] < 1e-9
     assert json.loads((tmp_path / "run" / "shapley" / "round_000.json").read_text())["round"] == 0
@@ -52,22 +52,27 @@ def test_check_i_bootstrap_reproduces_the_saved_within_type_payoffs(tmp_path):
         rd = tmp_path / "run" / f"round_{r:03d}"
         oob = t.iloc[r * 12:(r + 1) * 12]
         train_round("ours", 2, t.drop(oob.index), oob, rd, epochs=1, device="cpu", batch_size=4, workers=0, seed=r)
-        shapley_round(rd, t, 2, tmp_path / "run" / "shapley")
+        shapley_round(rd, t, 2, tmp_path / "run" / "shapley", epoch=1)
     info, boot = bootstrap(tmp_path / "run" / "shapley", B=20, seed=0, chunk=10)
     assert info["check_max_abs_diff_coalition_cindex"] < 1e-6
     assert set(boot) == {"fusion_weight_vs_shapley", "local_share_vs_shapley", "fusion_weight_vs_local_share"}
 
 
-@pytest.mark.parametrize("kind", ["ours_graph", "ours_ctx"])
-def test_graph_and_context_models_train_from_context_bags(tmp_path, kind):
+def _ctx_bags(tmp_path, n=12):
     from analysis.pancan.bags import knn_edges
-    from analysis.pancan.train import train_round
-    t = _bags(tmp_path)
+    t = _bags(tmp_path, n=n)
     for b in t["bag"]:  # add context and kNN edges, as bags.py ... ctx writes them
         o = torch.load(b, weights_only=False)
         o["ctx"] = [torch.rand(len(f), 9).half() for f in o["feats"]]
         o["knn"] = [torch.from_numpy(knn_edges(c.numpy(), k=3)) for c in o["coords"]]
         torch.save(o, b)
+    return t
+
+
+@pytest.mark.parametrize("kind", ["ours_graph", "ours_ctx"])
+def test_graph_and_context_models_train_from_context_bags(tmp_path, kind):
+    from analysis.pancan.train import train_round
+    t = _ctx_bags(tmp_path)
     train_round(kind, 2, t.iloc[:8], t.iloc[8:], tmp_path / "out", epochs=1, device="cpu", batch_size=4, workers=0)
     o = np.load(tmp_path / "out" / "oob.npz")
     assert np.isfinite(o["risk"]).all() and o["region_weights"].shape == (1, 2)
@@ -81,3 +86,47 @@ def test_optimiser_gives_region_weights_their_own_learning_rate(rw_lr):
     rw = [g for g in opt.param_groups if any(p is model.region_weights for p in g["params"])]
     assert len(rw) == 1 and rw[0]["initial_lr"] == pytest.approx(rw_lr)
     assert opt.param_groups[0]["initial_lr"] == pytest.approx(3e-5)
+
+
+def _full_coalition_risk(shapley_dir, R):
+    return np.load(shapley_dir / "round_000_local.npz")["coalition_risks"][(1 << R) - 1]
+
+
+def test_shapley_round_reads_the_given_epoch(tmp_path):
+    from analysis.pancan.check_i import shapley_round
+    from analysis.pancan.train import train_round
+    t = _bags(tmp_path, n=16)
+    rd = tmp_path / "run" / "round_000"
+    train_round("ours", 2, t.iloc[:8], t.iloc[8:], rd, epochs=3, device="cpu", batch_size=4, workers=0,
+                rw_lr=3e-2)
+    o = np.load(rd / "oob.npz")
+    rec = shapley_round(rd, t, 2, tmp_path / "run" / "shapley", epoch=2)
+    assert rec["epoch"] == 2
+    assert np.allclose(rec["fusion_weights"], o["region_weights"][1], atol=1e-6)
+    assert np.allclose(_full_coalition_risk(tmp_path / "run" / "shapley", 2), o["risk"][1], atol=1e-3)
+
+
+@pytest.mark.parametrize("kind", ["ours_graph", "ours_ctx"])
+def test_shapley_round_keeps_the_graph_and_context_of_the_run(tmp_path, kind):
+    # the full coalition must give the risks the trained model gave (with its kNN graph and tissue context)
+    from analysis.pancan.check_i import shapley_round
+    from analysis.pancan.train import train_round
+    t = _ctx_bags(tmp_path, n=16)
+    rd = tmp_path / "run" / "round_000"
+    train_round(kind, 2, t.iloc[:8], t.iloc[8:], rd, epochs=1, device="cpu", batch_size=4, workers=0)
+    o = np.load(rd / "oob.npz")
+    rec = shapley_round(rd, t, 2, tmp_path / "run" / "shapley", epoch=1, kind=kind)
+    assert rec["head_check_max_abs_diff"] < 1e-3
+    assert np.allclose(_full_coalition_risk(tmp_path / "run" / "shapley", 2), o["risk"][0], atol=1e-3)
+
+
+def test_optimiser_gives_the_graph_hop_weights_their_own_learning_rate():
+    from analysis.pancan.train import make_model, optimiser
+    model = make_model("ours_graph", 5)
+    opt, _ = optimiser(model, "ours_graph", steps_per_epoch=10, epochs=5, rw_lr=1e-2, beta_lr=1e-2)
+    betas = {id(p) for p in model.beta}
+    g = [g for g in opt.param_groups if any(id(p) in betas for p in g["params"])]
+    assert len(g) == 1 and g[0]["initial_lr"] == pytest.approx(1e-2) and len(g[0]["params"]) == 5
+    opt, _ = optimiser(model, "ours_graph", steps_per_epoch=10, epochs=5)  # default: the paper (3e-5 with the rest)
+    g = [g for g in opt.param_groups if any(id(p) in betas for p in g["params"])]
+    assert len(g) == 1 and g[0]["initial_lr"] == pytest.approx(3e-5)

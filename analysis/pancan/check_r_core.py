@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from analysis.pancan.metrics import cindex_within
+from analysis.pancan.metrics import best_mean_epoch, cindex_within
 
 GRADE = {"G1": 1, "G2": 2, "G3": 3, "G4": 4, "Low Grade": 1, "High Grade": 3, "GB": 1}  # as pancan_clinical_check
 
@@ -16,17 +16,30 @@ def stage_num(s):
     return {"I": 1, "II": 2, "III": 3, "IV": 4}[m.group(1)] if m else np.nan
 
 
+def _z_within(risk, types):
+    """Risk standardised within each cancer type (mean 0, SD 1; 0 for a type with one patient or no spread)."""
+    risk, types = np.asarray(risk, dtype=float), np.asarray(types)
+    z = np.zeros_like(risk)
+    for t in np.unique(types):
+        m = types == t
+        sd = risk[m].std()
+        z[m] = (risk[m] - risk[m].mean()) / sd if sd > 0 else 0.0
+    return z
+
+
 def oob_risk(run_dir):
     """Mean OOB risk per patient over the rounds where the patient was OOB, at the epoch with the best mean
-    within-type OOB C-index across rounds (as the paper's oob_risk.py). df.attrs['epoch'] is that epoch (1-based)."""
+    within-type OOB C-index across rounds (as the paper's oob_risk.py). df.attrs['epoch'] is that epoch (1-based).
+    Each round is a different model whose Cox risk has its own offset and scale, and a hospital's patients share
+    the same rounds, so each round's risks are standardised within cancer type before averaging (2026-11-25 review:
+    raw averaging turned the rounds' offsets into hospital offsets)."""
     files = sorted(Path(run_dir).glob("round_*/oob.npz"))
-    C = np.array([np.load(f)["cindex"] for f in files], dtype=float)
-    ep = int(np.nanargmax(np.nanmean(C, 0)))
+    ep = best_mean_epoch([np.load(f)["cindex"] for f in files])
     parts = []
     for f in files:
         o = np.load(f)
         parts.append(pd.DataFrame({"patient": o["patient"], "time": o["time"], "event": o["event"],
-                                   "type": o["type"], "risk": o["risk"][ep]}))
+                                   "type": o["type"], "risk": _z_within(o["risk"][ep], o["type"])}))
     d = pd.concat(parts).groupby("patient").agg(time=("time", "first"), event=("event", "first"),
                                                 type=("type", "first"), risk=("risk", "mean"),
                                                 n_oob=("risk", "size")).reset_index()

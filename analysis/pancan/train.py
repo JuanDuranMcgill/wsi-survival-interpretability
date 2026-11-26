@@ -106,15 +106,21 @@ def risks_of(model, kind, feats, pos, device, train, extras=None):
     return torch.stack([model.forward_bag(f, device, ABMIL_MAX_TILES if train else None) for f in feats])
 
 
-def optimiser(model, kind, steps_per_epoch, epochs, rw_lr=1e-3):
+def optimiser(model, kind, steps_per_epoch, epochs, rw_lr=1e-3, beta_lr=None):
     """The paper's settings: ours AdamW 3e-5 (region weights 1e-3), 3-epoch warmup then cosine; ABMIL AdamW 1e-4.
     rw_lr: learning rate of the region weights (1e-3 = the paper). Started equal, they move about 0.1 in 30 epochs at
-    1e-3, so the fusion weights stay at 18-23% (2026-11-25, Juan: "test it")."""
+    1e-3, so the fusion weights stay at 18-23% (2026-11-25, Juan: "test it").
+    beta_lr: learning rate of the graph's hop weights (beta, started at 1); None = the paper (3e-5 with the rest,
+    where they stay within 1.00 +- 0.01, so the graph is a fixed H + AH + A2H + A3H)."""
     if kind == "abmil":
         return torch.optim.AdamW(model.parameters(), lr=1e-4, weight_decay=1e-4), None
-    opt = torch.optim.AdamW(
-        [{"params": [p for n, p in model.named_parameters() if n != "region_weights"], "weight_decay": 1e-3},
-         {"params": [model.region_weights], "lr": rw_lr, "weight_decay": 0.0}], lr=3e-5)
+    special = {"region_weights"} | ({n for n, _ in model.named_parameters() if n.startswith("beta.")}
+                                    if beta_lr is not None else set())
+    groups = [{"params": [p for n, p in model.named_parameters() if n not in special], "weight_decay": 1e-3},
+              {"params": [model.region_weights], "lr": rw_lr, "weight_decay": 0.0}]
+    if beta_lr is not None:
+        groups.append({"params": list(model.beta), "lr": beta_lr, "weight_decay": 0.0})
+    opt = torch.optim.AdamW(groups, lr=3e-5)
     warm = min(3, max(epochs - 1, 1)) * steps_per_epoch
     total = max(epochs * steps_per_epoch - warm, 1)
     sched = torch.optim.lr_scheduler.SequentialLR(
@@ -133,14 +139,14 @@ def predict(model, kind, loader, device):
 
 
 def train_round(kind, R, train_table, oob_table, out_dir, epochs, device, batch_size=32, workers=8, seed=0,
-                rw_lr=1e-3):
+                rw_lr=1e-3, beta_lr=None):
     set_seed(seed)
     out_dir.mkdir(parents=True, exist_ok=True)
     model = make_model(kind, R).to(device)
     sampler = TypeBatchSampler(train_table["type"].values, batch_size, seed)
     tl = DataLoader(BagDataset(train_table), batch_sampler=sampler, collate_fn=collate, num_workers=workers)
     ol = DataLoader(BagDataset(oob_table), batch_size=16, shuffle=False, collate_fn=collate, num_workers=workers)
-    opt, sched = optimiser(model, kind, len(sampler), epochs, rw_lr)
+    opt, sched = optimiser(model, kind, len(sampler), epochs, rw_lr, beta_lr)
     risk, cidx, weights = [], [], []
     for ep in range(1, epochs + 1):
         model.train()
@@ -217,8 +223,10 @@ def main(argv=None):
     ap.add_argument("--outcome", default="", help="csv patient,pfi_time,pfi_event replacing PFI (planted test)")
     ap.add_argument("--tag", default="", help="run folder name instead of the subset name")
     ap.add_argument("--rw-lr", type=float, default=1e-3, help="learning rate of the region weights (1e-3 = paper)")
+    ap.add_argument("--beta-lr", type=float, default=None, help="learning rate of the graph hop weights (none = paper)")
     a = ap.parse_args(argv)
-    meta = {"variant": a.variant, "subset": a.subset, "outcome": a.outcome, "bags": a.bags, "rw_lr": a.rw_lr}
+    meta = {"variant": a.variant, "subset": a.subset, "outcome": a.outcome, "bags": a.bags, "rw_lr": a.rw_lr,
+            "beta_lr": a.beta_lr}
     run_dir = Path(a.out) / a.variant / a.model / (a.tag or a.subset)
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "meta.json").write_text(json.dumps(meta))
@@ -238,7 +246,7 @@ def main(argv=None):
         print(f"round {r}: train {len(train_t)} ({train_t['pfi_event'].sum()} events), "
               f"OOB {len(oob_t)} ({oob_t['pfi_event'].sum()} events)", flush=True)
         train_round(a.model, R, train_t, oob_t, out, a.epochs, a.device, a.batch_size, a.workers, seed=r,
-                    rw_lr=a.rw_lr)
+                    rw_lr=a.rw_lr, beta_lr=a.beta_lr)
 
 
 if __name__ == "__main__":

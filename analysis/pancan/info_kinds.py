@@ -171,17 +171,16 @@ def _design(fams, d, morph, glob, clin, tr):
         low += [c for c in d.columns if c.startswith("spread_") or c.startswith("regions_")]
     if low:
         blocks.append(d[low].to_numpy(dtype=float))
-    dense = []
-    if "morphology" in fams:
-        dense += [morph[:, k] for k in range(morph.shape[1])]
+    dense = []  # (block, components): each morphology compartment gets half, global all (2026-11-25 fix: the old
+    if "morphology" in fams:  # test "D is not glob" ran after D was rebound, so global also got half)
+        dense += [(morph[:, k], N_PCS // 2) for k in range(morph.shape[1])]
     if "global" in fams:
-        dense.append(glob)
-    for D in dense:
+        dense.append((glob, N_PCS))
+    for D, k in dense:
         miss = np.isnan(D).any(1)
         D = np.where(miss[:, None], np.nan, D)
         mu = np.nanmean(D[tr], 0)
         Dc = np.where(miss[:, None], 0.0, D - mu)
-        k = N_PCS // 2 if "morphology" in fams and D is not glob else N_PCS
         V = np.linalg.svd(Dc[tr & ~miss], full_matrices=False)[2][:k]
         blocks.append(np.column_stack([Dc @ V.T, miss.astype(float)]))
     if clin is not None:

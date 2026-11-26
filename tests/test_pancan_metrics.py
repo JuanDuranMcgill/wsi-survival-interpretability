@@ -53,3 +53,10 @@ def test_cox_loss_stratified_is_the_event_weighted_sum_of_per_type_losses():
     a = slice(0, 6)
     want = cox_ph_loss(risk[a], time[a], event[a]) * event[a].sum() / event.sum()
     assert cox_loss_stratified(risk, time, event, strat).item() == pytest.approx(want.item(), rel=1e-6)
+
+
+def test_best_mean_epoch_is_the_epoch_with_the_best_mean_cindex_over_rounds():
+    from analysis.pancan.metrics import best_mean_epoch
+    # round 0 peaks at epoch 1, round 1 at epoch 3; the mean is best at epoch 2 (0-based index 1)
+    assert best_mean_epoch([[0.70, 0.66, 0.50], [0.50, 0.66, 0.70]]) == 1
+    assert best_mean_epoch([[0.5, float("nan")], [0.6, 0.7]]) == 1
