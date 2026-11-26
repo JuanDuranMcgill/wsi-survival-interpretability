@@ -47,8 +47,8 @@ SETTINGS = {"tile": TILE, "min_tiles": MIN_TILES, "max_tiles": MAX_TILES, "bin_w
 
 
 def select_tiles(label, probs, thresholds, comps, classes, seed, lo=MIN_TILES, hi=MAX_TILES):
-    """Per compartment: indices of the tiles labelled that class with their own probability at or above its cut;
-    None when fewer than lo; at most hi drawn without replacement (seeded), returned sorted. Also the number of tiles
+    """Per compartment: indices of the tiles labelled that class with their own probability at or above its cut
+    (a NaN cut keeps every tile of the class, as label_run.kept_counts); None when fewer than lo; at most hi drawn without replacement (seeded), returned sorted. Also the number of tiles
     that passed the cut, per compartment."""
     label = np.asarray(label).astype(int)
     probs = np.asarray(probs, dtype=np.float32)
@@ -58,7 +58,7 @@ def select_tiles(label, probs, thresholds, comps, classes, seed, lo=MIN_TILES, h
     for c in comps:
         k = classes.index(c)
         cut = thresholds[k]
-        idx = np.flatnonzero((label == k) & (own >= (cut if np.isfinite(cut) else np.inf)))
+        idx = np.flatnonzero((label == k) & (own >= (cut if np.isfinite(cut) else -np.inf)))
         n_kept[c] = int(len(idx))
         if len(idx) < lo:
             sel[c] = None
@@ -119,8 +119,11 @@ def slide_features(read, coords, sel, comps, extractor):
                 rgb = read(int(coords[i][0]), int(coords[i][1]))
                 if rgb is None:
                     continue
-                h, e = he_channels(rgb)
-                fh, fe = tile_features(extractor, h), tile_features(extractor, e)
+                try:  # as the paper's process_tile: a tile that fails is skipped
+                    h, e = he_channels(rgb)
+                    fh, fe = tile_features(extractor, h), tile_features(extractor, e)
+                except Exception:  # noqa: BLE001
+                    continue
                 if base is None:
                     base = sorted(fh)
                 rows.append([fh.get(k, np.nan) for k in base] + [fe.get(k, np.nan) for k in base])
@@ -150,7 +153,16 @@ def _slide_paths():
 
 
 def _one(args):
-    os.environ["OMP_NUM_THREADS"] = "1"
+    stem = args[0]
+    t0 = time.time()
+    try:
+        return _one_slide(args)
+    except Exception as e:  # noqa: BLE001 - one bad slide must not stop the run; it is logged and left undone
+        return stem, f"error {type(e).__name__}: {str(e)[:200]}", time.time() - t0
+
+
+def _one_slide(args):
+    import SimpleITK as sitk
     import torch
     from openslide import OpenSlide
     from analysis.tissue.classes import CLASSES
@@ -165,10 +177,15 @@ def _one(args):
             pass
     t0 = time.time()
     warnings.filterwarnings("ignore")
+    sitk.ProcessObject.SetGlobalDefaultNumberOfThreads(1)
+    torch.set_num_threads(1)
     lab = torch.load(label_path, map_location="cpu", weights_only=False)
+    if lab.get("classifier") != digest:  # labels from another classifier: its cuts would not apply
+        return stem, "stale_labels", time.time() - t0
     coords = torch.load(feat_path, map_location="cpu", weights_only=False, mmap=True)["coords"].numpy()
     label, probs = lab["label"].numpy(), lab["probs"].float().numpy()
-    assert len(label) == len(coords), stem
+    if len(label) != len(coords):
+        return stem, f"error labels {len(label)} != coords {len(coords)}", time.time() - t0
     sel, n_kept = select_tiles(label, probs, thresholds, comps, CLASSES, seed=zlib.crc32(stem.encode()))
     s = OpenSlide(slide_path)
 
