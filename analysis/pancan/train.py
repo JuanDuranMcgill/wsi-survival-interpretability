@@ -228,6 +228,17 @@ def run_table(meta):
     return t.reset_index(drop=True)
 
 
+META_DEFAULTS = {"outcome": "", "bags": "", "rw_lr": 1e-3, "beta_lr": None, "comp_drop": 0.0}
+
+
+def check_meta(old, new):
+    """A run folder keeps one set of settings: finished rounds are skipped, so a rerun with other settings would mix
+    them (a key missing from an older meta.json means its default)."""
+    diff = {k: (old.get(k, META_DEFAULTS.get(k)), v) for k, v in new.items() if old.get(k, META_DEFAULTS.get(k)) != v}
+    if diff:
+        raise SystemExit(f"run folder has other settings {diff}: use another --tag")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", choices=["ours", "abmil", *GRAPH_KINDS, *FUSION_KINDS], required=True)
@@ -250,6 +261,8 @@ def main(argv=None):
             "beta_lr": a.beta_lr, "comp_drop": a.comp_drop}
     run_dir = Path(a.out) / a.variant / a.model / (a.tag or a.subset)
     run_dir.mkdir(parents=True, exist_ok=True)
+    if (run_dir / "meta.json").exists():
+        check_meta(json.loads((run_dir / "meta.json").read_text()), meta)
     (run_dir / "meta.json").write_text(json.dumps(meta))
     table = run_table(meta)
     R = len(torch.load(table["bag"].iat[0], map_location="cpu", weights_only=False)["compartments"])

@@ -130,3 +130,13 @@ def test_optimiser_gives_the_graph_hop_weights_their_own_learning_rate():
     opt, _ = optimiser(model, "ours_graph", steps_per_epoch=10, epochs=5)  # default: the paper (3e-5 with the rest)
     g = [g for g in opt.param_groups if any(id(p) in betas for p in g["params"])]
     assert len(g) == 1 and g[0]["initial_lr"] == pytest.approx(3e-5)
+
+
+def test_a_run_folder_refuses_different_settings():
+    from analysis.pancan.train import check_meta
+    old = {"variant": "stroma", "subset": "all", "outcome": "", "bags": ""}  # written before rw_lr existed
+    check_meta(old, {**old, "rw_lr": 1e-3, "beta_lr": None, "comp_drop": 0.0})  # same as the defaults: fine
+    with pytest.raises(SystemExit):
+        check_meta(old, {**old, "rw_lr": 1e-2, "beta_lr": None, "comp_drop": 0.0})
+    with pytest.raises(SystemExit):
+        check_meta({**old, "comp_drop": 0.2}, {**old, "comp_drop": 0.0})
