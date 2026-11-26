@@ -226,6 +226,7 @@ def jobs(variant, part=None, limit=None):
         js.append((stem, ttype, paths[stem], str(labels / ttype / f"{stem}.pt"),
                    str(PANCAN / "features" / ttype / f"{stem}_emb16.pt"), str(out_dir / ttype / f"{stem}.npz"),
                    comps, thresholds, digest))
+    js.sort(key=lambda j: zlib.crc32(j[0].encode()))  # a fixed shuffle: a partial run covers every cancer type
     if part:
         k, n = (int(x) for x in part.split("/"))
         js = js[k::n]
