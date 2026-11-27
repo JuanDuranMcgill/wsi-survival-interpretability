@@ -94,15 +94,9 @@ def family_shapley(v, names):
     return phi
 
 
-def _slide(args):
-    import torch
-    label_path, emb_path, out, kept = args
-    if out.exists():
-        return "skip"
-    lab = torch.load(label_path, map_location="cpu", weights_only=False)["label"].numpy().astype(int)
-    f = torch.load(emb_path, map_location="cpu", weights_only=False)
-    X = f["uni2"].float().numpy()
-    coords = np.asarray(f["coords"])
+def slide_feature_dict(lab, X, coords, kept):
+    """The low-dimensional features of one slide (composition, arrangement, heterogeneity), in a fixed order.
+    With stroma-kept labels these are check E's frozen tissue family (analysis/pancan/check_e_interp.FROZEN)."""
     rng = np.random.default_rng(SEED)
     tissue = lab != CLASSES.index("other")
     feats = {f"share_{c}": float((lab == CLASSES.index(c)).mean()) for c in kept}
@@ -116,6 +110,20 @@ def _slide(args):
     t = lab == CLASSES.index("tumour")
     feats["regions_tumour"] = region_dispersion(coords[t], X[t]) if t.sum() else np.nan
     feats["regions_tissue"] = region_dispersion(coords[tissue], X[tissue]) if tissue.sum() else np.nan
+    return feats
+
+
+def _slide(args):
+    import torch
+    label_path, emb_path, out, kept = args
+    if out.exists():
+        return "skip"
+    lab = torch.load(label_path, map_location="cpu", weights_only=False)["label"].numpy().astype(int)
+    f = torch.load(emb_path, map_location="cpu", weights_only=False)
+    X = f["uni2"].float().numpy()
+    coords = np.asarray(f["coords"])
+    feats = slide_feature_dict(lab, X, coords, kept)
+    tissue = lab != CLASSES.index("other")
     morph = np.stack([X[lab == CLASSES.index(c)].mean(0) if (lab == CLASSES.index(c)).any()
                       else np.full(X.shape[1], np.nan) for c in kept if c != "other"])
     glob = X[tissue].mean(0) if tissue.any() else np.full(X.shape[1], np.nan)
