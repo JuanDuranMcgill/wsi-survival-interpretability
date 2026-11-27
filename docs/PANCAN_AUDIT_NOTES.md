@@ -65,3 +65,24 @@ hospital-held-out rounds, on 1,052 finished slides (302 PFI events), stroma-kept
 Arrangement is weak alone but adds what the others lack: adding it to the other four raised the C-index by 0.024 on
 average, in 18 of 20 rounds. The images added 0.008 to the clinical variables (better in 14 of 20 rounds).
 Region-level heterogeneity added nothing here. Partial cohort; to be repeated on all slides.
+
+## Why check E fails (2026-11-27)
+
+`analysis/pancan/e_diagnostics.py` -> `results/pancan/check_e_diagnostics.json`, on the paper's model with weights at
+1e-2 (1,789 patients, 508 events). Not a pipeline error: through check E's own Cox function the model's OOB risk
+(HR 1.44 per SD) and stage (HR 1.58) come out at p < 1e-6, random noise at p 0.13, so features and outcomes are
+matched. The pathomic features themselves carry nothing: of 312 tested, 10 have p < 0.05 and none p < 0.01, where
+noise gives about 16 and 3 (smallest p 0.014). The paper's E found the same: 0 of 851 features in bladder and 0 of
+875 in breast (`results/pathomic_vs_survival_{blca,brca}.json`).
+
+Two reasons in the design. The features are H&E intensity and texture statistics, and the hospital explains a median
+42% of their within-type variation (IQR 37-47%): they mostly measure staining and scanning. The paper's
+90%-present rule also drops 504 of 840 features, every immune, fat and normal-epithelium feature; tested on the
+patients who have them, none of those 488 passes either (smallest p 0.006).
+
+Interpretable slide features behave differently. Of the 23 info_kinds features (tissue shares, which tissues touch
+which, tumour pieces, spread), on the 1,021 patients that have them (287 events), one passes check E's rule:
+immune_to_stroma, the share of immune tiles' neighbours that are stroma, HR 1.23 per SD, p 0.0012, q 0.028. Its
+counterpart immune_to_tumour points the other way (HR 0.86, p 0.037). Immune cells kept in the stroma rather than
+in the tumour go with worse progression-free survival, as in the known immune-excluded pattern. Exploratory and
+found after looking; a confirmatory test needs the feature list frozen first and the full cohort.
