@@ -103,3 +103,11 @@ Batch sizes, file layout, the exact tumour-tile sampling seed, handling of slide
 - **Production:** `analysis/pancan/cells_run.py`, after the pre-processing run. Its HoVer-Net path on a 40x and a 20x
   slide still needs a one-minute GPU check (Juan's OK); its HistoPLUS path stops itself if the cell coordinates do not
   fall on the inferred tiles.
+- **Addendum, 2026-11-27 23:55 (before any survival association was computed).** The production path was checked on
+  the GPU: a 40x slide (TCGA-55-8205: 15,375 nuclei against 15,404 in the pilot; it is resized from 0.252 to 0.25
+  um/px as the rule says) and a true 20x slide (TCGA-HQ-A5NE, 0.5 um/px, 4 x 4 tiles: 10,279 nuclei). Of 3,508
+  slides on the Beast, 160 are true 20x (mpp >= 0.4), 141 labelled 20x are really about 0.25 um/px, and 46 carry no
+  mpp, so mpp is read from the slide first and from the magnification label only when missing
+  (`cells_run.slide_mpp`). Tumour nuclei on the 20x slide measured 54 um2 against 22-41 on 40x slides, which may be a
+  resolution effect of upsampling. Declared sensitivity analysis: both tests repeated without the true-20x slides
+  (mpp >= 0.4); reported beside the main result, the verdicts stay those of the main analysis.

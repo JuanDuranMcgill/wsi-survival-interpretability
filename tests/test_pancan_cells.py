@@ -98,3 +98,11 @@ def test_polygon_area_ignores_the_padding_of_short_outlines():
 def test_window_tiles_keep_512_um_at_40x_and_20x():
     from analysis.pancan.cells_run import window_tiles
     assert window_tiles(0.25) == 8 and window_tiles(0.2527) == 8 and window_tiles(0.5) == 4
+
+
+def test_slide_mpp_falls_back_on_the_magnification_label():
+    from analysis.pancan.cells_run import slide_mpp
+    assert slide_mpp({"openslide.mpp-x": "0.2527"}) == pytest.approx(0.2527)
+    assert slide_mpp({"aperio.AppMag": "20"}) == pytest.approx(0.5)
+    assert slide_mpp({"aperio.AppMag": "40"}) == pytest.approx(0.25)
+    assert slide_mpp({}) == pytest.approx(0.25)

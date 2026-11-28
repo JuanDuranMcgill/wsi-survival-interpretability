@@ -27,6 +27,19 @@ PANCAN = Path("/data/processed/juan/pancan")
 N_WINDOWS, WINDOW_UM = 8, 512
 
 
+def slide_mpp(props):
+    """um per pixel at level 0: the slide's own value, else 10 / AppMag (40x -> 0.25, 20x -> 0.5), else 0.25.
+    46 of 3,508 slides on 2026-11-27 had no mpp; 141 labelled 20x are really about 0.25 um/px, so mpp comes first."""
+    try:
+        return float(props["openslide.mpp-x"])
+    except (KeyError, ValueError):
+        pass
+    try:
+        return 10.0 / float(props["aperio.AppMag"])
+    except (KeyError, ValueError, ZeroDivisionError):
+        return 0.25
+
+
 def window_tiles(mpp):
     return int(round(WINDOW_UM / (STEP * mpp)))
 
@@ -118,7 +131,7 @@ def main(model_name, workers=12):
             continue
         t0 = time.time()
         slide = openslide.open_slide(raw)
-        mpp = float(slide.properties.get("openslide.mpp-x", 0.25))
+        mpp = slide_mpp(slide.properties)
         lab = torch.load(lab_f, weights_only=False)["label"].numpy()
         coords = np.asarray(torch.load(PANCAN / "features" / typ / f"{stem}_emb16.pt", weights_only=False,
                                        map_location="cpu")["coords"])
