@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from analysis.pancan.cells import sample_windows
 from analysis.tissue.classes import CLASSES
@@ -45,3 +46,55 @@ def test_patch_origins_tile_the_window_once_with_the_predicted_centres():
         covered[y + MARGIN - 2000 + 100:y + MARGIN - 2000 + 100 + OUTSZ, x + MARGIN - 1000 + 100:x + MARGIN - 1000 + 100 + OUTSZ] += 1
     win = covered[100:100 + 2048, 100:100 + 2048]
     assert win.min() == 1 and win.max() == 1
+
+
+def _cells_slide():
+    """Two windows' worth of tiles: tumour tiles at x < 8, stroma at x >= 8 (one tile row band), 0.25 um/px."""
+    coords = np.array([(x * 256, y * 256) for x in range(16) for y in range(8)])
+    label = np.where(coords[:, 0] < 8 * 256, T, S)
+    return coords, label
+
+
+def test_hovernet_features_follow_the_frozen_list_and_count_by_compartment():
+    from analysis.pancan.cells import FROZEN_CELL, cell_features
+    coords, label = _cells_slide()
+    cen = np.array([[100, 100], [300, 100], [100, 300],            # 3 cancer cells in tumour tiles
+                    [180, 100],                                     # immune 20 px (5 um) from a cancer cell, tumour
+                    [3000, 100], [3100, 300],                       # immune in stroma
+                    [3200, 600]], dtype=float)                      # connective in stroma
+    types = np.array(["neoplastic"] * 3 + ["inflammatory"] * 3 + ["connective"])
+    area = np.array([400, 600, 800, 100, 100, 100, 150], dtype=float)  # px^2 at 0.25 um/px
+    f = cell_features(cen, types, area, coords, label, mpp=0.25, model="hovernet")
+    assert list(f) == FROZEN_CELL["hovernet"]
+    tile_mm2 = (256 * 0.25 / 1000) ** 2
+    assert f["immune_density_tumour"] == pytest.approx(1 / (64 * tile_mm2))
+    assert f["immune_density_stroma"] == pytest.approx(2 / (64 * tile_mm2))
+    assert f["immune_exclusion"] == pytest.approx(np.log((2 / (64 * tile_mm2) + 1) / (1 / (64 * tile_mm2) + 1)))
+    assert f["immune_near_cancer_share"] == pytest.approx(1 / 3)       # only the tumour one is within 20 um
+    assert f["cancer_nuclear_area_mean"] == pytest.approx(600 * 0.0625)
+    assert f["cancer_nuclear_area_cv"] == pytest.approx(np.std([400, 600, 800]) / 600)
+
+
+def test_histoplus_names_are_normalised_and_its_list_is_frozen():
+    from analysis.pancan.cells import FROZEN_CELL, cell_features, normalise_type
+    assert normalise_type("Cancer cells") == "cancer" and normalise_type("Plasmocyte") == "plasmocyte"
+    assert normalise_type("Mitotic Figures") == "mitotic" and normalise_type("Red Blood Cells") is None
+    coords, label = _cells_slide()
+    f = cell_features(np.array([[100.0, 100.0], [3000.0, 100.0]]), np.array(["Cancer cell", "Lymphocyte"]),
+                      np.array([400.0, 100.0]), coords, label, mpp=0.25, model="histoplus")
+    assert list(f) == FROZEN_CELL["histoplus"] and len(FROZEN_CELL["histoplus"]) == 17
+    assert len(FROZEN_CELL["hovernet"]) == 10
+
+
+def test_polygon_area_ignores_the_padding_of_short_outlines():
+    from analysis.pancan.cells_pilot_hv import polygon_area
+    square = [[10, 10], [20, 10], [20, 20], [10, 20]]
+    assert polygon_area(square) == pytest.approx(100.0)
+    padded = np.array(square + [[-32768, -32768]] * 5, dtype=np.int32)    # TIAToolbox 2.1 pads to a fixed length
+    assert polygon_area(padded) == pytest.approx(100.0)
+    assert polygon_area(np.array(square + [[32767, 32767]] * 3, dtype=np.int32)) == pytest.approx(100.0)
+
+
+def test_window_tiles_keep_512_um_at_40x_and_20x():
+    from analysis.pancan.cells_run import window_tiles
+    assert window_tiles(0.25) == 8 and window_tiles(0.2527) == 8 and window_tiles(0.5) == 4

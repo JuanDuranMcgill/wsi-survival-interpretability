@@ -1,7 +1,9 @@
 # Design: check E, cell tier (named cell-level spatial biomarkers)
 
-Status: draft for Juan's approval (2026-11-27). To be frozen (git tag `pancan-e-cell-frozen`) before any survival
-outcome is looked at and before 2026-12-01. Literature: `docs/lit/spatial_explainability.md`.
+Status: approved by Juan (2026-11-27, "Yes, design it"; "Yes, all four") and FROZEN the same day (git tag
+`pancan-e-cell-frozen`), before any survival outcome was computed for these features. Literature:
+`docs/lit/spatial_explainability.md`. The frozen definitions are in "Frozen" at the end; they replace the draft
+choices above where they differ.
 
 ## Intent and why
 
@@ -77,3 +79,27 @@ share of each feature's within-type variation explained by site, as for the text
 ## Left to the builder
 Batch sizes, file layout, the exact tumour-tile sampling seed, handling of slides with fewer than W tumour tiles
 (fewer windows, recorded).
+
+## Frozen (2026-11-27)
+
+- **Model rule.** HistoPLUS if Owkin grants access to the weights by 2026-11-30 (23:59 Montreal time), otherwise
+  HoVer-Net trained on PanNuke (TIAToolbox 2.1.3). Access was requested on 2026-11-27 and was still pending when this
+  was frozen. Nothing about the features' survival association is looked at before the choice.
+- **Windows.** 8 per slide, 512 x 512 um, centred on random tumour tiles (seed crc32 of the slide name; at most half
+  overlapping): 8 x 8 run tiles at 40x, 4 x 4 at 20x. HoVer-Net works at 0.25 um/px (20x regions upsampled 2x).
+- **Feature lists** (`analysis/pancan/cells.py`, `FROZEN_CELL`): HistoPLUS 17 as in decision 3; HoVer-Net 10
+  (immune_density_tumour, immune_density_stroma, immune_exclusion, cancer_density_tumour, connective_density_stroma,
+  dead_per_1000_cancer, immune_near_cancer_share, immune_to_cancer_median_distance, cancer_nuclear_area_mean,
+  cancer_nuclear_area_cv). PanNuke's "inflammatory" class stands for all immune cells.
+- **Tests** (`analysis/pancan/check_e_cell.py`): features present on fewer than half of the slides dropped; median
+  fill, z-score, Cox stratified by cancer type, Benjamini-Hochberg, pass if any q < 0.025; positive control declared:
+  lymphocytes (HoVer-Net: immune cells) in tumour protective (HR < 1). Explains: surrogate forest (500 trees, 30% held
+  out) from tissue (23) + cell features to the run's out-of-bag risk; pass if held-out R2 is above the 95th
+  percentile of 20 fits on risks shuffled within cancer type. Run on the models that pass check I.
+- **Pilot (no survival data):** HoVer-Net on 10 slides found 5,800-22,800 nuclei in the windows; tumour nuclei 22-41
+  um2. A padding bug in the outline areas (TIAToolbox 2.1 pads outlines with about +-32,768) was found and fixed in the
+  pilot. The batched path (`cells_hv_fast.py`) gives the same nuclei as TIAToolbox's patch mode (16 patches; the same
+  counts on all 10 slides) at about 30 s per slide on the shared GPU.
+- **Production:** `analysis/pancan/cells_run.py`, after the pre-processing run. Its HoVer-Net path on a 40x and a 20x
+  slide still needs a one-minute GPU check (Juan's OK); its HistoPLUS path stops itself if the cell coordinates do not
+  fall on the inferred tiles.

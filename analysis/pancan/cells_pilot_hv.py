@@ -39,7 +39,10 @@ def patch_origins(x0, y0, side):
 
 
 def polygon_area(p):
+    """Shoelace area in px^2. TIAToolbox 2.1 pads short outlines to a fixed length with filler points far outside
+    any patch (about +-32,768); points outside +-10,000 px are dropped first."""
     p = np.asarray(p, dtype=float).reshape(-1, 2)
+    p = p[(np.abs(p) < 1e4).all(1)]
     if len(p) < 3:
         return 0.0
     return float(0.5 * abs(np.dot(p[:, 0], np.roll(p[:, 1], -1)) - np.dot(p[:, 1], np.roll(p[:, 0], -1))))

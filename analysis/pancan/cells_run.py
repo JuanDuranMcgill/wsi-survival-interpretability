@@ -1,0 +1,156 @@
+"""Check E cell tier, production run: cells in each slide's windows and its frozen features (Beast, GPU, after the
+pre-processing run). Env cellsfb for hovernet, env cells for histoplus.
+
+  python -I cells_run.py <hovernet|histoplus> [workers]   -> /data/processed/juan/pancan/cells_<model>/<type>/<slide>.npz
+
+Per slide: 8 windows of 512 x 512 um centred on tumour (cells.sample_windows; 8 x 8 run tiles at 40x, 4 x 4 at 20x),
+seed = crc32(slide name). HoVer-Net runs at 0.25 um/px (20x regions are upsampled 2x); HistoPLUS on its 224 px
+DeepZoom tiles covering the windows (its 40x or 20x model). Saved: cells (level-0 centroid, type, confidence, nuclear
+area in level-0 px^2), the windows, mpp, and the frozen features (cells.cell_features). Slides already done are
+skipped. No survival data is read.
+"""
+import sqlite3
+import sys
+import time
+import zlib
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from analysis.pancan.cells import FROZEN_CELL, STEP, cell_features, sample_windows  # noqa: E402
+
+PANCAN = Path("/data/processed/juan/pancan")
+N_WINDOWS, WINDOW_UM = 8, 512
+
+
+def window_tiles(mpp):
+    return int(round(WINDOW_UM / (STEP * mpp)))
+
+
+def hovernet_cells(model, pool, slide, wins, size, mpp, batch=128):
+    """Cells inside the windows: (x, y) level-0, type name, prob, area in level-0 px^2."""
+    import torch
+    from PIL import Image
+    from tiatoolbox.models.architecture.hovernet import HoVerNet
+    from analysis.pancan.cells_hv_fast import _post
+    from analysis.pancan.cells_pilot_hv import IN, MARGIN, OUTSZ, PANNUKE, patch_origins
+    scale = mpp / 0.25
+    side0 = size * STEP
+    side = int(round(side0 * scale))
+    ext = side + 2 * MARGIN + OUTSZ
+    ext0 = int(np.ceil(ext / scale))
+    out = []
+    for x0, y0 in wins:
+        bx, by = x0 - MARGIN / scale, y0 - MARGIN / scale
+        reg = slide.read_region((int(round(bx)), int(round(by))), 0, (ext0, ext0)).convert("RGB")
+        if abs(scale - 1) > 1e-3:
+            reg = reg.resize((ext, ext), Image.BICUBIC)
+        reg = np.asarray(reg)
+        origins = patch_origins(MARGIN, MARGIN, side)   # region frame (0.25 um/px); the window starts at MARGIN
+        patches = np.stack([reg[oy:oy + IN, ox:ox + IN] for ox, oy in origins])
+        maps = []
+        for s in range(0, len(patches), batch):
+            h = HoVerNet.infer_batch(model, torch.from_numpy(patches[s:s + batch]), device="cuda")
+            h = list(h.values()) if isinstance(h, dict) else list(h)
+            maps += [(h[0][i], h[1][i], h[2][i]) for i in range(len(h[0]))]
+        for (ox, oy), res in zip(origins, pool.map(_post, maps, chunksize=8)):
+            for (cx, cy), t, p, a in res:
+                rx, ry = cx + ox + MARGIN, cy + oy + MARGIN          # region frame, 0.25 um/px
+                if MARGIN <= rx < MARGIN + side and MARGIN <= ry < MARGIN + side:
+                    out.append((bx + rx / scale, by + ry / scale, PANNUKE.get(int(t), str(t)), p, a / scale ** 2))
+    return out
+
+
+def histoplus_cells(seg, slide, wins, size, mpp):
+    """Cells inside the windows from HistoPLUS. Centroids are checked to fall in the windows in level-0 pixels."""
+    from openslide.deepzoom import DeepZoomGenerator
+    from histoplus.extract import extract
+    from histoplus.helpers.tiling.optimal_mpp import get_tiling_slide_level
+    from analysis.pancan.cells_pilot import polygon_area
+    dz = DeepZoomGenerator(slide, tile_size=224, overlap=0)
+    level = get_tiling_slide_level(slide, dz, mpp=0.5, verbose=0)
+    sc = dz.level_dimensions[level][0] / slide.dimensions[0]
+    side0 = size * STEP
+    tiles = set()
+    for x0, y0 in wins:
+        a, b = int(x0 * sc) // 224, int(y0 * sc) // 224
+        c, d = int((x0 + side0) * sc) // 224, int((y0 + side0) * sc) // 224
+        tiles |= {(i, j) for i in range(max(a, 0), c + 1) for j in range(max(b, 0), d + 1)}
+    res = extract(slide=slide, coords=np.array(sorted(tiles)), deepzoom_level=level, segmentor=seg, tile_size=224,
+                  batch_size=16, n_workers=4, verbose=0)
+    out, near = [], []
+    for tile in res.cell_masks:
+        for m in tile.masks:
+            x, y = float(m.centroid[0]), float(m.centroid[1])
+            near.append(any(x0 - 224 / sc <= x < x0 + side0 + 224 / sc and y0 - 224 / sc <= y < y0 + side0 + 224 / sc
+                            for x0, y0 in wins))
+            if any(x0 <= x < x0 + side0 and y0 <= y < y0 + side0 for x0, y0 in wins):
+                out.append((x, y, m.cell_type, float(m.confidence), polygon_area(m.coordinates)))
+    if near and np.mean(near) < 0.9:   # the inferred tiles cover the windows plus at most one tile around them
+        raise RuntimeError("HistoPLUS centroids do not fall on the inferred tiles in level-0 pixels; check the frame")
+    return out
+
+
+def main(model_name, workers=12):
+    import openslide
+    import torch
+    out_dir = PANCAN / f"cells_{model_name}"
+    c = sqlite3.connect(f"file:{PANCAN / 'ledger.sqlite'}?mode=ro", uri=True)
+    rows = c.execute("select file_name, type, raw_loc from slides where state='done'").fetchall()
+    pool, model, seg = None, None, None
+    if model_name == "hovernet":
+        from tiatoolbox.models.architecture import get_pretrained_model
+        from analysis.pancan.cells_hv_fast import _init_worker
+        model, _ = get_pretrained_model("hovernet_fast-pannuke")
+        model = model.to("cuda").eval()
+        pool = ProcessPoolExecutor(workers, initializer=_init_worker)
+    n_done = n_skip = 0
+    for fname, typ, raw in rows:
+        stem = fname.replace(".svs", "")
+        out = out_dir / typ / f"{stem}.npz"
+        lab_f = PANCAN / "tissue_labels_stroma" / typ / f"{stem}.pt"
+        if out.exists() or not raw or not Path(raw).exists() or not lab_f.exists():
+            n_skip += 1
+            continue
+        t0 = time.time()
+        slide = openslide.open_slide(raw)
+        mpp = float(slide.properties.get("openslide.mpp-x", 0.25))
+        lab = torch.load(lab_f, weights_only=False)["label"].numpy()
+        coords = np.asarray(torch.load(PANCAN / "features" / typ / f"{stem}_emb16.pt", weights_only=False,
+                                       map_location="cpu")["coords"])
+        size = window_tiles(mpp)
+        wins = sample_windows(coords, lab, N_WINDOWS, size, seed=zlib.crc32(stem.encode()))
+        if model_name == "hovernet":
+            cells = hovernet_cells(model, pool, slide, wins, size, mpp)
+        else:
+            if seg is None or getattr(seg, "_mpp", None) != (0.25 if mpp < 0.35 else 0.5):
+                from histoplus.helpers.segmentor import CellViTSegmentor
+                seg = CellViTSegmentor.from_histoplus(mpp=0.25 if mpp < 0.35 else 0.5, mixed_precision=True,
+                                                      inference_image_size=784)
+                seg._mpp = 0.25 if mpp < 0.35 else 0.5
+            cells = histoplus_cells(seg, slide, wins, size, mpp)
+        a = np.array([(x, y, p, ar) for x, y, _, p, ar in cells], dtype=float).reshape(-1, 4)
+        types = np.array([t for _, _, t, _, _ in cells])
+        inw = np.zeros(len(coords), dtype=bool)
+        for x0, y0 in wins:
+            inw |= ((coords[:, 0] >= x0) & (coords[:, 0] < x0 + size * STEP)
+                    & (coords[:, 1] >= y0) & (coords[:, 1] < y0 + size * STEP))
+        feats = cell_features(a[:, :2], types, a[:, 3], coords[inw], lab[inw], mpp, model_name)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(out, centroid=a[:, :2].astype(np.float32), cell_type=types,
+                            confidence=a[:, 2].astype(np.float32), area=a[:, 3].astype(np.float32),
+                            windows=np.array(wins), mpp=mpp, window_tiles=size,
+                            feature_names=np.array(FROZEN_CELL[model_name]),
+                            feature_values=np.array([feats[k] for k in FROZEN_CELL[model_name]], dtype=float))
+        n_done += 1
+        print(f"{typ} {stem[:23]} mpp={mpp:.3f} windows={len(wins)} cells={len(a)} {time.time() - t0:.1f}s",
+              flush=True)
+    print(f"done {n_done}, skipped {n_skip}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 12)
