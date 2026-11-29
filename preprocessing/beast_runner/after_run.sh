@@ -1,0 +1,169 @@
+#!/bin/bash
+# After the pre-processing run (Beast, tmux afterrun): everything for the full 6,940-slide cohort, in stages.
+# Each stage writes $D/<stage>.done; a rerun skips finished stages. Juan asked for it on 2026-11-28.
+#
+#   bash after_run.sh               the real run (waits for the pre-processing and the hospital share first)
+#   REHEARSAL=1 bash after_run.sh   dress rehearsal on the slides done so far: 1 round, 1 epoch, CPU, its own output
+#                                   folders, tiny check settings; no waiting, pulling, labelling, cells or curve.
+#
+# Stages: wait, pull_share, labels (labels, bags, tissue features), train_a (the two strongest models that passed
+# check I on 1,853 slides: the paper's model with region weights at 1e-2 and experts_cal), checks_a (check I,
+# bootstrap, check R; the frozen tissue family of check E), cells (cell tier, model by the frozen rule), train_b (the
+# paper's setting, ABMIL, experts_calpair), checks_b, curve (events curve, paper's model at 1e-2, 5 rounds per point),
+# planted (stroma-only planted signal, learnability first). The pathomic (texture) family of check E stays at the
+# 1,789 patients already done (it carried nothing; its slides would need re-reading).
+set -u
+cd /home/users/juan/tissue
+export HF_HOME=/data/scratch/juan/cache/huggingface TMPDIR=/data/scratch/juan/tmp OMP_NUM_THREADS=2 MKL_NUM_THREADS=2
+PAN=/data/processed/juan/pancan
+PY=/home/users/juan/envs/audit/bin/python
+PILOT=/home/users/juan/envs/pilot/bin/python
+REHEARSAL=${REHEARSAL:-0}
+if [ "$REHEARSAL" = "1" ]; then
+  S=rehearsal; OUT_A=$PAN/runs_rehearsal; OUT_F=$PAN/runs_rehearsal; D=$PAN/logs/after_run_rehearsal
+  EPOCHS=1; SPLITS="0:1"; DEVICE=cpu; WORKERS=2; B=20; CHECKR="--runs 2 --quantiles 0.5 --n-null 2 --n-null-med3pa 0"
+else
+  S=full; OUT_A=$PAN/runs_audit; OUT_F=$PAN/runs_fusion; D=$PAN/logs/after_run
+  EPOCHS=30; SPLITS="0:10 10:20"; DEVICE=cuda; WORKERS=4; B=1000; CHECKR=""
+fi
+RW="--rw-lr 1e-2"
+mkdir -p $D
+log() { echo "$(date '+%F %T') $*" | tee -a $D/after_run.log; }
+done_() { touch $D/$1.done; log "stage $1 done"; }
+is_done() { [ -f $D/$1.done ]; }
+real() { [ "$REHEARSAL" != "1" ]; }
+mem_free_gb() { awk '/MemAvailable/{print int($2/1048576)}' /proc/meminfo; }
+wait_mem() { until [ "$(mem_free_gb)" -gt "$1" ]; do sleep 300; done; }
+
+train() {  # $1 model, $2 out root, $3 tag, $4 splits, rest: extra train.py args; one process per split
+  local m=$1 out=$2 tag=$3 splits=$4; shift 4
+  local P=()
+  for r in $splits; do
+    wait_mem 60
+    $PY -I analysis/pancan/train.py --model $m --variant stroma --rounds $r --epochs $EPOCHS --device $DEVICE \
+      --workers $WORKERS --out $out --tag $tag "$@" > $D/train_${m}_${tag}_${r/:/-}.log 2>&1 &
+    P+=($!)
+  done
+  wait "${P[@]}"
+}
+
+checks() {  # $1 run dir, $2 name: check I + bootstrap on the device, then check R on the CPU
+  $PY -I analysis/pancan/check_i.py $1 --device $DEVICE > $D/check_i_$2.log 2>&1; echo "EXIT $?" >> $D/check_i_$2.log
+  $PY -I analysis/pancan/check_i_bootstrap.py $1/shapley --B $B > $D/check_i_boot_$2.log 2>&1
+  echo "EXIT $?" >> $D/check_i_boot_$2.log
+  wait_mem 45
+  OMP_NUM_THREADS=4 $PY -I analysis/pancan/check_r.py $1 $CHECKR > $D/check_r_$2.log 2>&1; echo "EXIT $?" >> $D/check_r_$2.log
+}
+
+# ---- wait: the Beast's own slides done, and the hospital share uploaded (share/DONE.txt on HF)
+if real && ! is_done wait; then
+  log "waiting for the pre-processing run and the hospital share"
+  until [ "$($PILOT -c "
+import sqlite3; c = sqlite3.connect('file:$PAN/ledger.sqlite?mode=ro', uri=True)
+print(c.execute(\"select count(*) from slides where state in ('pending','downloading','downloaded','processing')\").fetchone()[0])")" = "0" ]; do sleep 900; done
+  log "Beast slides done"
+  until $PILOT -c "
+import sys
+from huggingface_hub import HfApi
+sys.exit(0 if 'share/DONE.txt' in HfApi().list_repo_files('Sorkwos/pancan-bags-stroma', repo_type='dataset') else 1)" 2>/dev/null
+  do sleep 900; done
+  done_ wait
+fi
+
+# ---- pull_share: bags, tissue features and coordinates of the hospital share into the Beast's folders
+if real && ! is_done pull_share; then
+  $PILOT -c "
+from huggingface_hub import snapshot_download
+snapshot_download('Sorkwos/pancan-bags-stroma', repo_type='dataset', allow_patterns=['share/*'],
+                  local_dir='/data/scratch/juan/share_pull')" > $D/pull_share.log 2>&1
+  for k in bags_stroma info_kinds_stroma coords_labels_stroma; do
+    mkdir -p $PAN/$k && cp -rn /data/scratch/juan/share_pull/share/$k/* $PAN/$k/ 2>> $D/pull_share.log
+  done
+  log "share pulled: $(find /data/scratch/juan/share_pull/share/bags_stroma -name '*.pt' | wc -l) bags"
+  done_ pull_share
+fi
+
+# ---- labels: stroma-kept labels, plain bags and tissue features for every Beast slide (share slides came by HF)
+if real && ! is_done labels; then
+  nice -n 5 $PILOT -I analysis/tissue/label_run.py stroma > $D/labels.log 2>&1
+  nice -n 5 $PILOT -I -c 'import sys; sys.path.insert(0, "."); from analysis.pancan.bags import main; main("stroma", workers=8)' >> $D/labels.log 2>&1
+  OMP_NUM_THREADS=2 nice -n 5 $PY -I -c 'import sys; sys.path.insert(0, "."); from analysis.pancan.info_kinds import features; features("stroma", workers=8)' >> $D/labels.log 2>&1
+  log "bags: $(find $PAN/bags_stroma -name '*.pt' | wc -l); tissue features: $(find $PAN/info_kinds_stroma -name '*.npz' | wc -l)"
+  done_ labels
+fi
+
+# ---- train_a: the two strongest models that passed check I on 1,853 slides
+if ! is_done train_a; then
+  train ours $OUT_A ${S}_rw1e-2 "$SPLITS" $RW &
+  train experts_cal $OUT_F ${S}_rw1e-2 "$SPLITS" $RW &
+  wait
+  done_ train_a
+fi
+
+# ---- checks_a: checks I and R on both; the frozen tissue family of check E (does not depend on a model)
+if ! is_done checks_a; then
+  checks $OUT_A/stroma/ours/${S}_rw1e-2 ours_${S}_rw &
+  checks $OUT_F/stroma/experts_cal/${S}_rw1e-2 experts_cal_${S} &
+  if real; then
+    $PY -I analysis/pancan/check_e_interp.py stroma > $D/check_e_tissue.log 2>&1; echo "EXIT $?" >> $D/check_e_tissue.log
+  fi
+  wait
+  done_ checks_a
+fi
+
+# ---- cells: the cell tier, model chosen by the frozen rule (cells_model_choice.txt is written at Nov 30 23:59)
+if real && ! is_done cells; then
+  M=$(cat $PAN/cells_model_choice.txt 2>/dev/null || echo hovernet)
+  if [ "$M" = "histoplus" ]; then ENV=/home/users/juan/envs/cells; else ENV=/home/users/juan/envs/cellsfb; fi
+  log "cell model: $M"
+  OMP_NUM_THREADS=2 $ENV/bin/python -I analysis/pancan/cells_run.py $M 12 > $D/cells_run.log 2>&1; echo "EXIT $?" >> $D/cells_run.log
+  $PY -I analysis/pancan/check_e_cell.py prognostic $M > $D/check_e_cell.log 2>&1
+  $PY -I analysis/pancan/check_e_cell.py explains $M $OUT_A/stroma/ours/${S}_rw1e-2 $OUT_F/stroma/experts_cal/${S}_rw1e-2 \
+    >> $D/check_e_cell.log 2>&1
+  echo "EXIT $?" >> $D/check_e_cell.log
+  done_ cells
+fi
+
+# ---- train_b + checks_b: the paper's setting (the model that failed check I), ABMIL, the second calibrated model
+if real && ! is_done train_b; then
+  train ours $OUT_A $S "$SPLITS" &
+  train abmil $OUT_A $S "$SPLITS" &
+  wait
+  train experts_calpair $OUT_F ${S}_rw1e-2 "$SPLITS" $RW
+  done_ train_b
+fi
+if real && ! is_done checks_b; then
+  checks $OUT_A/stroma/ours/$S ours_$S &
+  (wait_mem 45; OMP_NUM_THREADS=4 $PY -I analysis/pancan/check_r.py $OUT_A/stroma/abmil/$S > $D/check_r_abmil_$S.log 2>&1;
+   echo "EXIT $?" >> $D/check_r_abmil_$S.log) &
+  checks $OUT_F/stroma/experts_calpair/${S}_rw1e-2 experts_calpair_$S &
+  wait
+  done_ checks_b
+fi
+
+# ---- curve: the paper's model at 1e-2 on the frozen event-count subsets, 5 rounds per point, then its checks
+if real && ! is_done curve; then
+  for sub in e150_r0 e150_r1 e150_r2 e300_r0 e300_r1 e300_r2 e600_r0 e600_r1 e600_r2 e1200_r0 e1200_r1 e1200_r2; do
+    train ours $OUT_A curve_${sub}_rw1e-2 "0:5" --subset $sub $RW
+  done
+  for sub in e150_r0 e150_r1 e150_r2 e300_r0 e300_r1 e300_r2 e600_r0 e600_r1 e600_r2 e1200_r0 e1200_r1 e1200_r2; do
+    checks $OUT_A/stroma/ours/curve_${sub}_rw1e-2 curve_$sub &
+    while [ "$(jobs -r | wc -l)" -ge 3 ]; do sleep 120; done
+  done
+  wait
+  done_ curve
+fi
+
+# ---- planted: stroma-only planted signal on the full cohort (learnability is printed before training)
+if real && ! is_done planted; then
+  $PY -I analysis/pancan/planted.py make stroma stroma 0.75 --specific > $D/planted.log 2>&1
+  train ours $OUT_A planted_stroma_c75_specific_rw1e-2 "$SPLITS" $RW \
+    --outcome $PAN/planted/stroma_stroma_c75_specific.csv
+  R=$OUT_A/stroma/ours/planted_stroma_c75_specific_rw1e-2
+  $PY -I analysis/pancan/check_i.py $R --device $DEVICE >> $D/planted.log 2>&1
+  $PY -I analysis/pancan/check_i_bootstrap.py $R/shapley --B $B >> $D/planted.log 2>&1
+  $PY -I analysis/pancan/planted.py report $R/shapley/region_shapley.json stroma >> $D/planted.log 2>&1
+  done_ planted
+fi
+
+log "after_run: all stages given are done"
