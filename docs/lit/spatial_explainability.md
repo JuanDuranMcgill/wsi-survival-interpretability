@@ -33,3 +33,26 @@ summary that put Rezanejad on the Cancer Cell 2024 review and the Nature Medicin
   areas; studied as a tumour-agnostic biomarker. Pan-cancer TIL maps: Saltz et al. (Cell Rep 2018).
 - HEX (Li ... Li R, Nature Medicine 2026, PMID 41491099): virtual spatial proteomics (40 markers) from H&E; six NSCLC
   cohorts, 2,298 patients; improved prognosis and immunotherapy prediction.
+
+## HistoAtlas in detail (checked 2026-11-28 on histoatlas.com and github.com/HistoAtlas/HistoAtlas)
+- Suggested by Pierre-Antoine Bannier (HistoPLUS second author, now left Owkin) on 2026-11-28; HistoPLUS access is
+  approved by Antoine Olivier at Owkin.
+- Methods page: 9,028 TCGA diagnostic FFPE slides (one per case) before exclusions; 24 cancer types after excluding
+  KIRC, KIRP, KICH, DLBC, LAML, LGG, GBM, SKCM and PCPG (cell shapes outside HistoPLUS's training domain). The
+  repository README and the preprint report 6,745 TCGA slides in 21 types plus 1,095 CPTAC slides in 5 types. Of our
+  17 carcinoma types, 15 are covered (not KIRC, KIRP).
+- Whole slides, not samples: cells from HistoPLUS on 224 px tiles at 0.25 um/px (0.5 where 40x is missing), 9 types
+  used (tumour, lymphocytes, fibroblasts, plasmocytes, neutrophils, eosinophils, red blood cells, apoptotic bodies,
+  mitotic figures; red cells excluded from densities); tissue from a CellViT-style model with a Phikon backbone
+  trained on PanopTILs (cancerous epithelium, stroma, necrosis, normal epithelium, TILs, blood, ...), analysed at
+  8 um/px. Features are computed in bands around the tumour edge: tumour front (50 um), tumour core, stroma near,
+  stroma far (200 um), and a ring around necrosis.
+- 38 features in 12 groups: tissue composition (2), topology (4), boundary contacts (1), absolute densities (6),
+  immune geography (7), invasion (2), stromal features (3), granulocyte ratio (1), kinetics (3), heterogeneity (3),
+  nearest-neighbour distance (1), nuclear morphology (5).
+- Survival: Cox per feature, features standardised within cancer type, hospital (TSS) as a stratum, unadjusted and
+  adjusted for age, sex and stage; Schoenfeld test, RMST when proportional hazards fail.
+- Licence: code CC BY-NC 4.0; site terms allow academic non-commercial research and publication figures with
+  citation. The per-slide feature table (`data/slide_level_features.parquet`, built from per-slide CSVs by
+  `scripts/data/create_slide_level_parquet_features.py`) is an input of the analysis code; no public download of it was
+  found in the repository or the site's pages.
