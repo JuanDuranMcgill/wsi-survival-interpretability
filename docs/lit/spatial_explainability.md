@@ -54,5 +54,7 @@ summary that put Rezanejad on the Cancer Cell 2024 review and the Nature Medicin
   adjusted for age, sex and stage; Schoenfeld test, RMST when proportional hazards fail.
 - Licence: code CC BY-NC 4.0; site terms allow academic non-commercial research and publication figures with
   citation. The per-slide feature table (`data/slide_level_features.parquet`, built from per-slide CSVs by
-  `scripts/data/create_slide_level_parquet_features.py`) is an input of the analysis code; no public download of it was
-  found in the repository or the site's pages.
+  `scripts/data/create_slide_level_parquet_features.py`) is an input of the analysis code. Correction 2026-11-29: the table
+  IS public, as Pierre-Antoine pointed out: huggingface.co/datasets/PABannier/HistoAtlas (`data.parquet`, one row per
+  slide, every feature value and its status; CC BY-NC 4.0) and Zenodo 10.5281/zenodo.24014109 (with the association
+  tables; DOI to cite). I had searched the site and GitHub but not Hugging Face or Zenodo.
