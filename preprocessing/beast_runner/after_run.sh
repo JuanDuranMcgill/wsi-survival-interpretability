@@ -52,7 +52,7 @@ run_split() {  # $1 model, $2 out root, $3 tag, $4 split, rest: extra args. Deta
   for a in 1 2 3; do
     [ "$(rounds_done $dir $sp)" -ge "$want" ] && return 0
     wait_mem 60
-    setsid nohup flock -n $lock $PY -I analysis/pancan/train.py --model $m --variant stroma --rounds $sp       --epochs $EPOCHS --device $DEVICE --workers $WORKERS --out $out --tag $tag "$@"       >> $D/train_${m}_${tag}_${sp/:/-}.log 2>&1 < /dev/null &
+    setsid nohup flock -n $lock $PY -I analysis/pancan/train.py --model $m --variant stroma --rounds $sp       --epochs $EPOCHS --device $DEVICE --workers $WORKERS --out $out --tag $tag "$@"       >> $D/train_${m}_${tag}_${sp/:/-}.log 2>&1 < /dev/null 9>&- &
     sleep 60
     until flock -n $lock true; do sleep 120; done
     log "train $m $tag $sp attempt $a: $(rounds_done $dir $sp)/$want rounds"
