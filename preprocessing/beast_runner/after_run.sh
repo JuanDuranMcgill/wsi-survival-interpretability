@@ -27,7 +27,10 @@ else
   EPOCHS=30; SPLITS="0:10 10:20"; DEVICE=cuda; WORKERS=4; B=1000; CHECKR=""
 fi
 RW="--rw-lr 1e-2"
+MIN_BAGS=${MIN_BAGS:-6937}   # 5,438 Beast slides + 1,499 hospital slides (6,940 minus 3 that failed)
 mkdir -p $D
+exec 9>$D/after_run.lock
+flock -n 9 || { echo "after_run already running"; exit 0; }
 log() { echo "$(date '+%F %T') $*" | tee -a $D/after_run.log; }
 done_() { touch $D/$1.done; log "stage $1 done"; }
 is_done() { [ -f $D/$1.done ]; }
@@ -35,16 +38,35 @@ real() { [ "$REHEARSAL" != "1" ]; }
 mem_free_gb() { awk '/MemAvailable/{print int($2/1048576)}' /proc/meminfo; }
 wait_mem() { until [ "$(mem_free_gb)" -gt "$1" ]; do sleep 300; done; }
 
-train() {  # $1 model, $2 out root, $3 tag, $4 splits, rest: extra train.py args; one process per split
-  local m=$1 out=$2 tag=$3 splits=$4; shift 4
-  local P=()
-  for r in $splits; do
+rounds_done() {  # $1 run dir, $2 split a:b -> number of rounds of the split with oob.npz
+  local d=$1 a=${2%:*} b=${2#*:} n=0 r
+  for ((r=a; r<b; r++)); do [ -f $d/$(printf round_%03d $r)/oob.npz ] && n=$((n+1)); done
+  echo $n
+}
+
+run_split() {  # $1 model, $2 out root, $3 tag, $4 split, rest: extra args. Detached from this script (setsid), so a
+  # crash or restart of after_run never kills it; a lock per split stops a restarted after_run from starting a
+  # duplicate; up to 3 attempts (train.py skips finished rounds, so a retry only redoes the round that crashed).
+  local m=$1 out=$2 tag=$3 sp=$4; shift 4
+  local dir=$out/stroma/$m/$tag want=$(( ${sp#*:} - ${sp%:*} )) lock=$D/lock_${m}_${tag}_${sp/:/-} a
+  for a in 1 2 3; do
+    [ "$(rounds_done $dir $sp)" -ge "$want" ] && return 0
     wait_mem 60
-    $PY -I analysis/pancan/train.py --model $m --variant stroma --rounds $r --epochs $EPOCHS --device $DEVICE \
-      --workers $WORKERS --out $out --tag $tag "$@" > $D/train_${m}_${tag}_${r/:/-}.log 2>&1 &
-    P+=($!)
+    setsid nohup flock -n $lock $PY -I analysis/pancan/train.py --model $m --variant stroma --rounds $sp       --epochs $EPOCHS --device $DEVICE --workers $WORKERS --out $out --tag $tag "$@"       >> $D/train_${m}_${tag}_${sp/:/-}.log 2>&1 < /dev/null &
+    sleep 60
+    until flock -n $lock true; do sleep 120; done
+    log "train $m $tag $sp attempt $a: $(rounds_done $dir $sp)/$want rounds"
   done
-  wait "${P[@]}"
+  [ "$(rounds_done $dir $sp)" -ge "$want" ]
+}
+
+train() {  # $1 model, $2 out root, $3 tag, $4 splits, rest: extra args; all splits in parallel; fails if any split fails
+  local m=$1 out=$2 tag=$3 splits=$4; shift 4
+  local P=() rc=0 sp
+  for sp in $splits; do run_split $m $out $tag $sp "$@" & P+=($!); done
+  for p in "${P[@]}"; do wait $p || rc=1; done
+  [ $rc = 0 ] || log "TRAINING FAILED: $m $tag (see $D/train_${m}_${tag}_*.log)"
+  return $rc
 }
 
 checks() {  # $1 run dir, $2 name: check I + bootstrap on the device, then check R on the CPU
@@ -70,16 +92,9 @@ sys.exit(0 if 'share/DONE.txt' in HfApi().list_repo_files('Sorkwos/pancan-bags-s
   done_ wait
 fi
 
-# ---- pull_share: bags, tissue features and coordinates of the hospital share into the Beast's folders
+# ---- pull_share: the hospital share from HF, file by file under the rate limit; stops unless every file arrived
 if real && ! is_done pull_share; then
-  $PILOT -c "
-from huggingface_hub import snapshot_download
-snapshot_download('Sorkwos/pancan-bags-stroma', repo_type='dataset', allow_patterns=['share/*'],
-                  local_dir='/data/scratch/juan/share_pull')" > $D/pull_share.log 2>&1
-  for k in bags_stroma info_kinds_stroma coords_labels_stroma; do
-    mkdir -p $PAN/$k && cp -rn /data/scratch/juan/share_pull/share/$k/* $PAN/$k/ 2>> $D/pull_share.log
-  done
-  log "share pulled: $(find /data/scratch/juan/share_pull/share/bags_stroma -name '*.pt' | wc -l) bags"
+  $PILOT -I preprocessing/beast_runner/pull_share.py >> $D/pull_share.log 2>&1 || { log "stopping: share pull incomplete"; exit 1; }
   done_ pull_share
 fi
 
@@ -88,15 +103,17 @@ if real && ! is_done labels; then
   nice -n 5 $PILOT -I analysis/tissue/label_run.py stroma > $D/labels.log 2>&1
   nice -n 5 $PILOT -I -c 'import sys; sys.path.insert(0, "."); from analysis.pancan.bags import main; main("stroma", workers=8)' >> $D/labels.log 2>&1
   OMP_NUM_THREADS=2 nice -n 5 $PY -I -c 'import sys; sys.path.insert(0, "."); from analysis.pancan.info_kinds import features; features("stroma", workers=8)' >> $D/labels.log 2>&1
-  log "bags: $(find $PAN/bags_stroma -name '*.pt' | wc -l); tissue features: $(find $PAN/info_kinds_stroma -name '*.npz' | wc -l)"
+  nb=$(find $PAN/bags_stroma -name '*.pt' | wc -l); ni=$(find $PAN/info_kinds_stroma -name '*.npz' | wc -l)
+  log "bags: $nb; tissue features: $ni"
+  [ "$nb" -ge "$MIN_BAGS" ] || { log "stopping: $nb bags, expected at least $MIN_BAGS"; exit 1; }
   done_ labels
 fi
 
 # ---- train_a: the two strongest models that passed check I on 1,853 slides
 if ! is_done train_a; then
-  train ours $OUT_A ${S}_rw1e-2 "$SPLITS" $RW &
-  train experts_cal $OUT_F ${S}_rw1e-2 "$SPLITS" $RW &
-  wait
+  train ours $OUT_A ${S}_rw1e-2 "$SPLITS" $RW & p1=$!
+  train experts_cal $OUT_F ${S}_rw1e-2 "$SPLITS" $RW & p2=$!
+  wait $p1 && wait $p2 || { log "stopping: train_a incomplete"; exit 1; }
   done_ train_a
 fi
 
@@ -126,10 +143,10 @@ fi
 
 # ---- train_b + checks_b: the paper's setting (the model that failed check I), ABMIL, the second calibrated model
 if real && ! is_done train_b; then
-  train ours $OUT_A $S "$SPLITS" &
-  train abmil $OUT_A $S "$SPLITS" &
-  wait
-  train experts_calpair $OUT_F ${S}_rw1e-2 "$SPLITS" $RW
+  train ours $OUT_A $S "$SPLITS" & p1=$!
+  train abmil $OUT_A $S "$SPLITS" & p2=$!
+  wait $p1 && wait $p2 || { log "stopping: train_b incomplete"; exit 1; }
+  train experts_calpair $OUT_F ${S}_rw1e-2 "$SPLITS" $RW || { log "stopping: train_b incomplete"; exit 1; }
   done_ train_b
 fi
 if real && ! is_done checks_b; then
@@ -144,7 +161,7 @@ fi
 # ---- curve: the paper's model at 1e-2 on the frozen event-count subsets, 5 rounds per point, then its checks
 if real && ! is_done curve; then
   for sub in e150_r0 e150_r1 e150_r2 e300_r0 e300_r1 e300_r2 e600_r0 e600_r1 e600_r2 e1200_r0 e1200_r1 e1200_r2; do
-    train ours $OUT_A curve_${sub}_rw1e-2 "0:5" --subset $sub $RW
+    train ours $OUT_A curve_${sub}_rw1e-2 "0:5" --subset $sub $RW || { log "stopping: curve $sub incomplete"; exit 1; }
   done
   for sub in e150_r0 e150_r1 e150_r2 e300_r0 e300_r1 e300_r2 e600_r0 e600_r1 e600_r2 e1200_r0 e1200_r1 e1200_r2; do
     checks $OUT_A/stroma/ours/curve_${sub}_rw1e-2 curve_$sub &

@@ -111,3 +111,10 @@ Batch sizes, file layout, the exact tumour-tile sampling seed, handling of slide
   (`cells_run.slide_mpp`). Tumour nuclei on the 20x slide measured 54 um2 against 22-41 on 40x slides, which may be a
   resolution effect of upsampling. Declared sensitivity analysis: both tests repeated without the true-20x slides
   (mpp >= 0.4); reported beside the main result, the verdicts stay those of the main analysis.
+- **Rule applied, 2026-11-30 23:59:18 EST:** HistoPLUS access was still pending (Owkin: Antoine Olivier forwarded the
+  request internally on 2026-12-01), so the cell tier's primary model is HoVer-Net (`cells_model_choice.txt`).
+- **Declared secondary analysis (Juan, 2026-12-01), before any cell-tier outcome was computed:** if Owkin grants access
+  later, `cells_run.py histoplus` runs on the same windows and both tests (`check_e_cell.py prognostic/explains
+  histoplus`) are reported beside the HoVer-Net results, with the HistoPLUS list of 17 features, plus the agreement of
+  HistoPLUS's lymphocyte density with HoVer-Net's immune density and with HistoAtlas's. The HoVer-Net results stay the
+  primary verdict, as the frozen rule says.
