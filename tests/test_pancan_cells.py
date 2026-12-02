@@ -132,3 +132,9 @@ def test_ledger_rows_reads_the_given_ledger_and_state(tmp_path):
                                                           ("B.svs", "BRCA", "/in/B.svs", "pending")])
     c.commit(); c.close()
     assert ledger_rows(f, "downloaded") == [("A.svs", "BLCA", "/in/A.svs")]
+
+
+def test_hovernet_batch_fits_the_gpu():
+    # batch 128 takes about 38 GB (Beast); on a 16 GB card Windows spills to system RAM and a slide takes over 30 min
+    from analysis.pancan.cells_run import hv_batch
+    assert hv_batch(96e9) == 128 and hv_batch(16e9) == 16

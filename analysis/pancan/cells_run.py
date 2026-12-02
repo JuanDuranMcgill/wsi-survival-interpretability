@@ -46,6 +46,12 @@ def window_tiles(mpp):
     return int(round(WINDOW_UM / (STEP * mpp)))
 
 
+def hv_batch(gpu_bytes):
+    """HoVer-Net patches per batch: 128 takes about 38 GB (Beast); a 16 GB card (medomics-juan) spills into system
+    RAM under Windows/WSL and runs over 100x slower. The batch does not change the result (eval mode)."""
+    return 128 if gpu_bytes > 40e9 else 16
+
+
 def hovernet_cells(model, pool, slide, wins, size, mpp, batch=128):
     """Cells inside the windows: (x, y) level-0, type name, prob, area in level-0 px^2."""
     import torch
@@ -161,7 +167,8 @@ def main(model_name, workers=12, ledger=PANCAN / "ledger.sqlite", state="done"):
             size = window_tiles(mpp)
             wins = sample_windows(coords, lab, N_WINDOWS, size, seed=zlib.crc32(stem.encode()))
             if model_name == "hovernet":
-                cells = hovernet_cells(model, pool, slide, wins, size, mpp)
+                cells = hovernet_cells(model, pool, slide, wins, size, mpp,
+                                       batch=hv_batch(torch.cuda.get_device_properties(0).total_memory))
             else:
                 if seg is None or getattr(seg, "_mpp", None) != (0.25 if mpp < 0.35 else 0.5):
                     from histoplus.helpers.segmentor import CellViTSegmentor
