@@ -34,8 +34,8 @@ sys.path.insert(0, str(ROOT / "analysis"))
 
 import blca_clinical_linear_med3pa as med  # noqa: E402  (the paper's MED3pa runner, imported for its functions)
 
-from analysis.pancan.check_r_core import (clinical_matrix, null_risk, oob_risk, profile_cindex,  # noqa: E402
-                                          rf_scores)
+from analysis.pancan.check_r_core import (align_features, clinical_matrix, null_risk, oob_risk,  # noqa: E402
+                                          profile_cindex, rf_scores)
 from analysis.pancan.metrics import cindex_within, patient_error_within  # noqa: E402
 from analysis.pancan.verdicts import r_differs, r_predictable  # noqa: E402
 from analysis.profile_metrics import classifier_metrics, discovery_eval_split  # noqa: E402
@@ -130,11 +130,12 @@ def main(argv=None):
     a = ap.parse_args(argv)
     run = Path(a.run_dir)
     d = oob_risk(run)
-    _, n_pairs = patient_error_within(d["time"].values, d["event"].values, d["risk"].values, d["type"].values)
     if a.features == "clinical":
         F, arm = clinical_features(d["patient"].values), "clinical"
-    else:
-        F, arm = pd.read_csv(a.features, index_col=0).loc[d["patient"].values], Path(a.features).stem
+    else:  # image-feature arm: only the patients with features; errors and the no-skill null on that same set
+        d, F = align_features(d, pd.read_csv(a.features, index_col=0))
+        arm = Path(a.features).stem
+    _, n_pairs = patient_error_within(d["time"].values, d["event"].values, d["risk"].values, d["type"].values)
     X, names = F.to_numpy(dtype=float), [str(c) for c in F.columns]
     out = {"run_dir": str(run), "arm": arm, "epoch": d.attrs["epoch"], "n_patients": len(d),
            "n_events": int(d["event"].sum()), "oob_cindex_within": cindex_within(

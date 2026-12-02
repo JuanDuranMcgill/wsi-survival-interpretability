@@ -86,3 +86,18 @@ immune_to_stroma, the share of immune tiles' neighbours that are stroma, HR 1.23
 counterpart immune_to_tumour points the other way (HR 0.86, p 0.037). Immune cells kept in the stroma rather than
 in the tumour go with worse progression-free survival, as in the known immune-excluded pattern. Exploratory and
 found after looking; a confirmatory test needs the feature list frozen first and the full cohort.
+
+## Check R, image-feature arm (declared 2026-12-02, before running it)
+
+Check R's clinical arm on the full cohort (6,705 patients with OOB risk and clinical data; ours and experts_cal,
+full_rw1e-2) passes the paper's rules at every quantile. Its AUROC is above the no-skill 95th percentile at q50 and
+q70 for both models and at q80 for experts_cal (0.585 vs 0.584), not at q90 (ours 0.570 vs 0.602, experts_cal 0.580
+vs 0.598). Declared after seeing this: the paper's second arm (image features as the predictors of where the model
+errs) is run with the frozen check E families instead of the texture features:
+- tissue: the 23 frozen tissue features, every patient that has them (the 1,052 explored patients are kept: they were
+  explored for survival, not for model error);
+- histoatlas: the frozen HistoAtlas features (present on at least half of the patients), exact-slide patients only
+  (no KIRC, KIRP); errors and the no-skill null are computed on that same set.
+Median fill and z-score as in check E. Everything else as the clinical arm: quantiles 0.5, 0.7, 0.8, 0.9; 200 MED3pa
+runs; the same split seed; the no-skill reference with 20 shuffles. Pass rules unchanged. Reported beside the
+clinical arm, which is not replaced. Code: `check_r_image_features.py`, `check_r.py --features <csv>`.

@@ -78,3 +78,13 @@ def test_rf_scores_follow_the_papers_split_and_forest():
     clf = RandomForestClassifier(n_estimators=300, max_depth=6, random_state=seed, class_weight="balanced", n_jobs=1)
     want = clf.fit(xt, yt).predict_proba(pd.DataFrame(Xe, columns=names))[:, 1]
     assert np.allclose(rf_scores(X, y, Xe, names, 7), want)
+
+
+def test_align_features_keeps_patients_with_features_in_risk_order_and_the_epoch():
+    from analysis.pancan.check_r_core import align_features
+    d = pd.DataFrame({"patient": ["P1", "P2", "P3"], "risk": [0.1, 0.2, 0.3]})
+    d.attrs["epoch"] = 7
+    F = pd.DataFrame({"f": [3.0, 1.0]}, index=["P3", "P1"])  # P2 has no image features (e.g. KIRC in HistoAtlas)
+    d2, F2 = align_features(d, F)
+    assert list(d2["patient"]) == ["P1", "P3"] and list(F2.index) == ["P1", "P3"]
+    assert list(F2["f"]) == [1.0, 3.0] and d2.attrs["epoch"] == 7

@@ -47,6 +47,13 @@ def oob_risk(run_dir):
     return d
 
 
+def align_features(d, F):
+    """Keep the patients of d that have a row in F (HistoAtlas lacks KIRC and KIRP), in d's order; d.attrs kept."""
+    out = d.loc[d["patient"].isin(F.index).to_numpy()].reset_index(drop=True)
+    out.attrs = dict(d.attrs)
+    return out, F.loc[out["patient"].values]
+
+
 def clinical_matrix(c):
     """Age (z, median-imputed), male, stage (AJCC, else clinical/FIGO; 0 + indicator if missing), grade (0 +
     indicator if missing), cancer type one-hot. Index: patient."""
