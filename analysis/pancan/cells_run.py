@@ -25,6 +25,7 @@ from analysis.pancan.cells import FROZEN_CELL, STEP, cell_features, sample_windo
 
 PANCAN = Path("/data/processed/juan/pancan")
 N_WINDOWS, WINDOW_UM = 8, 512
+MAX_FAILED = 20  # slides allowed to fail before the run stops (a systematic error should not be skipped through)
 
 
 def slide_mpp(props):
@@ -133,6 +134,7 @@ def main(model_name, workers=12):
         model = model.to("cuda").eval()
         pool = ProcessPoolExecutor(workers, initializer=_init_worker)
     n_done = n_skip = 0
+    failed = []
     for fname, typ, raw in rows:
         stem = fname.replace(".svs", "")
         out = out_dir / typ / f"{stem}.npz"
@@ -141,39 +143,46 @@ def main(model_name, workers=12):
             n_skip += 1
             continue
         t0 = time.time()
-        slide = openslide.open_slide(raw)
-        mpp = slide_mpp(slide.properties)
-        lab = torch.load(lab_f, weights_only=False)["label"].numpy()
-        coords = np.asarray(torch.load(PANCAN / "features" / typ / f"{stem}_emb16.pt", weights_only=False,
-                                       map_location="cpu")["coords"])
-        size = window_tiles(mpp)
-        wins = sample_windows(coords, lab, N_WINDOWS, size, seed=zlib.crc32(stem.encode()))
-        if model_name == "hovernet":
-            cells = hovernet_cells(model, pool, slide, wins, size, mpp)
-        else:
-            if seg is None or getattr(seg, "_mpp", None) != (0.25 if mpp < 0.35 else 0.5):
-                from histoplus.helpers.segmentor import CellViTSegmentor
-                seg = CellViTSegmentor.from_histoplus(mpp=0.25 if mpp < 0.35 else 0.5, mixed_precision=True,
-                                                      inference_image_size=784)
-                seg._mpp = 0.25 if mpp < 0.35 else 0.5
-            cells = histoplus_cells(seg, slide, wins, size, mpp)
-        a = np.array([(x, y, p, ar) for x, y, _, p, ar in cells], dtype=float).reshape(-1, 4)
-        types = np.array([t for _, _, t, _, _ in cells])
-        inw = np.zeros(len(coords), dtype=bool)
-        for x0, y0 in wins:
-            inw |= ((coords[:, 0] >= x0) & (coords[:, 0] < x0 + size * STEP)
-                    & (coords[:, 1] >= y0) & (coords[:, 1] < y0 + size * STEP))
-        feats = cell_features(a[:, :2], types, a[:, 3], coords[inw], lab[inw], mpp, model_name)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(out, centroid=a[:, :2].astype(np.float32), cell_type=types,
-                            confidence=a[:, 2].astype(np.float32), area=a[:, 3].astype(np.float32),
-                            windows=np.array(wins), mpp=mpp, window_tiles=size,
-                            feature_names=np.array(FROZEN_CELL[model_name]),
-                            feature_values=np.array([feats[k] for k in FROZEN_CELL[model_name]], dtype=float))
+        try:
+            slide = openslide.open_slide(raw)
+            mpp = slide_mpp(slide.properties)
+            lab = torch.load(lab_f, weights_only=False)["label"].numpy()
+            coords = np.asarray(torch.load(PANCAN / "features" / typ / f"{stem}_emb16.pt", weights_only=False,
+                                           map_location="cpu")["coords"])
+            size = window_tiles(mpp)
+            wins = sample_windows(coords, lab, N_WINDOWS, size, seed=zlib.crc32(stem.encode()))
+            if model_name == "hovernet":
+                cells = hovernet_cells(model, pool, slide, wins, size, mpp)
+            else:
+                if seg is None or getattr(seg, "_mpp", None) != (0.25 if mpp < 0.35 else 0.5):
+                    from histoplus.helpers.segmentor import CellViTSegmentor
+                    seg = CellViTSegmentor.from_histoplus(mpp=0.25 if mpp < 0.35 else 0.5, mixed_precision=True,
+                                                          inference_image_size=784)
+                    seg._mpp = 0.25 if mpp < 0.35 else 0.5
+                cells = histoplus_cells(seg, slide, wins, size, mpp)
+            a = np.array([(x, y, p, ar) for x, y, _, p, ar in cells], dtype=float).reshape(-1, 4)
+            types = np.array([t for _, _, t, _, _ in cells])
+            inw = np.zeros(len(coords), dtype=bool)
+            for x0, y0 in wins:
+                inw |= ((coords[:, 0] >= x0) & (coords[:, 0] < x0 + size * STEP)
+                        & (coords[:, 1] >= y0) & (coords[:, 1] < y0 + size * STEP))
+            feats = cell_features(a[:, :2], types, a[:, 3], coords[inw], lab[inw], mpp, model_name)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            np.savez_compressed(out, centroid=a[:, :2].astype(np.float32), cell_type=types,
+                                confidence=a[:, 2].astype(np.float32), area=a[:, 3].astype(np.float32),
+                                windows=np.array(wins), mpp=mpp, window_tiles=size,
+                                feature_names=np.array(FROZEN_CELL[model_name]),
+                                feature_values=np.array([feats[k] for k in FROZEN_CELL[model_name]], dtype=float))
+        except Exception as e:  # one bad slide is logged and skipped (no file: retried on a restart); many stop it
+            failed.append(stem)
+            print(f"FAILED {typ} {stem}: {type(e).__name__}: {e}", flush=True)
+            if len(failed) > MAX_FAILED:
+                raise
+            continue
         n_done += 1
         print(f"{typ} {stem[:23]} mpp={mpp:.3f} windows={len(wins)} cells={len(a)} {time.time() - t0:.1f}s",
               flush=True)
-    print(f"done {n_done}, skipped {n_skip}")
+    print(f"done {n_done}, skipped {n_skip}, failed {len(failed)}")
 
 
 if __name__ == "__main__":
