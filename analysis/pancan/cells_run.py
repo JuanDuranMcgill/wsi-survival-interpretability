@@ -78,12 +78,25 @@ def hovernet_cells(model, pool, slide, wins, size, mpp, batch=128):
     return out
 
 
+def histoplus_level0(cell_masks, sc):
+    """HistoPLUS gives centroids and outlines in each tile's own frame at the DeepZoom level (0-224 per tile; seen on
+    TCGA-55-8205 on 2026-12-02). Level-0 pixels: (tile origin + local) / sc; areas / sc^2. sc = DeepZoom level width
+    / level-0 width. Returns (x, y, type, confidence, area in level-0 px^2) per cell."""
+    from analysis.pancan.cells_pilot import polygon_area
+    out = []
+    for t in cell_masks:
+        ox, oy = t.x * t.width, t.y * t.height
+        for m in t.masks:
+            out.append(((ox + float(m.centroid[0])) / sc, (oy + float(m.centroid[1])) / sc, m.cell_type,
+                        float(m.confidence), polygon_area(m.coordinates) / sc ** 2))
+    return out
+
+
 def histoplus_cells(seg, slide, wins, size, mpp):
     """Cells inside the windows from HistoPLUS. Centroids are checked to fall in the windows in level-0 pixels."""
     from openslide.deepzoom import DeepZoomGenerator
     from histoplus.extract import extract
     from histoplus.helpers.tiling.optimal_mpp import get_tiling_slide_level
-    from analysis.pancan.cells_pilot import polygon_area
     dz = DeepZoomGenerator(slide, tile_size=224, overlap=0)
     level = get_tiling_slide_level(slide, dz, mpp=0.5, verbose=0)
     sc = dz.level_dimensions[level][0] / slide.dimensions[0]
@@ -96,13 +109,11 @@ def histoplus_cells(seg, slide, wins, size, mpp):
     res = extract(slide=slide, coords=np.array(sorted(tiles)), deepzoom_level=level, segmentor=seg, tile_size=224,
                   batch_size=16, n_workers=4, verbose=0)
     out, near = [], []
-    for tile in res.cell_masks:
-        for m in tile.masks:
-            x, y = float(m.centroid[0]), float(m.centroid[1])
-            near.append(any(x0 - 224 / sc <= x < x0 + side0 + 224 / sc and y0 - 224 / sc <= y < y0 + side0 + 224 / sc
-                            for x0, y0 in wins))
-            if any(x0 <= x < x0 + side0 and y0 <= y < y0 + side0 for x0, y0 in wins):
-                out.append((x, y, m.cell_type, float(m.confidence), polygon_area(m.coordinates)))
+    for x, y, t, p, ar in histoplus_level0(res.cell_masks, sc):
+        near.append(any(x0 - 224 / sc <= x < x0 + side0 + 224 / sc and y0 - 224 / sc <= y < y0 + side0 + 224 / sc
+                        for x0, y0 in wins))
+        if any(x0 <= x < x0 + side0 and y0 <= y < y0 + side0 for x0, y0 in wins):
+            out.append((x, y, t, p, ar))
     if near and np.mean(near) < 0.9:   # the inferred tiles cover the windows plus at most one tile around them
         raise RuntimeError("HistoPLUS centroids do not fall on the inferred tiles in level-0 pixels; check the frame")
     return out

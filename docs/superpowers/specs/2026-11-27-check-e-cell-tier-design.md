@@ -118,3 +118,11 @@ Batch sizes, file layout, the exact tumour-tile sampling seed, handling of slide
   histoplus`) are reported beside the HoVer-Net results, with the HistoPLUS list of 17 features, plus the agreement of
   HistoPLUS's lymphocyte density with HoVer-Net's immune density and with HistoAtlas's. The HoVer-Net results stay the
   primary verdict, as the frozen rule says.
+- **HistoPLUS access and GPU test, 2026-12-02 (no survival data read).** Access was granted on 2026-12-02. (The earlier
+  request had not reached Owkin-Bioptimus/histoplus; Juan requested again there.) Two fixes before the test passed:
+  one pandas 3 call in HistoPLUS's own code (`drop(columns=..., axis=1)` to `drop(columns=...)`, same behaviour; local
+  copy in third_party only, nothing redistributed), and the cell frame: HistoPLUS gives centroids and outlines per tile
+  at the DeepZoom level, so `cells_run.histoplus_level0` moves them to level-0 pixels (the frame check in
+  `histoplus_cells` caught this). Test, same windows as HoVer-Net: TCGA-55-8205 (40x) 10,714 cells in 20 s, cancer-cell
+  nuclei median 42.5 um2, lymphocytes 17.4 um2; TCGA-HQ-A5NE (20x) 7,020 cells (HoVer-Net 10,279), cancer cells 5,137
+  (HoVer-Net neoplastic 5,889).

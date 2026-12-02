@@ -106,3 +106,16 @@ def test_slide_mpp_falls_back_on_the_magnification_label():
     assert slide_mpp({"aperio.AppMag": "20"}) == pytest.approx(0.5)
     assert slide_mpp({"aperio.AppMag": "40"}) == pytest.approx(0.25)
     assert slide_mpp({}) == pytest.approx(0.25)
+
+
+def test_histoplus_cells_are_moved_from_their_tile_frame_to_level0_pixels():
+    # HistoPLUS gives centroids and outlines in each tile's own frame at the DeepZoom level (0-224 per tile; seen on
+    # TCGA-55-8205, 2026-12-02); level-0 = (tile origin + local) / sc, areas / sc^2
+    from types import SimpleNamespace as N
+    from analysis.pancan.cells_run import histoplus_level0
+    sq = [[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]]
+    tile = N(x=2, y=3, width=224, height=224,
+             masks=[N(centroid=[10.0, 20.0], cell_type="Lymphocytes", confidence=0.9, coordinates=sq)])
+    (x, y, t, p, area), = histoplus_level0([tile], sc=0.5)
+    assert (x, y) == pytest.approx(((448 + 10) / 0.5, (672 + 20) / 0.5))
+    assert t == "Lymphocytes" and p == pytest.approx(0.9) and area == pytest.approx(100 / 0.25)
