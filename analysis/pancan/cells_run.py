@@ -1,7 +1,8 @@
 """Check E cell tier, production run: cells in each slide's windows and its frozen features (Beast, GPU, after the
 pre-processing run). Env cellsfb for hovernet, env cells for histoplus.
 
-  python -I cells_run.py <hovernet|histoplus> [workers]   -> /data/processed/juan/pancan/cells_<model>/<type>/<slide>.npz
+  python -I cells_run.py <hovernet|histoplus> [workers] [--ledger L --state S]
+                                     -> /data/processed/juan/pancan/cells_<model>/<type>/<slide>.npz
 
 Per slide: 8 windows of 512 x 512 um centred on tumour (cells.sample_windows; 8 x 8 run tiles at 40x, 4 x 4 at 20x),
 seed = crc32(slide name). HoVer-Net runs at 0.25 um/px (20x regions are upsampled 2x); HistoPLUS on its 224 px
@@ -120,12 +121,20 @@ def histoplus_cells(seg, slide, wins, size, mpp):
     return out
 
 
-def main(model_name, workers=12):
+def ledger_rows(ledger, state):
+    """(file_name, type, raw_loc) of the slides in a given state (read-only)."""
+    c = sqlite3.connect(f"file:{ledger}?mode=ro", uri=True)
+    try:
+        return c.execute("select file_name, type, raw_loc from slides where state=?", (state,)).fetchall()
+    finally:
+        c.close()
+
+
+def main(model_name, workers=12, ledger=PANCAN / "ledger.sqlite", state="done"):
     import openslide
     import torch
     out_dir = PANCAN / f"cells_{model_name}"
-    c = sqlite3.connect(f"file:{PANCAN / 'ledger.sqlite'}?mode=ro", uri=True)
-    rows = c.execute("select file_name, type, raw_loc from slides where state='done'").fetchall()
+    rows = ledger_rows(ledger, state)
     pool, model, seg = None, None, None
     if model_name == "hovernet":
         from tiatoolbox.models.architecture import get_pretrained_model
@@ -186,4 +195,11 @@ def main(model_name, workers=12):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 12)
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("model", choices=["hovernet", "histoplus"])
+    ap.add_argument("workers", nargs="?", type=int, default=12)
+    ap.add_argument("--ledger", default=str(PANCAN / "ledger.sqlite"))
+    ap.add_argument("--state", default="done")  # medomics-juan: its re-download ledger, state 'downloaded'
+    a = ap.parse_args()
+    main(a.model, a.workers, Path(a.ledger), a.state)

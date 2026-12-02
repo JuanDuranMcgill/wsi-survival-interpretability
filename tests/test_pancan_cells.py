@@ -119,3 +119,16 @@ def test_histoplus_cells_are_moved_from_their_tile_frame_to_level0_pixels():
     (x, y, t, p, area), = histoplus_level0([tile], sc=0.5)
     assert (x, y) == pytest.approx(((448 + 10) / 0.5, (672 + 20) / 0.5))
     assert t == "Lymphocytes" and p == pytest.approx(0.9) and area == pytest.approx(100 / 0.25)
+
+
+def test_ledger_rows_reads_the_given_ledger_and_state(tmp_path):
+    # medomics-juan re-downloads its slides on a separate ledger where they are 'downloaded', not 'done'
+    import sqlite3
+    from analysis.pancan.cells_run import ledger_rows
+    f = tmp_path / "cells_ledger.sqlite"
+    c = sqlite3.connect(f)
+    c.execute("create table slides(file_name text, type text, raw_loc text, state text)")
+    c.executemany("insert into slides values (?,?,?,?)", [("A.svs", "BLCA", "/in/A.svs", "downloaded"),
+                                                          ("B.svs", "BRCA", "/in/B.svs", "pending")])
+    c.commit(); c.close()
+    assert ledger_rows(f, "downloaded") == [("A.svs", "BLCA", "/in/A.svs")]
