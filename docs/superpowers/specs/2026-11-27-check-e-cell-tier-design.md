@@ -131,3 +131,6 @@ Batch sizes, file layout, the exact tumour-tile sampling seed, handling of slide
   batch is 4 tiles on a 16 GB GPU (medomics-juan), 16 on the Beast (same result). Slides whose pyramid has neither 0.25
   nor 0.5 um/px within HistoPLUS's own 20% tolerance (seen: 0.39 and 0.66 um/px) cannot run HistoPLUS: recorded
   (`<slide>.failed`), left out of the HistoPLUS secondary analysis only; HoVer-Net (primary) resamples and covers them.
+- **Declared 2026-12-03, before any cell-tier outcome was computed:** HistoAtlas leaves out KIRC and KIRP because their
+  cell shapes are outside HistoPLUS's training domain, so the HistoPLUS secondary analysis is also reported without
+  KIRC and KIRP, beside the all-type result. The primary verdict (HoVer-Net) is unchanged.
