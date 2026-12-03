@@ -138,3 +138,25 @@ def test_hovernet_batch_fits_the_gpu():
     # batch 128 takes about 38 GB (Beast); on a 16 GB card Windows spills to system RAM and a slide takes over 30 min
     from analysis.pancan.cells_run import hv_batch
     assert hv_batch(96e9) == 128 and hv_batch(16e9) == 16
+
+
+def test_histoplus_tiles_stay_on_the_deepzoom_grid():
+    # a window at the slide edge reaches past the last 224 px tile, which DeepZoom refuses (seen 2026-12-03)
+    from analysis.pancan.cells_run import histoplus_tiles
+    t = histoplus_tiles([(0, 0), (1900, 1900)], sc=0.5, side0=2048, grid=(5, 5))
+    assert t.shape[1] == 2 and t.max() == 4 and t.min() == 0
+    assert histoplus_tiles([], sc=0.5, side0=2048, grid=(5, 5)).shape == (0, 2)
+
+
+def test_histoplus_batch_fits_the_gpu():
+    from analysis.pancan.cells_run import hp_batch
+    assert hp_batch(96e9) == 16 and hp_batch(16e9) == 4
+
+
+def test_a_failed_slide_leaves_a_marker_that_counts_as_handled(tmp_path):
+    from analysis.pancan.cells_run import failure_marker, handled
+    out = tmp_path / "BLCA" / "S.npz"
+    assert not handled(out)
+    failure_marker(out).parent.mkdir(parents=True)
+    failure_marker(out).write_text("ValueError: x")
+    assert failure_marker(out).name == "S.failed" and handled(out) and not handled(out, retry_failed=True)

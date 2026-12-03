@@ -100,7 +100,25 @@ def histoplus_level0(cell_masks, sc):
     return out
 
 
-def histoplus_cells(seg, slide, wins, size, mpp):
+def hp_batch(gpu_bytes):
+    """HistoPLUS tiles per batch: 16 on the Beast; a 16 GB card spills into system RAM at 16 (130 s per slide instead
+    of 20 on medomics-juan). The batch does not change the result (eval mode)."""
+    return 16 if gpu_bytes > 40e9 else 4
+
+
+def histoplus_tiles(wins, sc, side0, grid):
+    """DeepZoom tiles (224 px) covering the windows, clipped to the level's grid (columns, rows): a window at the slide
+    edge reaches past the last tile, which DeepZoom refuses (seen 2026-12-03). Shape (n, 2), possibly empty."""
+    nc, nr = grid
+    tiles = set()
+    for x0, y0 in wins:
+        a, b = int(x0 * sc) // 224, int(y0 * sc) // 224
+        c, d = int((x0 + side0) * sc) // 224, int((y0 + side0) * sc) // 224
+        tiles |= {(i, j) for i in range(max(a, 0), min(c, nc - 1) + 1) for j in range(max(b, 0), min(d, nr - 1) + 1)}
+    return np.array(sorted(tiles), dtype=int).reshape(-1, 2)
+
+
+def histoplus_cells(seg, slide, wins, size, mpp, batch=16):
     """Cells inside the windows from HistoPLUS. Centroids are checked to fall in the windows in level-0 pixels."""
     from openslide.deepzoom import DeepZoomGenerator
     from histoplus.extract import extract
@@ -109,13 +127,11 @@ def histoplus_cells(seg, slide, wins, size, mpp):
     level = get_tiling_slide_level(slide, dz, mpp=0.5, verbose=0)
     sc = dz.level_dimensions[level][0] / slide.dimensions[0]
     side0 = size * STEP
-    tiles = set()
-    for x0, y0 in wins:
-        a, b = int(x0 * sc) // 224, int(y0 * sc) // 224
-        c, d = int((x0 + side0) * sc) // 224, int((y0 + side0) * sc) // 224
-        tiles |= {(i, j) for i in range(max(a, 0), c + 1) for j in range(max(b, 0), d + 1)}
-    res = extract(slide=slide, coords=np.array(sorted(tiles)), deepzoom_level=level, segmentor=seg, tile_size=224,
-                  batch_size=16, n_workers=4, verbose=0)
+    tiles = histoplus_tiles(wins, sc, side0, dz.level_tiles[level])
+    if len(tiles) == 0:  # no tumour windows: no cells, as in the HoVer-Net path
+        return []
+    res = extract(slide=slide, coords=tiles, deepzoom_level=level, segmentor=seg, tile_size=224,
+                  batch_size=batch, n_workers=4, verbose=0)
     out, near = [], []
     for x, y, t, p, ar in histoplus_level0(res.cell_masks, sc):
         near.append(any(x0 - 224 / sc <= x < x0 + side0 + 224 / sc and y0 - 224 / sc <= y < y0 + side0 + 224 / sc
@@ -127,6 +143,15 @@ def histoplus_cells(seg, slide, wins, size, mpp):
     return out
 
 
+def failure_marker(out):
+    """<slide>.failed next to where <slide>.npz would be: the error, so the slide is not retried on every restart."""
+    return out.with_suffix(".failed")
+
+
+def handled(out, retry_failed=False):
+    return out.exists() or (not retry_failed and failure_marker(out).exists())
+
+
 def ledger_rows(ledger, state):
     """(file_name, type, raw_loc) of the slides in a given state (read-only)."""
     c = sqlite3.connect(f"file:{ledger}?mode=ro", uri=True)
@@ -136,10 +161,11 @@ def ledger_rows(ledger, state):
         c.close()
 
 
-def main(model_name, workers=12, ledger=PANCAN / "ledger.sqlite", state="done"):
+def main(model_name, workers=12, ledger=PANCAN / "ledger.sqlite", state="done", retry_failed=False):
     import openslide
     import torch
     out_dir = PANCAN / f"cells_{model_name}"
+    gpu = torch.cuda.get_device_properties(0).total_memory
     rows = ledger_rows(ledger, state)
     pool, model, seg = None, None, None
     if model_name == "hovernet":
@@ -154,7 +180,7 @@ def main(model_name, workers=12, ledger=PANCAN / "ledger.sqlite", state="done"):
         stem = fname.replace(".svs", "")
         out = out_dir / typ / f"{stem}.npz"
         lab_f = PANCAN / "tissue_labels_stroma" / typ / f"{stem}.pt"
-        if out.exists() or not raw or not Path(raw).exists() or not lab_f.exists():
+        if handled(out, retry_failed) or not raw or not Path(raw).exists() or not lab_f.exists():
             n_skip += 1
             continue
         t0 = time.time()
@@ -167,15 +193,14 @@ def main(model_name, workers=12, ledger=PANCAN / "ledger.sqlite", state="done"):
             size = window_tiles(mpp)
             wins = sample_windows(coords, lab, N_WINDOWS, size, seed=zlib.crc32(stem.encode()))
             if model_name == "hovernet":
-                cells = hovernet_cells(model, pool, slide, wins, size, mpp,
-                                       batch=hv_batch(torch.cuda.get_device_properties(0).total_memory))
+                cells = hovernet_cells(model, pool, slide, wins, size, mpp, batch=hv_batch(gpu))
             else:
                 if seg is None or getattr(seg, "_mpp", None) != (0.25 if mpp < 0.35 else 0.5):
                     from histoplus.helpers.segmentor import CellViTSegmentor
                     seg = CellViTSegmentor.from_histoplus(mpp=0.25 if mpp < 0.35 else 0.5, mixed_precision=True,
                                                           inference_image_size=784)
                     seg._mpp = 0.25 if mpp < 0.35 else 0.5
-                cells = histoplus_cells(seg, slide, wins, size, mpp)
+                cells = histoplus_cells(seg, slide, wins, size, mpp, batch=hp_batch(gpu))
             a = np.array([(x, y, p, ar) for x, y, _, p, ar in cells], dtype=float).reshape(-1, 4)
             types = np.array([t for _, _, t, _, _ in cells])
             inw = np.zeros(len(coords), dtype=bool)
@@ -189,9 +214,15 @@ def main(model_name, workers=12, ledger=PANCAN / "ledger.sqlite", state="done"):
                                 windows=np.array(wins), mpp=mpp, window_tiles=size,
                                 feature_names=np.array(FROZEN_CELL[model_name]),
                                 feature_values=np.array([feats[k] for k in FROZEN_CELL[model_name]], dtype=float))
-        except Exception as e:  # one bad slide is logged and skipped (no file: retried on a restart); many stop it
-            failed.append(stem)
-            print(f"FAILED {typ} {stem}: {type(e).__name__}: {e}", flush=True)
+        except Exception as e:  # logged, marked (not retried unless --retry-failed) and skipped; many in one run stop it
+            msg = f"{type(e).__name__}: {e}"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            failure_marker(out).write_text(msg[:4000])
+            # a slide with neither 0.25 nor 0.5 um/px within HistoPLUS's 20% (e.g. 0.39, 0.66) cannot run: recorded,
+            # not counted as a failure of the run
+            if type(e).__name__ != "MPPNotAvailableError":
+                failed.append(stem)
+            print(f"FAILED {typ} {stem}: {msg}"[:400], flush=True)
             if len(failed) > MAX_FAILED:
                 raise
             continue
@@ -208,5 +239,6 @@ if __name__ == "__main__":
     ap.add_argument("workers", nargs="?", type=int, default=12)
     ap.add_argument("--ledger", default=str(PANCAN / "ledger.sqlite"))
     ap.add_argument("--state", default="done")  # medomics-juan: its re-download ledger, state 'downloaded'
+    ap.add_argument("--retry-failed", action="store_true")  # ignore <slide>.failed markers
     a = ap.parse_args()
-    main(a.model, a.workers, Path(a.ledger), a.state)
+    main(a.model, a.workers, Path(a.ledger), a.state, a.retry_failed)

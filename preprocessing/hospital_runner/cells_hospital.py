@@ -8,7 +8,9 @@ pre-processing ledger is never touched. A slide is deleted once both cell tables
 download service's mover deletes it), or after 6 hours on disk without them (marked failed_process, then deleted).
 
   python -I cells_hospital.py download   (env pilot)  GDC service, CAP slides on disk at most
-  python -I cells_hospital.py janitor                 one pass: done / failed, as above
+  python -I cells_hospital.py janitor                 one pass: done / failed, as above (a <slide>.failed marker from
+                                                      cells_run counts as handled)
+  python -I cells_hospital.py requeue                 failed_process slides back to pending
   python -I cells_hospital.py status                  counts per state and cell tables made
 """
 import os
@@ -53,10 +55,22 @@ def skip_unlabelled():
                 c.execute("update slides set state='skipped', error='no tissue labels' where idx=?", (r["idx"],))
 
 
+def handled(t):
+    """A model's table exists, or its failure marker (cells_run writes <slide>.failed with the error)."""
+    return os.path.exists(t) or os.path.exists(t[:-4] + ".failed")
+
+
+def requeue():
+    """Slides given up on (failed_process, already deleted) go back to pending, to be downloaded and counted again."""
+    with pr.txn() as c:
+        n = c.execute("update slides set state='pending', next_try=0, error=null where state='failed_process'").rowcount
+    pr.log(f"requeued {n}")
+
+
 def janitor():
     n_done = n_failed = 0
     for r in pr.db().execute("select * from slides where state='downloaded'").fetchall():
-        if all(os.path.exists(t) for t in tables(r)):
+        if all(handled(t) for t in tables(r)):
             pr.upd(r["idx"], state="done", t_done=pr.now()); n_done += 1
         elif r["t_download"] and pr.now() - r["t_download"] > STALE_S:
             pr.upd(r["idx"], state="failed_process", error="cells: no tables after 6 h"); n_failed += 1
@@ -79,6 +93,8 @@ if __name__ == "__main__":
         sys.exit(pr.download_service())
     elif cmd == "janitor":
         janitor()
+    elif cmd == "requeue":
+        requeue()
     elif cmd == "status":
         status()
     else:
