@@ -4,7 +4,7 @@ Beast, env audit.
 
   python -I check_e_histoatlas.py prognostic               -> results/pancan/check_e_histoatlas_prognostic.json
   python -I check_e_histoatlas.py explains <run_dir> ...   -> results/pancan/check_e_histoatlas_explains.json
-  python -I check_e_histoatlas.py agreement <cell model>   -> results/pancan/check_e_histoatlas_agreement.json
+  python -I check_e_histoatlas.py agreement <cell model>   -> results/pancan/check_e_histoatlas_agreement_<model>.json
 
 Table: Bannier, HistoAtlas (arXiv 2603.16587; huggingface.co/datasets/PABannier/HistoAtlas, data.parquet, CC BY-NC 4.0;
 Zenodo 10.5281/zenodo.24014109), converted to /data/scratch/juan/histoatlas/data.csv on the Beast (per-slide, never
@@ -116,7 +116,7 @@ def agreement(model):
     j = T[[CONTROL]].join(F[[OURS[model]]], how="inner").dropna()
     rho = spearmanr(j[CONTROL], j[OURS[model]]).correlation if len(j) > 2 else np.nan
     out = {"model": model, "patients": int(len(j)), "ours": OURS[model], "histoatlas": CONTROL, "spearman": float(rho)}
-    (ROOT / "results" / "pancan" / "check_e_histoatlas_agreement.json").write_text(json.dumps(out, indent=2))
+    (ROOT / "results" / "pancan" / f"check_e_histoatlas_agreement_{model}.json").write_text(json.dumps(out, indent=2))
     print(out)
 
 

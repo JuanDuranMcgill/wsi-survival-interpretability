@@ -22,3 +22,13 @@ def test_explains_needs_the_real_r2_above_the_no_skill_95th_percentile():
 def test_positive_control_is_protective_lymphocytes_in_tumour():
     cox = pd.DataFrame({"feature": ["immune_density_tumour", "x"], "hr": [0.85, 1.2]})
     assert positive_control(cox, "hovernet") == {"feature": "immune_density_tumour", "hr": 0.85, "protective": True}
+
+
+def test_declared_subsets_drop_true_20x_slides_or_kidney_types():
+    # declared sensitivity analyses: without true-20x slides (mpp >= 0.4); HistoPLUS also without KIRC and KIRP
+    from analysis.pancan.check_e_cell import in_subset
+    types = np.array(["KIRC", "BRCA", "KIRP", "LUAD"])
+    mpps = np.array([0.25, 0.50, 0.25, 0.25])
+    assert in_subset(types, mpps, "all").tolist() == [True, True, True, True]
+    assert in_subset(types, mpps, "no20x").tolist() == [True, False, True, True]
+    assert in_subset(types, mpps, "nokidney").tolist() == [False, True, False, True]
