@@ -1,0 +1,66 @@
+% New subsection, added at the end of Methods (after "Running the audit on another model").
+% Everything above it stays as it is. Four citations are missing from references.bib (marked CITE).
+
+\subsection{Seventeen carcinoma types}
+\label{sec:pancan}
+
+\paragraph{Cohort}
+We use the $17$ TCGA carcinoma types in which at least $50$ patients with a
+diagnostic slide had a PFI event. As above, one slide per patient enters the model.
+This yields $6{,}937$ patients, of whom $1{,}998$ progressed or died.
+
+\paragraph{Tissue labels}
+CONCH prompts labelled only about half of the tiles in a public colon set correctly.
+Each tile is therefore labelled by a small classifier that reads its UNI-2
+embedding. The classifier was trained on public tiles that pathologists had
+labelled, and tested on hospitals and slides it never saw. It assigns each tile to
+one of five tissue types: tumour, normal epithelium, stroma (with vessels and
+muscle), immune cells and fat. Tiles it cannot place go to an ``other'' class that
+the model does not use.
+
+\paragraph{Model and training}
+The model is the one described in Section~\ref{sec:encoding}, with five tissue
+types. Each training batch holds one cancer type, and the Cox loss compares
+patients only within that type, so the model cannot gain by ranking cancer types
+against each other. The weights per tissue type learn ten times faster than in the
+bladder and breast runs (learning rate $10^{-2}$ instead of $10^{-3}$), because at
+the original rate they stayed close to equal. We also report the original setting.
+ABMIL is trained the same way.
+
+\paragraph{Comparing patients fairly}
+Every C-index compares only patients of the same cancer type, for performance, for
+the Shapley values of check I and for check R. Each of the $20$ rounds holds out
+whole hospitals, stratified by cancer type, so each patient's risk comes from models
+that never saw that hospital. All checks read the model at the same epoch, the one
+with the best mean C-index over the rounds.
+
+\paragraph{Changes to the checks}
+Check I is unchanged. With five tissue types, its permutation test can pass only if
+the Spearman correlation reaches $0.9$. The test with a known signal in one tissue
+type is repeated with the signal placed in stroma.
+
+Check E is run as before on texture features. It is also run on two families of
+features that a pathologist can read, each fixed before its results were seen. The
+first describes how the tissue types are arranged ($23$ features, for example the
+share of immune tiles' neighbours that are stroma). The second counts cells by type, with a
+nuclear segmentation model, HoVer-Net % CITE: Graham et al. 2019 (HoVer-Net); Gamper et al. (PanNuke)
+($10$ features, in eight $512\,\mu$m windows per slide). Cell features from
+HistoPLUS % CITE: HistoPLUS (Owkin)
+and the public HistoAtlas table % CITE: HistoAtlas (Bannier et al.)
+are reported as secondary sets. A family passes if any of its features reaches a
+Benjamini-Hochberg $q$ below $0.025$ against PFI, in a Cox model stratified by
+cancer type. A second test, reported beside it, asks whether the family explains the model's risk score
+better than it explains risk scores shuffled within each cancer type.
+
+Check R is run as before with clinical variables, and also with the tissue-arrangement
+and HistoAtlas features as predictors. A model with no skill can pass check R, because a patient's
+error depends on how many patients of the same type they can be compared with. Every
+check R result is therefore compared with the same check run on risk scores shuffled
+within each cancer type.
+
+\paragraph{How many events the audit needs}
+To see how the verdicts depend on cohort size, we also trained the model on random
+subsets with $150$, $300$, $600$ and $1{,}200$ events, drawn within each cancer type.
+Each size was drawn three times, with $5$ rounds per subset. A check passes at a size if it passes in
+at least two of the three subsets. The pass rules were written into code before the
+first subset was trained.
