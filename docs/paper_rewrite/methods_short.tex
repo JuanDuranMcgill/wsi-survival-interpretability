@@ -2,7 +2,8 @@
 
 The audit is applied in two parts, first to bladder and breast cancer and then to
 $17$ carcinoma types. Each step below is described once for both parts.
-Appendix~\ref{app:methods} gives the full details.
+Appendix~\ref{app:methods} gives the full details, and Appendix~\ref{app:pancan} those of
+the second part.
 
 \subsection{Data}
 \label{sec:data}
@@ -21,8 +22,9 @@ full resolution, and each tile is turned into a numerical description by
 UNI-2~\cite{chen2024towards}. Each tile is then given a tissue type. In the first
 part, CONCH~\cite{lu2024visual} assigns $8$ tissue types in bladder and $9$ in breast,
 and two pathologists reviewed these labels on sample slides. In the second part,
-CONCH labelled only about half of the tiles in a public colon set correctly, so a
-classifier trained on tiles labelled by pathologists assigns $5$ tissue types:
+CONCH labelled tissue types correctly only about half the time on a public colon
+set (balanced accuracy $0.52$), so a classifier trained on tiles labelled by
+pathologists assigns $5$ tissue types:
 tumour, normal epithelium, stroma, immune cells and fat. Throughout, a tissue name
 means the tiles assigned to it.
 
@@ -48,9 +50,9 @@ model that scores each tile rather than each tissue type.
 \subsection{How the models are evaluated}
 \label{sec:evaluation}
 Every risk score in this paper comes from models that did not train on that
-patient. In the first part, about $100$ bootstrap rounds are trained per cancer
-($102$ for bladder, $100$ for breast), and each patient's risk is averaged over the
-rounds that left the patient out. In the second part, each of $20$ rounds holds
+patient. In the first part, the model is retrained on $102$ bootstrap samples for bladder
+and $100$ for breast, and each patient's risk is averaged over the samples that
+left the patient out. In the second part, each of $20$ rounds holds
 out whole hospitals, so each patient is scored by models that never saw slides from
 that hospital. Performance is measured by the concordance index
 (C-index)~\cite{harrell2022regression}, the share of patient pairs that the risk
@@ -64,18 +66,21 @@ serves as the reference.
 To measure how much the model relies on each tissue type, the model is scored with
 every combination of tissue types removed, and exact Shapley
 values~\cite{shapley1953value} share out the result fairly among the tissue types.
-Shared out per patient, they give what the model uses. Shared out over the C-index,
-they give each tissue type's link with outcome. The check asks two questions, each
+Computed on each patient's risk, they show what the model uses. Computed on the
+C-index, they show each tissue type's link with outcome. The check asks two questions, each
 answered by a Spearman correlation. First, do the weights match what the model uses?
-Second, does what the model uses match the link with outcome? A known artificial
-signal placed in one tissue type, hospitals left out, and retraining without
-chosen tissue types test the check itself.
+Second, does what the model uses match the link with outcome? Each passes if the
+correlation is positive and unlikely to arise by chance, by a permutation test for
+the first and a bootstrap interval for the second. Three controls test the check:
+a planted signal in one tissue type, held-out hospitals, and retraining without
+chosen tissue types.
 
 \paragraph{Explainability (E)}
-A random forest, a surrogate, is fitted to the model's risk score from clinical
-variables and from image features measured in each tissue type: stain intensity
-and texture in both parts, and in the second part also cell counts and tissue
-arrangement. Each image feature is then tested against the observed outcome
+A random forest, the surrogate, is trained to mimic the model's risk score from
+clinical variables and from image features measured in each tissue type: stain
+intensity and texture in both parts, and in the second part also cell counts and
+tissue arrangement. Its ranking of the features is what would usually be reported
+as the explanation. Each image feature is then tested against the observed outcome
 (a Cox model, within cancer type in the second part), with Benjamini-Hochberg
 correction for multiple testing. The check passes if a feature is linked to
 outcome after correction.
@@ -85,11 +90,11 @@ outcome after correction.
 MED3pa~\cite{lefebvre2026med3pa} trains a classifier to predict, from clinical or
 image features, which patients the model predicts poorly, and flags groups of
 patients as trustworthy or not. A patient's error is the share of the pairs
-involving that patient that the risk score puts in the wrong order, counting
-censored patients correctly. Patients are split once into a discovery set ($60\%$)
+involving that patient that the risk score puts in the wrong order, handling
+censoring as the C-index does. Patients are split once into a discovery set ($60\%$)
 and an evaluation set ($40\%$). The check asks whether the errors are predictable
-(area under the ROC curve above $0.5$ on the evaluation set) and whether the
-model's C-index actually differs in the flagged groups. In the second part, every
+(area under the ROC curve above $0.5$ on the evaluation set, by permutation test) and whether the
+model's C-index differs in the flagged groups. In the second part, every
 result is also compared with the same check run on risk scores shuffled within
 each cancer type, because a model with no skill can also pass.
 
