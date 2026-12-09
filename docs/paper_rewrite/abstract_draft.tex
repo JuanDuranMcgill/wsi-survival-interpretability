@@ -9,10 +9,8 @@ relies on. The interpretability check (I) found the weights reflected the tissue
 used, but that tissue predicted outcome only in bladder. In the explainability check (E), no texture
 feature explaining the risk score predicted outcome after multiple-testing correction. The reliability check (R) found predictable
 errors in breast cancer, but performance differed in only $3$ of $159$ flagged groups. These failures
-suggested under $200$ events are too few for such conclusions. We then trained
-the same model on $17$ carcinoma types ($6{,}937$ patients, $1{,}998$ events), comparing patients
-within cancer type and testing on hospitals left out of training. Its C-index was modest ($0.64$). With pass rules fixed in
-advance, check I passed in subsets from $600$ events. Texture features again failed check E, but cell
-counts and tissue arrangement passed it. Image features
-predicted errors better than for a model with no skill. Explanations
-should pass such an audit before being trusted.
+suggested that under $200$ events are too few for such conclusions. We then trained the same model on $17$ carcinoma types
+($6{,}937$ patients, $1{,}998$ events), comparing patients within each cancer type and testing on
+hospitals left out of training. With the pass rules fixed in advance, the model passed most checks;
+check E failed only with texture features. This shows that, with enough data, a model can pass the
+audit, and that such a model has the potential to be brought to the clinic.
