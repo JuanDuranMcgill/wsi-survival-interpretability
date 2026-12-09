@@ -1,0 +1,222 @@
+{
+  "model": "histoplus",
+  "subset": "no20x",
+  "runs": [
+    {
+      "run_dir": "/data/processed/juan/pancan/runs_audit/stroma/ours/full",
+      "patients": 6364,
+      "features": 40,
+      "test_r2": 0.27407888375721423,
+      "null_r2_p95": -0.009193441750175876,
+      "null_r2": [
+        -0.02162243879016912,
+        -0.02635435085683402,
+        -0.00938996912706469,
+        -0.015895026244443278,
+        -0.017019105173558202,
+        -0.01659235174923035,
+        -0.014111821886700016,
+        -0.012107408727990876,
+        -0.011512143825423538,
+        -0.015625696678474688,
+        -0.013896405584140181,
+        -0.019802778199291993,
+        -0.01429999997266207,
+        -0.01400096668592643,
+        -0.010542796464304116,
+        -0.005459421589288471,
+        -0.023623553987217827,
+        -0.019332141386822377,
+        -0.01404622316077897,
+        -0.02363435943894676
+      ],
+      "verdict": true,
+      "top_10_features": [
+        {
+          "feature": "share_normal_epithelium",
+          "perm": 0.1141459071784654
+        },
+        {
+          "feature": "stroma_to_tumour",
+          "perm": 0.08765400731915557
+        },
+        {
+          "feature": "cancer_nuclear_area_mean",
+          "perm": 0.027202894838316206
+        },
+        {
+          "feature": "cancer_nuclear_area_cv",
+          "perm": 0.020577516973020536
+        },
+        {
+          "feature": "spread_stroma",
+          "perm": 0.019245503121266706
+        },
+        {
+          "feature": "macrophage_near_cancer_share",
+          "perm": 0.019213551087788872
+        },
+        {
+          "feature": "lymph_density_tumour",
+          "perm": 0.017699880287430914
+        },
+        {
+          "feature": "lymph_density_stroma",
+          "perm": 0.01034678069723094
+        },
+        {
+          "feature": "plasmocyte_density_stroma",
+          "perm": 0.010095063924719727
+        },
+        {
+          "feature": "cancer_density_tumour",
+          "perm": 0.010037854148373215
+        }
+      ]
+    },
+    {
+      "run_dir": "/data/processed/juan/pancan/runs_audit/stroma/abmil/full",
+      "patients": 6364,
+      "features": 40,
+      "test_r2": 0.31054874121025433,
+      "null_r2_p95": -0.010500777943201508,
+      "null_r2": [
+        -0.015710307908282317,
+        -0.03314259555094856,
+        -0.011689024199650566,
+        -0.010734256797932495,
+        -0.018123523839976174,
+        -0.023422239320208815,
+        -0.016117498021666066,
+        -0.012774235374315879,
+        -0.012386232304145262,
+        -0.011069722305870666,
+        -0.02016080584476776,
+        -0.01908122768429865,
+        -0.014217088858829996,
+        -0.015131525875537344,
+        -0.016728308877207887,
+        -0.006064679703312814,
+        -0.025683466032325297,
+        -0.02078657435030018,
+        -0.017886847552560425,
+        -0.02834698120086121
+      ],
+      "verdict": true,
+      "top_10_features": [
+        {
+          "feature": "share_normal_epithelium",
+          "perm": 0.13563800998859737
+        },
+        {
+          "feature": "stroma_to_tumour",
+          "perm": 0.08513290328094969
+        },
+        {
+          "feature": "cancer_nuclear_area_mean",
+          "perm": 0.023630644346059014
+        },
+        {
+          "feature": "tumour_to_immune",
+          "perm": 0.022706492883611873
+        },
+        {
+          "feature": "cancer_nuclear_area_cv",
+          "perm": 0.021030326313710213
+        },
+        {
+          "feature": "macrophage_near_cancer_share",
+          "perm": 0.018077257236327103
+        },
+        {
+          "feature": "lymph_density_tumour",
+          "perm": 0.017847798714719854
+        },
+        {
+          "feature": "cancer_density_tumour",
+          "perm": 0.013757818592790915
+        },
+        {
+          "feature": "plasmocyte_density_stroma",
+          "perm": 0.011222762686400555
+        },
+        {
+          "feature": "spread_stroma",
+          "perm": 0.009440330954181286
+        }
+      ]
+    },
+    {
+      "run_dir": "/data/processed/juan/pancan/runs_fusion/stroma/experts_calpair/full_rw1e-2",
+      "patients": 6364,
+      "features": 40,
+      "test_r2": 0.27796458306384375,
+      "null_r2_p95": -0.007972278311437875,
+      "null_r2": [
+        -0.015323111652182142,
+        -0.0225661742612,
+        -0.015787886555862718,
+        -0.015084706530620107,
+        -0.014004802047655751,
+        -0.010088099971614861,
+        -0.017070662315490814,
+        -0.009874781163836666,
+        -0.009214029727414363,
+        -0.01727725273347902,
+        -0.009235384116707879,
+        -0.023875945972334556,
+        -0.007986462610163558,
+        -0.022060758284723647,
+        -0.019674763091736214,
+        -0.007702776635649888,
+        -0.016723600628749224,
+        -0.02527075513954835,
+        -0.015915557937720592,
+        -0.02660592494854197
+      ],
+      "verdict": true,
+      "top_10_features": [
+        {
+          "feature": "share_normal_epithelium",
+          "perm": 0.10564933586548113
+        },
+        {
+          "feature": "stroma_to_tumour",
+          "perm": 0.08644427161163981
+        },
+        {
+          "feature": "cancer_nuclear_area_mean",
+          "perm": 0.03678352300525212
+        },
+        {
+          "feature": "lymph_density_tumour",
+          "perm": 0.031564873150183026
+        },
+        {
+          "feature": "macrophage_near_cancer_share",
+          "perm": 0.02764819055440102
+        },
+        {
+          "feature": "spread_stroma",
+          "perm": 0.018304565975312437
+        },
+        {
+          "feature": "cancer_nuclear_area_cv",
+          "perm": 0.010491123543164371
+        },
+        {
+          "feature": "lymph_density_stroma",
+          "perm": 0.008668900048927142
+        },
+        {
+          "feature": "plasmocyte_density_stroma",
+          "perm": 0.007723151378029425
+        },
+        {
+          "feature": "share_fat",
+          "perm": 0.0077120764783102595
+        }
+      ]
+    }
+  ]
+}

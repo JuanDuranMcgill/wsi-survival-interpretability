@@ -1,0 +1,57 @@
+events,test,repeats_passing,repeats_with_output,curve_pass
+150,I faithful,1,3,False
+150,I prognostic,0,3,False
+150,R clinical q0.5 predictable,2,3,True
+150,R clinical q0.5 differs,0,3,False
+150,R clinical q0.5 AUROC above no-skill p95,0,3,False
+150,R clinical q0.7 predictable,1,3,False
+150,R clinical q0.7 differs,0,3,False
+150,R clinical q0.7 AUROC above no-skill p95,0,3,False
+150,R clinical q0.8 predictable,0,3,False
+150,R clinical q0.8 differs,0,3,False
+150,R clinical q0.8 AUROC above no-skill p95,0,3,False
+150,R clinical q0.9 predictable,1,3,False
+150,R clinical q0.9 differs,1,3,False
+150,R clinical q0.9 AUROC above no-skill p95,0,3,False
+300,I faithful,1,3,False
+300,I prognostic,1,3,False
+300,R clinical q0.5 predictable,3,3,True
+300,R clinical q0.5 differs,0,3,False
+300,R clinical q0.5 AUROC above no-skill p95,2,3,True
+300,R clinical q0.7 predictable,2,3,True
+300,R clinical q0.7 differs,0,3,False
+300,R clinical q0.7 AUROC above no-skill p95,0,3,False
+300,R clinical q0.8 predictable,2,3,True
+300,R clinical q0.8 differs,1,3,False
+300,R clinical q0.8 AUROC above no-skill p95,0,3,False
+300,R clinical q0.9 predictable,2,3,True
+300,R clinical q0.9 differs,1,3,False
+300,R clinical q0.9 AUROC above no-skill p95,1,3,False
+600,I faithful,2,3,True
+600,I prognostic,2,3,True
+600,R clinical q0.5 predictable,3,3,True
+600,R clinical q0.5 differs,1,3,False
+600,R clinical q0.5 AUROC above no-skill p95,0,3,False
+600,R clinical q0.7 predictable,2,3,True
+600,R clinical q0.7 differs,2,3,True
+600,R clinical q0.7 AUROC above no-skill p95,0,3,False
+600,R clinical q0.8 predictable,0,3,False
+600,R clinical q0.8 differs,0,3,False
+600,R clinical q0.8 AUROC above no-skill p95,0,3,False
+600,R clinical q0.9 predictable,0,3,False
+600,R clinical q0.9 differs,2,3,True
+600,R clinical q0.9 AUROC above no-skill p95,0,3,False
+1200,I faithful,3,3,True
+1200,I prognostic,3,3,True
+1200,R clinical q0.5 predictable,3,3,True
+1200,R clinical q0.5 differs,3,3,True
+1200,R clinical q0.5 AUROC above no-skill p95,3,3,True
+1200,R clinical q0.7 predictable,3,3,True
+1200,R clinical q0.7 differs,3,3,True
+1200,R clinical q0.7 AUROC above no-skill p95,2,3,True
+1200,R clinical q0.8 predictable,3,3,True
+1200,R clinical q0.8 differs,3,3,True
+1200,R clinical q0.8 AUROC above no-skill p95,0,3,False
+1200,R clinical q0.9 predictable,3,3,True
+1200,R clinical q0.9 differs,3,3,True
+1200,R clinical q0.9 AUROC above no-skill p95,0,3,False

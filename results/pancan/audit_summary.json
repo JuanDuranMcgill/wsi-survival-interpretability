@@ -1,0 +1,1251 @@
+{
+ "main": {
+  "ours (paper's setting)": {
+   "run": "runs_audit/stroma/ours/full",
+   "I_faithful": {
+    "rho": 0.8999999999999998,
+    "p": 0.041666666666666664,
+    "pass": true
+   },
+   "I_prognostic": {
+    "rho": 0.7,
+    "ci95": [
+     0.49999999999999994,
+     0.8999999999999998
+    ],
+    "pass": true
+   },
+   "n_patients": 6705,
+   "n_events": 1874,
+   "epoch": 4,
+   "oob_cindex_within": 0.636256144736546,
+   "R_clinical": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.6191610055557535,
+     "null_auroc_p95": 0.571072771243634,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.601717906604159,
+     "null_auroc_p95": 0.5705574261313511,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.575433566163023,
+     "null_auroc_p95": 0.5963903079324535,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.5765128244083932,
+     "null_auroc_p95": 0.6057223762146949,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": true
+    }
+   ],
+   "R_tissue": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.6223456586773033,
+     "null_auroc_p95": 0.5445254627568645,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.5997471828562827,
+     "null_auroc_p95": 0.5504334920216769,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.6132055231985594,
+     "null_auroc_p95": 0.5393098570313609,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.609749304061999,
+     "null_auroc_p95": 0.5560808918134903,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    }
+   ],
+   "R_histoatlas": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.5872595042497956,
+     "null_auroc_p95": 0.5611268234690802,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.5943277473662467,
+     "null_auroc_p95": 0.5588846140604558,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.6470613131683643,
+     "null_auroc_p95": 0.5545227246919889,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.6447949814540811,
+     "null_auroc_p95": 0.5555618589452664,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    }
+   ]
+  },
+  "ours, region weights 1e-2": {
+   "run": "runs_audit/stroma/ours/full_rw1e-2",
+   "I_faithful": {
+    "rho": 0.8999999999999998,
+    "p": 0.041666666666666664,
+    "pass": true
+   },
+   "I_prognostic": {
+    "rho": 0.7,
+    "ci95": [
+     0.49999999999999994,
+     0.9999999999999999
+    ],
+    "pass": true
+   },
+   "n_patients": 6705,
+   "n_events": 1874,
+   "epoch": 3,
+   "oob_cindex_within": 0.6364463937581956,
+   "R_clinical": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.6117675242173867,
+     "null_auroc_p95": 0.5775101202099048,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.6095100777402637,
+     "null_auroc_p95": 0.5715814355520324,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.5660853022562793,
+     "null_auroc_p95": 0.5883889772639095,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.5695582084349948,
+     "null_auroc_p95": 0.6018328313911169,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": true
+    }
+   ],
+   "R_tissue": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.6098947389508174,
+     "null_auroc_p95": 0.5379232197265365,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.6133275359669684,
+     "null_auroc_p95": 0.5432446449295488,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.6110277423016887,
+     "null_auroc_p95": 0.5471621089109548,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.6387958721306578,
+     "null_auroc_p95": 0.5579928815710554,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    }
+   ],
+   "R_histoatlas": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.5869118745332338,
+     "null_auroc_p95": 0.5575853083582164,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.5941968428831678,
+     "null_auroc_p95": 0.5495166504697245,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.6393412910808094,
+     "null_auroc_p95": 0.555406878778868,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.6425983541763788,
+     "null_auroc_p95": 0.5826341117762595,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    }
+   ]
+  },
+  "experts_cal": {
+   "run": "runs_fusion/stroma/experts_cal/full_rw1e-2",
+   "I_faithful": {
+    "rho": 0.9999999999999999,
+    "p": 0.008333333333333333,
+    "pass": true
+   },
+   "I_prognostic": {
+    "rho": 0.7,
+    "ci95": [
+     0.49999999999999994,
+     0.8999999999999998
+    ],
+    "pass": true
+   },
+   "n_patients": 6705,
+   "n_events": 1874,
+   "epoch": 6,
+   "oob_cindex_within": 0.6374569638301834,
+   "R_clinical": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.6104893225364152,
+     "null_auroc_p95": 0.5778109960936244,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.5808361113795214,
+     "null_auroc_p95": 0.5678618974591945,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.5853490701470212,
+     "null_auroc_p95": 0.5843128380327691,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.5798458448678283,
+     "null_auroc_p95": 0.5977553349010482,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": true
+    }
+   ],
+   "R_tissue": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.6229299476477083,
+     "null_auroc_p95": 0.5437005302005057,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.612585354462589,
+     "null_auroc_p95": 0.5328965371712436,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.6023201379436164,
+     "null_auroc_p95": 0.5401222953471079,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.6437744744535169,
+     "null_auroc_p95": 0.5401771419537446,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    }
+   ],
+   "R_histoatlas": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.6246817098758847,
+     "null_auroc_p95": 0.5600459125764279,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.6073017799352751,
+     "null_auroc_p95": 0.5526370885836259,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.6055896213024471,
+     "null_auroc_p95": 0.5565616094353998,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.6688869408354785,
+     "null_auroc_p95": 0.5725579121102029,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    }
+   ]
+  },
+  "experts_calpair": {
+   "run": "runs_fusion/stroma/experts_calpair/full_rw1e-2",
+   "I_faithful": {
+    "rho": 0.8999999999999998,
+    "p": 0.041666666666666664,
+    "pass": true
+   },
+   "I_prognostic": {
+    "rho": 0.8999999999999998,
+    "ci95": [
+     0.6,
+     0.9999999999999999
+    ],
+    "pass": true
+   },
+   "n_patients": 6705,
+   "n_events": 1874,
+   "epoch": 5,
+   "oob_cindex_within": 0.6345459492301052,
+   "R_clinical": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.617042248270559,
+     "null_auroc_p95": 0.5803629102265038,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.5848157835536499,
+     "null_auroc_p95": 0.5743593215737297,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.5705521907051012,
+     "null_auroc_p95": 0.5969738805834423,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.5725096972372963,
+     "null_auroc_p95": 0.6027541598295727,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": true
+    }
+   ],
+   "R_tissue": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.6315490772883343,
+     "null_auroc_p95": 0.5399441642330567,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.6068032327275047,
+     "null_auroc_p95": 0.5349810689555063,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.5987962701378108,
+     "null_auroc_p95": 0.5509443645312436,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.6445992204228329,
+     "null_auroc_p95": 0.5462287868273296,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    }
+   ],
+   "R_histoatlas": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.6061115260144386,
+     "null_auroc_p95": 0.5521970464810271,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.6014677070085588,
+     "null_auroc_p95": 0.5612716954137562,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.6259524215068415,
+     "null_auroc_p95": 0.557322532477593,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.6581343983540588,
+     "null_auroc_p95": 0.5677947261851574,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    }
+   ]
+  },
+  "abmil": {
+   "run": "runs_audit/stroma/abmil/full",
+   "n_patients": 6705,
+   "n_events": 1874,
+   "epoch": 6,
+   "oob_cindex_within": 0.6437454099866416,
+   "R_clinical": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.6023206844973111,
+     "null_auroc_p95": 0.5791302818218185,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.5875559127760692,
+     "null_auroc_p95": 0.5808957905475152,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.5738395989220276,
+     "null_auroc_p95": 0.6070549083353447,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.575811743033894,
+     "null_auroc_p95": 0.6018258078374129,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": true
+    }
+   ],
+   "R_tissue": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.6183424445315004,
+     "null_auroc_p95": 0.5376761172989346,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.6171103847229091,
+     "null_auroc_p95": 0.5544977191350724,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.6312231160060116,
+     "null_auroc_p95": 0.5414939119119023,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.6453762654677067,
+     "null_auroc_p95": 0.5515408755762556,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    }
+   ],
+   "R_histoatlas": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.5970882677193357,
+     "null_auroc_p95": 0.5639453750133362,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.6092824743510294,
+     "null_auroc_p95": 0.5491454175801762,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.6223159163624894,
+     "null_auroc_p95": 0.5583533692989536,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.6481038571457527,
+     "null_auroc_p95": 0.574260567100428,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    }
+   ]
+  }
+ },
+ "curve_runs": {
+  "e150_r0": {
+   "run": "runs_audit/stroma/ours/curve_e150_r0_rw1e-2",
+   "I_faithful": {
+    "rho": 0.9999999999999999,
+    "p": 0.008333333333333333,
+    "pass": true
+   },
+   "I_prognostic": {
+    "rho": -0.6,
+    "ci95": [
+     -0.8999999999999998,
+     0.7
+    ],
+    "pass": false
+   },
+   "n_patients": 450,
+   "n_events": 119,
+   "epoch": 29,
+   "oob_cindex_within": 0.5552536231884058,
+   "R_clinical": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.6828497023809524,
+     "null_auroc_p95": 0.7021492952624067,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.7079493087557603,
+     "null_auroc_p95": 0.730887920673077,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.6350725221595487,
+     "null_auroc_p95": 0.7381850103387461,
+     "above_null_p95": false,
+     "predictable": false,
+     "differs": false
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.6476337448559671,
+     "null_auroc_p95": 0.775559968532015,
+     "above_null_p95": false,
+     "predictable": false,
+     "differs": true
+    }
+   ]
+  },
+  "e150_r1": {
+   "run": "runs_audit/stroma/ours/curve_e150_r1_rw1e-2",
+   "I_faithful": {
+    "rho": 0.7999999999999999,
+    "p": 0.06666666666666667,
+    "pass": false
+   },
+   "I_prognostic": {
+    "rho": 0.49999999999999994,
+    "ci95": [
+     -0.09999999999999999,
+     0.8999999999999998
+    ],
+    "pass": false
+   },
+   "n_patients": 439,
+   "n_events": 127,
+   "epoch": 5,
+   "oob_cindex_within": 0.5593056894889104,
+   "R_clinical": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.6581632653061223,
+     "null_auroc_p95": 0.6791619713552948,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.5802165354330708,
+     "null_auroc_p95": 0.6795548638689135,
+     "above_null_p95": false,
+     "predictable": false,
+     "differs": false
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.5645370370370371,
+     "null_auroc_p95": 0.7579210069444444,
+     "above_null_p95": false,
+     "predictable": false,
+     "differs": false
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.774385703648548,
+     "null_auroc_p95": 0.7763299363691244,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": false
+    }
+   ]
+  },
+  "e150_r2": {
+   "run": "runs_audit/stroma/ours/curve_e150_r2_rw1e-2",
+   "I_faithful": {
+    "rho": 0.7,
+    "p": 0.11666666666666667,
+    "pass": false
+   },
+   "I_prognostic": {
+    "rho": 0.09999999999999999,
+    "ci95": [
+     -0.6,
+     0.7
+    ],
+    "pass": false
+   },
+   "n_patients": 428,
+   "n_events": 117,
+   "epoch": 28,
+   "oob_cindex_within": 0.5360851505711319,
+   "R_clinical": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.6174979446423677,
+     "null_auroc_p95": 0.6716825085922308,
+     "above_null_p95": false,
+     "predictable": false,
+     "differs": false
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.5881835625199873,
+     "null_auroc_p95": 0.7376346460880756,
+     "above_null_p95": false,
+     "predictable": false,
+     "differs": false
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.5662551440329218,
+     "null_auroc_p95": 0.7164055834295855,
+     "above_null_p95": false,
+     "predictable": false,
+     "differs": false
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.6121710526315789,
+     "null_auroc_p95": 0.7392475171886936,
+     "above_null_p95": false,
+     "predictable": false,
+     "differs": false
+    }
+   ]
+  },
+  "e300_r0": {
+   "run": "runs_audit/stroma/ours/curve_e300_r0_rw1e-2",
+   "I_faithful": {
+    "rho": 0.6,
+    "p": 0.175,
+    "pass": false
+   },
+   "I_prognostic": {
+    "rho": 0.39999999999999997,
+    "ci95": [
+     0.19999999999999998,
+     0.9999999999999999
+    ],
+    "pass": true
+   },
+   "n_patients": 886,
+   "n_events": 254,
+   "epoch": 5,
+   "oob_cindex_within": 0.6066651805617477,
+   "R_clinical": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.6358861726508785,
+     "null_auroc_p95": 0.659872234141343,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.5986856280973928,
+     "null_auroc_p95": 0.6329033098375727,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.6640785684903331,
+     "null_auroc_p95": 0.6822978581676573,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.7271852666300165,
+     "null_auroc_p95": 0.7080309693971047,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    }
+   ]
+  },
+  "e300_r1": {
+   "run": "runs_audit/stroma/ours/curve_e300_r1_rw1e-2",
+   "I_faithful": {
+    "rho": 0.3,
+    "p": 0.3416666666666667,
+    "pass": false
+   },
+   "I_prognostic": {
+    "rho": 0.49999999999999994,
+    "ci95": [
+     -0.39999999999999997,
+     0.8999999999999998
+    ],
+    "pass": false
+   },
+   "n_patients": 895,
+   "n_events": 255,
+   "epoch": 1,
+   "oob_cindex_within": 0.5937223695844386,
+   "R_clinical": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.6492180915816086,
+     "null_auroc_p95": 0.6344349534131017,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.6208926408237432,
+     "null_auroc_p95": 0.6740959835180474,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.6295321197532721,
+     "null_auroc_p95": 0.736952179187223,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.6658902691511388,
+     "null_auroc_p95": 0.6925472040668119,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": false
+    }
+   ]
+  },
+  "e300_r2": {
+   "run": "runs_audit/stroma/ours/curve_e300_r2_rw1e-2",
+   "I_faithful": {
+    "rho": 0.8999999999999998,
+    "p": 0.041666666666666664,
+    "pass": true
+   },
+   "I_prognostic": {
+    "rho": 0.3,
+    "ci95": [
+     0.0,
+     0.8999999999999998
+    ],
+    "pass": false
+   },
+   "n_patients": 884,
+   "n_events": 247,
+   "epoch": 19,
+   "oob_cindex_within": 0.5697283000721327,
+   "R_clinical": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.6782867245258759,
+     "null_auroc_p95": 0.6680376265392461,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.5874457010918483,
+     "null_auroc_p95": 0.6444792740569389,
+     "above_null_p95": false,
+     "predictable": false,
+     "differs": false
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.5589006581653642,
+     "null_auroc_p95": 0.66214515146405,
+     "above_null_p95": false,
+     "predictable": false,
+     "differs": false
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.5325465609441269,
+     "null_auroc_p95": 0.7467606450575699,
+     "above_null_p95": false,
+     "predictable": false,
+     "differs": false
+    }
+   ]
+  },
+  "e600_r0": {
+   "run": "runs_audit/stroma/ours/curve_e600_r0_rw1e-2",
+   "I_faithful": {
+    "rho": 0.8999999999999998,
+    "p": 0.041666666666666664,
+    "pass": true
+   },
+   "I_prognostic": {
+    "rho": 0.8999999999999998,
+    "ci95": [
+     0.6,
+     0.9999999999999999
+    ],
+    "pass": true
+   },
+   "n_patients": 1798,
+   "n_events": 506,
+   "epoch": 4,
+   "oob_cindex_within": 0.6018576916461212,
+   "R_clinical": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.6030047239216294,
+     "null_auroc_p95": 0.6031964545184335,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.5693304982688545,
+     "null_auroc_p95": 0.6251809476502587,
+     "above_null_p95": false,
+     "predictable": false,
+     "differs": false
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.5709253287025552,
+     "null_auroc_p95": 0.6103097866534358,
+     "above_null_p95": false,
+     "predictable": false,
+     "differs": false
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.5926251956181534,
+     "null_auroc_p95": 0.6513336688734994,
+     "above_null_p95": false,
+     "predictable": false,
+     "differs": false
+    }
+   ]
+  },
+  "e600_r1": {
+   "run": "runs_audit/stroma/ours/curve_e600_r1_rw1e-2",
+   "I_faithful": {
+    "rho": 0.39999999999999997,
+    "p": 0.25833333333333336,
+    "pass": false
+   },
+   "I_prognostic": {
+    "rho": 0.6,
+    "ci95": [
+     -0.39999999999999997,
+     0.8999999999999998
+    ],
+    "pass": false
+   },
+   "n_patients": 1784,
+   "n_events": 504,
+   "epoch": 6,
+   "oob_cindex_within": 0.5926030730920513,
+   "R_clinical": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.5840640277558744,
+     "null_auroc_p95": 0.6081176154991029,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.6099907546515658,
+     "null_auroc_p95": 0.6226238229636243,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.5809321238661246,
+     "null_auroc_p95": 0.6276859217718548,
+     "above_null_p95": false,
+     "predictable": false,
+     "differs": false
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.5685448092280391,
+     "null_auroc_p95": 0.6529028102434146,
+     "above_null_p95": false,
+     "predictable": false,
+     "differs": true
+    }
+   ]
+  },
+  "e600_r2": {
+   "run": "runs_audit/stroma/ours/curve_e600_r2_rw1e-2",
+   "I_faithful": {
+    "rho": 0.8999999999999998,
+    "p": 0.041666666666666664,
+    "pass": true
+   },
+   "I_prognostic": {
+    "rho": 0.8999999999999998,
+    "ci95": [
+     0.09999999999999999,
+     0.9999999999999999
+    ],
+    "pass": true
+   },
+   "n_patients": 1785,
+   "n_events": 506,
+   "epoch": 16,
+   "oob_cindex_within": 0.5794874702347205,
+   "R_clinical": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.58145498240764,
+     "null_auroc_p95": 0.6321933541805197,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": false
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.5763983371126228,
+     "null_auroc_p95": 0.6343976166904004,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.5151469404186795,
+     "null_auroc_p95": 0.6261833754366722,
+     "above_null_p95": false,
+     "predictable": false,
+     "differs": false
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.5808448488933828,
+     "null_auroc_p95": 0.6752087940192878,
+     "above_null_p95": false,
+     "predictable": false,
+     "differs": true
+    }
+   ]
+  },
+  "e1200_r0": {
+   "run": "runs_audit/stroma/ours/curve_e1200_r0_rw1e-2",
+   "I_faithful": {
+    "rho": 0.9999999999999999,
+    "p": 0.008333333333333333,
+    "pass": true
+   },
+   "I_prognostic": {
+    "rho": 0.39999999999999997,
+    "ci95": [
+     0.19999999999999998,
+     0.39999999999999997
+    ],
+    "pass": true
+   },
+   "n_patients": 3561,
+   "n_events": 997,
+   "epoch": 4,
+   "oob_cindex_within": 0.6170188373709364,
+   "R_clinical": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.6371702533842416,
+     "null_auroc_p95": 0.5844136233115159,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.6018568582811611,
+     "null_auroc_p95": 0.584544866936567,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.5988047430830039,
+     "null_auroc_p95": 0.6058099604743085,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.607420989278616,
+     "null_auroc_p95": 0.6281933626402553,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": true
+    }
+   ]
+  },
+  "e1200_r1": {
+   "run": "runs_audit/stroma/ours/curve_e1200_r1_rw1e-2",
+   "I_faithful": {
+    "rho": 0.8999999999999998,
+    "p": 0.041666666666666664,
+    "pass": true
+   },
+   "I_prognostic": {
+    "rho": 0.7,
+    "ci95": [
+     0.49999999999999994,
+     0.8999999999999998
+    ],
+    "pass": true
+   },
+   "n_patients": 3581,
+   "n_events": 1011,
+   "epoch": 3,
+   "oob_cindex_within": 0.598479417684524,
+   "R_clinical": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.640722226993434,
+     "null_auroc_p95": 0.6009082116170985,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.5940127686079103,
+     "null_auroc_p95": 0.5998562896801379,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.5705911873620687,
+     "null_auroc_p95": 0.6433162670654256,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.6039215031686948,
+     "null_auroc_p95": 0.6250404999169376,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": true
+    }
+   ]
+  },
+  "e1200_r2": {
+   "run": "runs_audit/stroma/ours/curve_e1200_r2_rw1e-2",
+   "I_faithful": {
+    "rho": 0.9999999999999999,
+    "p": 0.008333333333333333,
+    "pass": true
+   },
+   "I_prognostic": {
+    "rho": 0.8999999999999998,
+    "ci95": [
+     0.6,
+     0.9999999999999999
+    ],
+    "pass": true
+   },
+   "n_patients": 3556,
+   "n_events": 1003,
+   "epoch": 4,
+   "oob_cindex_within": 0.5977550351255381,
+   "R_clinical": [
+    {
+     "quantile": 0.5,
+     "auroc": 0.6020364765691453,
+     "null_auroc_p95": 0.5782306688030384,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.7,
+     "auroc": 0.6314301689860835,
+     "null_auroc_p95": 0.6008900272188409,
+     "above_null_p95": true,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.8,
+     "auroc": 0.6060714921539205,
+     "null_auroc_p95": 0.6270526017955695,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": true
+    },
+    {
+     "quantile": 0.9,
+     "auroc": 0.6173726804821889,
+     "null_auroc_p95": 0.6394564935211522,
+     "above_null_p95": false,
+     "predictable": true,
+     "differs": true
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,75 @@
+{
+  "model": "hovernet",
+  "alpha": 0.025,
+  "patients": 5438,
+  "events": 1578,
+  "dropped_under_half_present": [],
+  "verdict": true,
+  "positive_control": {
+    "feature": "immune_density_tumour",
+    "hr": 0.8952100957404455,
+    "protective": true
+  },
+  "features": [
+    {
+      "feature": "immune_to_cancer_median_distance",
+      "hr": 1.586918,
+      "p": 0.0,
+      "q": 1e-06
+    },
+    {
+      "feature": "immune_density_stroma",
+      "hr": 0.887732,
+      "p": 6.2e-05,
+      "q": 0.000311
+    },
+    {
+      "feature": "cancer_nuclear_area_cv",
+      "hr": 1.121036,
+      "p": 0.000241,
+      "q": 0.000805
+    },
+    {
+      "feature": "cancer_nuclear_area_mean",
+      "hr": 1.104742,
+      "p": 0.000335,
+      "q": 0.000838
+    },
+    {
+      "feature": "immune_density_tumour",
+      "hr": 0.89521,
+      "p": 0.001352,
+      "q": 0.002704
+    },
+    {
+      "feature": "connective_density_stroma",
+      "hr": 0.952116,
+      "p": 0.093557,
+      "q": 0.155928
+    },
+    {
+      "feature": "immune_exclusion",
+      "hr": 1.040177,
+      "p": 0.145646,
+      "q": 0.208066
+    },
+    {
+      "feature": "cancer_density_tumour",
+      "hr": 0.965781,
+      "p": 0.247119,
+      "q": 0.308898
+    },
+    {
+      "feature": "immune_near_cancer_share",
+      "hr": 0.982398,
+      "p": 0.496672,
+      "q": 0.505893
+    },
+    {
+      "feature": "dead_per_1000_cancer",
+      "hr": 1.011813,
+      "p": 0.505893,
+      "q": 0.505893
+    }
+  ]
+}

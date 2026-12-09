@@ -1,0 +1,220 @@
+{
+  "runs": [
+    {
+      "run_dir": "/data/processed/juan/pancan/runs_audit/stroma/ours/full",
+      "patients": 5307,
+      "features": 37,
+      "test_r2": 0.23421318897014343,
+      "null_r2_p95": -0.006928280280787047,
+      "null_r2": [
+        -0.03841085643315245,
+        -0.023056755517853356,
+        -0.027390438992789257,
+        -0.021267390064509284,
+        -0.018959158696882472,
+        -0.025453236090737796,
+        -0.02912916791507003,
+        -0.008770731360923545,
+        -0.041636321267899845,
+        -0.025782031051440946,
+        -0.0067669247930099985,
+        -0.028517576365671315,
+        -0.030254230297225293,
+        -0.022299071378230062,
+        -0.006936772674880576,
+        -0.03712696808775062,
+        -0.01626149590734438,
+        -0.0197999666596147,
+        -0.03169846051481584,
+        -0.01377337278973334
+      ],
+      "verdict": true,
+      "top_10_features": [
+        {
+          "feature": "tumor_cell_density_heterogeneity",
+          "perm": 0.07122325250022052
+        },
+        {
+          "feature": "peritumoral_fibroblast_enrichment",
+          "perm": 0.026040143011103422
+        },
+        {
+          "feature": "tumor_lymphocyte_nn_distance_front",
+          "perm": 0.02081802874727371
+        },
+        {
+          "feature": "tumor_nuclear_area_median",
+          "perm": 0.019006173512877467
+        },
+        {
+          "feature": "mitotic_index_tumor",
+          "perm": 0.015977108147572992
+        },
+        {
+          "feature": "intratumoral_cancer_cell_density",
+          "perm": 0.013918544373876341
+        },
+        {
+          "feature": "tumor_pleomorphism_index",
+          "perm": 0.013716222061515437
+        },
+        {
+          "feature": "stromal_cellularity_heterogeneity",
+          "perm": 0.013319657133998141
+        },
+        {
+          "feature": "invasion_depth_p75",
+          "perm": 0.012065834020845823
+        },
+        {
+          "feature": "intratumoral_lymphocyte_density",
+          "perm": 0.011360931498401205
+        }
+      ]
+    },
+    {
+      "run_dir": "/data/processed/juan/pancan/runs_audit/stroma/abmil/full",
+      "patients": 5307,
+      "features": 37,
+      "test_r2": 0.26437741285963967,
+      "null_r2_p95": -0.013554556786256574,
+      "null_r2": [
+        -0.03483757574398183,
+        -0.030422200060656213,
+        -0.024038520958572507,
+        -0.0313332622506044,
+        -0.01721956008951131,
+        -0.018123758311412663,
+        -0.027512795007937463,
+        -0.018994937546242596,
+        -0.037623828389702796,
+        -0.02828350208711039,
+        -0.00992990571917507,
+        -0.03013472727855082,
+        -0.02054222028468744,
+        -0.023635347492205083,
+        -0.013745327895050341,
+        -0.04212977796111472,
+        -0.014416198382955825,
+        -0.022745598376714193,
+        -0.023050482610352807,
+        -0.017023352209976306
+      ],
+      "verdict": true,
+      "top_10_features": [
+        {
+          "feature": "tumor_cell_density_heterogeneity",
+          "perm": 0.07269440540114981
+        },
+        {
+          "feature": "lymphocyte_density_heterogeneity_tumor",
+          "perm": 0.0363663945353088
+        },
+        {
+          "feature": "mitotic_index_tumor",
+          "perm": 0.03139048533055738
+        },
+        {
+          "feature": "peritumoral_fibroblast_enrichment",
+          "perm": 0.03032814191769495
+        },
+        {
+          "feature": "intratumoral_cancer_cell_density",
+          "perm": 0.024461286648059598
+        },
+        {
+          "feature": "stromal_lymphocyte_density",
+          "perm": 0.022116220895126947
+        },
+        {
+          "feature": "tumor_lymphocyte_nn_distance_front",
+          "perm": 0.01579389102090901
+        },
+        {
+          "feature": "invasion_depth_p75",
+          "perm": 0.01364602725724472
+        },
+        {
+          "feature": "tumor_area_fraction",
+          "perm": 0.011784313300261352
+        },
+        {
+          "feature": "apoptotic_index_tumor",
+          "perm": 0.010693862946642574
+        }
+      ]
+    },
+    {
+      "run_dir": "/data/processed/juan/pancan/runs_fusion/stroma/experts_calpair/full_rw1e-2",
+      "patients": 5307,
+      "features": 37,
+      "test_r2": 0.2352735162685713,
+      "null_r2_p95": -0.013466183425459459,
+      "null_r2": [
+        -0.03393862284385518,
+        -0.029110750244918382,
+        -0.025393009229736974,
+        -0.03380756350281122,
+        -0.024417364206076764,
+        -0.026230570217496307,
+        -0.02940202802857006,
+        -0.01778206197767429,
+        -0.03632458880427869,
+        -0.021909867096445046,
+        -0.01670530336406073,
+        -0.030341071825857435,
+        -0.014126437040044015,
+        -0.017760884445074954,
+        -0.003490314256032967,
+        -0.041247268694061257,
+        -0.02363421290151324,
+        -0.013991229171218755,
+        -0.037544139778414864,
+        -0.0193375922444472
+      ],
+      "verdict": true,
+      "top_10_features": [
+        {
+          "feature": "tumor_cell_density_heterogeneity",
+          "perm": 0.049161875952109954
+        },
+        {
+          "feature": "tumor_nuclear_area_median",
+          "perm": 0.025495666221153367
+        },
+        {
+          "feature": "peritumoral_fibroblast_enrichment",
+          "perm": 0.024754893377483544
+        },
+        {
+          "feature": "lymphocyte_density_heterogeneity_tumor",
+          "perm": 0.018956164211937233
+        },
+        {
+          "feature": "tumor_lymphocyte_nn_distance_front",
+          "perm": 0.018947630023208505
+        },
+        {
+          "feature": "mitotic_index_tumor",
+          "perm": 0.018792491602446282
+        },
+        {
+          "feature": "tumor_nuclear_irregularity_median",
+          "perm": 0.014227349056678506
+        },
+        {
+          "feature": "invasion_depth_p75",
+          "perm": 0.012569876717827989
+        },
+        {
+          "feature": "tumor_nuclear_eccentricity_median",
+          "perm": 0.01244664290513059
+        },
+        {
+          "feature": "stromal_lymphocyte_density",
+          "perm": 0.012437673648307801
+        }
+      ]
+    }
+  ]
+}

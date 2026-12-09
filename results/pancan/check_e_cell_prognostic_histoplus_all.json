@@ -1,0 +1,118 @@
+{
+  "model": "histoplus",
+  "subset": "all",
+  "alpha": 0.025,
+  "patients": 6913,
+  "events": 1994,
+  "dropped_under_half_present": [],
+  "verdict": true,
+  "positive_control": {
+    "feature": "lymph_density_tumour",
+    "hr": 0.8687811652140163,
+    "protective": true
+  },
+  "features": [
+    {
+      "feature": "lymph_density_stroma",
+      "hr": 0.864759,
+      "p": 0.0,
+      "q": 8e-06
+    },
+    {
+      "feature": "cancer_nuclear_area_mean",
+      "hr": 1.119031,
+      "p": 4e-06,
+      "q": 3.8e-05
+    },
+    {
+      "feature": "cancer_nuclear_area_cv",
+      "hr": 1.094548,
+      "p": 0.00026,
+      "q": 0.001193
+    },
+    {
+      "feature": "lymph_density_tumour",
+      "hr": 0.868781,
+      "p": 0.000281,
+      "q": 0.001193
+    },
+    {
+      "feature": "apoptotic_per_1000_cancer",
+      "hr": 1.045302,
+      "p": 0.001579,
+      "q": 0.004634
+    },
+    {
+      "feature": "macrophage_density_tumour",
+      "hr": 0.915655,
+      "p": 0.001672,
+      "q": 0.004634
+    },
+    {
+      "feature": "plasmocyte_density_stroma",
+      "hr": 0.920013,
+      "p": 0.001908,
+      "q": 0.004634
+    },
+    {
+      "feature": "macrophage_near_cancer_share",
+      "hr": 1.071192,
+      "p": 0.005249,
+      "q": 0.011154
+    },
+    {
+      "feature": "macrophage_density_stroma",
+      "hr": 0.943396,
+      "p": 0.022922,
+      "q": 0.043298
+    },
+    {
+      "feature": "mitotic_per_1000_cancer",
+      "hr": 1.024081,
+      "p": 0.051942,
+      "q": 0.088301
+    },
+    {
+      "feature": "fibroblast_density_stroma",
+      "hr": 0.953135,
+      "p": 0.060112,
+      "q": 0.092901
+    },
+    {
+      "feature": "immune_exclusion",
+      "hr": 1.038686,
+      "p": 0.111497,
+      "q": 0.157955
+    },
+    {
+      "feature": "eosinophil_density_tissue",
+      "hr": 0.961893,
+      "p": 0.138257,
+      "q": 0.180797
+    },
+    {
+      "feature": "neutrophil_density_tissue",
+      "hr": 0.973821,
+      "p": 0.277279,
+      "q": 0.336696
+    },
+    {
+      "feature": "lymph_to_cancer_median_distance",
+      "hr": 0.971921,
+      "p": 0.466037,
+      "q": 0.528176
+    },
+    {
+      "feature": "cancer_density_tumour",
+      "hr": 1.016036,
+      "p": 0.532562,
+      "q": 0.565847
+    },
+    {
+      "feature": "lymph_near_cancer_share",
+      "hr": 1.001534,
+      "p": 0.950161,
+      "q": 0.950161
+    }
+  ]
+}
