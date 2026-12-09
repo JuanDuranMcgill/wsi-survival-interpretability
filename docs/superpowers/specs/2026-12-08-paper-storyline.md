@@ -60,9 +60,12 @@ no-skill reference for check R.
 
 ## Layout
 
-Short main text: Introduction; Methods (the audit, the two cohorts, the models); Results, Act 1 in about a page and
-Act 2 by check (I, E, R) plus the events curve; Discussion. The bladder and breast details move to the appendix;
-nothing is deleted. The model that "works" is our own model trained on 17 types, so the change is clearly data and
+Juan (2026-12-08): keep his style and narrative, make only the obvious changes, and run /humanize on changed text.
+So the bladder and breast text stays where it is, as Act 1, with only the sentences that the new story contradicts
+changed. Act 2 is added: a Methods subsection for the 17-type cohort and the changes listed above, a Results section
+by check (I, E, R) plus the events curve, and new paragraphs in the Discussion. Abstract, highlights and the end of
+the Introduction change to carry the two acts. Order of work: abstract first (sets the story), then highlights,
+Introduction ending, Methods, Results, Discussion, Conclusion; one piece at a time, each shown before it is applied. The model that "works" is our own model trained on 17 types, so the change is clearly data and
 evaluation, not a new architecture; the calibrated experts and ABMIL are supporting results.
 
 ## Sources

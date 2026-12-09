@@ -1,0 +1,18 @@
+Knowing which tissue a pathology AI survival model relies on would help researchers
+build clinically usable models and could flag survival-linked tissue patterns pathologists do
+not yet use. No model has been shown to reveal this reliably; most are judged by
+benchmark scores. We built a reusable tool, the IER audit, to test models'
+explanations. We first applied it to two survival models on bladder and breast cancer
+from The Cancer Genome Atlas ($163$ and $139$ events): an attention model and one
+we designed, whose learned weight per tissue type is meant to show which tissue it
+relies on. The interpretability check (I) found the weights reflected the tissue the model
+used, but that tissue predicted outcome only in bladder. In the explainability check (E), no texture
+feature explaining the risk score predicted outcome after multiple-testing correction. The reliability check (R) found predictable
+errors in breast cancer, but performance differed in only $3$ of $159$ flagged groups. These failures
+suggested under $200$ events are too few for such conclusions. We then trained
+the same model on $17$ carcinoma types ($6{,}937$ patients, $1{,}998$ events), comparing patients
+within cancer type and testing on hospitals left out of training. Its C-index was modest ($0.64$). With pass rules fixed in
+advance, check I passed in subsets from $600$ events. Texture features again failed check E, but cell
+counts and tissue arrangement passed it. Image features
+predicted errors better than for a model with no skill. Explanations
+should pass such an audit before being trusted.
