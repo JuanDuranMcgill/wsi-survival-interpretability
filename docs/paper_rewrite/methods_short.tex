@@ -1,0 +1,109 @@
+\section{Methods}
+
+The audit is applied in two parts, first to bladder and breast cancer and then to
+$17$ carcinoma types. Each step below is described once for both parts.
+Appendix~\ref{app:methods} gives the full details.
+
+\subsection{Data}
+\label{sec:data}
+All patients come from The Cancer Genome Atlas (TCGA), with one diagnostic slide each.
+The outcome is the progression-free interval (PFI) from the TCGA Clinical Data
+Resource~\cite{liu2018tcga}, and an event is progression or death. The first part
+uses bladder cancer ($379$ patients, $163$ events) and breast cancer ($1{,}060$
+patients, $139$ events). The second part uses the $17$ carcinoma types in which at
+least $50$ patients had an event: $6{,}937$ patients and $1{,}998$ events.
+Table~\ref{tab:cohort} describes the first two cohorts.
+
+\subsection{From slide to tissue types}
+\label{sec:preproc}
+Each slide is cut into small square images (tiles) of $256 \times 256$ pixels at
+full resolution, and each tile is turned into a numerical description by
+UNI-2~\cite{chen2024towards}. Each tile is then given a tissue type. In the first
+part, CONCH~\cite{lu2024visual} assigns $8$ tissue types in bladder and $9$ in breast,
+and two pathologists reviewed these labels on sample slides. In the second part,
+CONCH labelled only about half of the tiles in a public colon set correctly, so a
+classifier trained on tiles labelled by pathologists assigns $5$ tissue types:
+tumour, normal epithelium, stroma, immune cells and fat. Throughout, a tissue name
+means the tiles assigned to it.
+
+\subsection{The model}
+\label{sec:encoding}
+Our model first summarises each tissue type separately, from its tiles, into one
+description per tissue type. It then combines the tissue types through one learned
+weight each:
+\begin{equation}
+    w_r = \frac{\text{ReLU}(a_r) + \varepsilon}{\displaystyle\sum_{j=1}^{R}
+    \bigl(\text{ReLU}(a_j) + \varepsilon\bigr)}, \quad \varepsilon = 0.01,
+    \label{eq:fusion}
+\end{equation}
+where $a_r$ is learned and the same for every patient, so the weights sum to one
+and are read as each tissue type's share. The combined description gives one risk
+score per patient, trained with the Cox loss~\cite{zadeh2020bias,katzman2018deepsurv}. In the
+second part, one model is trained for all $17$ types, the Cox loss compares
+patients only within the same cancer type, and the weights learn ten times faster
+($10^{-2}$ instead of $10^{-3}$), because at the original rate they stayed close to
+equal. The second model is ABMIL~\cite{ilse2018attention}, a standard attention
+model that scores each tile rather than each tissue type.
+
+\subsection{How the models are evaluated}
+\label{sec:evaluation}
+Every risk score in this paper comes from models that did not train on that
+patient. In the first part, about $100$ bootstrap rounds are trained per cancer
+($102$ for bladder, $100$ for breast), and each patient's risk is averaged over the
+rounds that left the patient out. In the second part, each of $20$ rounds holds
+out whole hospitals, so each patient is scored by models that never saw slides from
+that hospital. Performance is measured by the concordance index
+(C-index)~\cite{harrell2022regression}, the share of patient pairs that the risk
+score puts in the right order. In the second part, pairs are formed only within
+a cancer type. A Cox model on clinical variables alone, evaluated the same way,
+serves as the reference.
+
+\subsection{The three checks}
+\label{sec:weights_methods}
+\paragraph{Interpretability (I)}
+To measure how much the model relies on each tissue type, the model is scored with
+every combination of tissue types removed, and exact Shapley
+values~\cite{shapley1953value} share out the result fairly among the tissue types.
+Shared out per patient, they give what the model uses. Shared out over the C-index,
+they give each tissue type's link with outcome. The check asks two questions, each
+answered by a Spearman correlation. First, do the weights match what the model uses?
+Second, does what the model uses match the link with outcome? A known artificial
+signal placed in one tissue type, hospitals left out, and retraining without
+chosen tissue types test the check itself.
+
+\paragraph{Explainability (E)}
+A random forest, a surrogate, is fitted to the model's risk score from clinical
+variables and from image features measured in each tissue type: stain intensity
+and texture in both parts, and in the second part also cell counts and tissue
+arrangement. Each image feature is then tested against the observed outcome
+(a Cox model, within cancer type in the second part), with Benjamini-Hochberg
+correction for multiple testing. The check passes if a feature is linked to
+outcome after correction.
+
+\paragraph{Reliability (R)}
+\label{sec:reliability}
+MED3pa~\cite{lefebvre2026med3pa} trains a classifier to predict, from clinical or
+image features, which patients the model predicts poorly, and flags groups of
+patients as trustworthy or not. A patient's error is the share of the pairs
+involving that patient that the risk score puts in the wrong order, counting
+censored patients correctly. Patients are split once into a discovery set ($60\%$)
+and an evaluation set ($40\%$). The check asks whether the errors are predictable
+(area under the ROC curve above $0.5$ on the evaluation set) and whether the
+model's C-index actually differs in the flagged groups. In the second part, every
+result is also compared with the same check run on risk scores shuffled within
+each cancer type, because a model with no skill can also pass.
+
+\subsection{How many events the audit needs}
+In the second part, the model was also trained on random subsets with $150$,
+$300$, $600$ and $1{,}200$ events, three times per size. A check passes at a size
+if it passes in at least two of the three. For the whole second part, the pass rules
+were written into code before any result was seen.
+
+\subsection{Running the audit on another model}
+\label{sec:portability}
+The audit needs only each patient's held-out risk score, survival time and event,
+the clinical and image features, and the ability to score the model with chosen
+tissue types removed. For our model this means zeroing a tissue type's
+description; for a model like ABMIL, dropping that tissue type's tiles. Our
+implementation of every check is released with the analysis code (Data
+availability).
