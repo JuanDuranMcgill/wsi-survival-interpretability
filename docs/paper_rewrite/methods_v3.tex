@@ -1,0 +1,179 @@
+\section{Methods}
+
+\subsection{Overview}
+\label{sec:overview}
+The audit is applied in two parts, first to bladder and breast cancer and then to
+$17$ carcinoma types. It has three checks, one for each way of making sense of a
+survival model.
+
+The first is interpretability \textbf{(I)}: reading the model itself. A deep neural
+network turns an image into a risk through millions of learned numbers, so it cannot
+be read directly. A logistic regression can, because each variable has one
+coefficient that says how much it adds to the prediction. Our model sits in between.
+A deep network summarises each tissue type, but the tissue types are combined
+through one learned weight each, which can be read like a coefficient. Check I tests
+whether that reading holds.
+
+The second is explainability \textbf{(E)}: explaining the model from outside. A
+simpler model is fitted to the main model's predictions, and the features it relies
+on are taken as the features the main model used. Check E tests whether those
+features are linked to the patients' actual outcome.
+
+The third is reliability profiling \textbf{(R)}, the idea behind
+MED3pa~\cite{lefebvre2026med3pa}: learning which patients the model predicts well
+and which it predicts poorly, so that a user knows when to trust it. Check R tests
+whether those errors can be predicted, and whether the model really performs
+differently in the groups it flags.
+
+Each check is described below, after the data and the model.
+Appendix~\ref{app:methods} gives the full details, and Appendix~\ref{app:pancan}
+those of the second part.
+
+\subsection{Data}
+\label{sec:data}
+All patients come from The Cancer Genome Atlas (TCGA), with one diagnostic slide each.
+The outcome is the progression-free interval (PFI) from the TCGA Clinical Data
+Resource~\cite{liu2018tcga}, and an event is progression or death. The first part
+uses bladder cancer ($379$ patients, $163$ events) and breast cancer ($1{,}060$
+patients, $139$ events). The second part uses the $17$ carcinoma types in which at
+least $50$ patients had an event: $6{,}937$ patients and $1{,}998$ events.
+Table~\ref{tab:cohort} describes the first two cohorts.
+
+\label{sec:preproc}
+Each slide is cut into small square images (tiles) of $256 \times 256$ pixels at
+full resolution, and each tile is turned into a numerical description by
+UNI-2~\cite{chen2024towards}. Each tile is then given a tissue type. In the first
+part, CONCH~\cite{lu2024visual} assigns $8$ tissue types in bladder and $9$ in breast,
+and two pathologists reviewed these labels on sample slides. In the second part,
+CONCH labelled tissue types correctly only about half the time on a public colon set
+(balanced accuracy $0.52$), so a classifier trained on tiles labelled by pathologists
+assigns $5$ tissue types: tumour, normal epithelium, stroma, immune cells and fat.
+Throughout, a tissue name means the tiles assigned to it.
+
+\subsection{The model and how it is evaluated}
+\label{sec:encoding}
+Our model first summarises each tissue type separately, from its tiles, into one
+description per tissue type. It then combines the tissue types through one learned
+weight each:
+\begin{equation}
+    w_r = \frac{\text{ReLU}(a_r) + \varepsilon}{\displaystyle\sum_{j=1}^{R}
+    \bigl(\text{ReLU}(a_j) + \varepsilon\bigr)}, \quad \varepsilon = 0.01,
+    \label{eq:fusion}
+\end{equation}
+where $a_r$ is learned and the same for every patient. ReLU sets negative values to
+zero, and $\varepsilon$ keeps every weight above zero, so the weights sum to one and
+are read as each tissue type's share. The combined description gives one risk
+score per patient, trained with the Cox loss~\cite{zadeh2020bias,katzman2018deepsurv}.
+In the second part, one model is trained for all $17$ types, the Cox loss compares
+patients only within the same cancer type, and the weights learn ten times faster
+($10^{-2}$ instead of $10^{-3}$), because at the original rate they stayed close to
+equal. The second model is ABMIL~\cite{ilse2018attention}, a standard attention
+model that scores each tile rather than each tissue type.
+
+\label{sec:evaluation}
+Every risk score in this paper comes from models that did not train on that patient.
+In the first part, the model is retrained on $102$ bootstrap samples for bladder and
+$100$ for breast, and each patient's risk is averaged over the samples that left the
+patient out. In the second part, each of $20$ rounds holds out whole hospitals, so
+each patient is scored by models that never saw slides from that hospital.
+Performance is measured by the concordance index (C-index)~\cite{harrell2022regression},
+the share of patient pairs that the risk score puts in the right order; in the second
+part, pairs are formed only within a cancer type. A Cox model on clinical variables
+alone, evaluated the same way, serves as the reference, and a further test asks
+whether the risk score varies with hospital beyond differences in stage
+(Appendix~\ref{app:methods}).
+
+\subsection{Interpretability \textbf{(I)}}
+\label{sec:weights_methods}
+Check I asks two questions about the weights. First, do they match what the model
+actually uses? Second, does what the model uses match each tissue type's link with
+outcome? A weight can pass the first and fail the second, for example if the model
+relies on a tissue that differs between hospitals rather than between patients.
+
+\subsubsection{Exact Shapley values}
+To measure what the model uses, the model is scored with every combination of tissue
+types removed, and exact Shapley values~\cite{shapley1953value} share out the result
+among the tissue types. Computed on each patient's risk, they show what the model
+uses. Computed on the C-index, they show each tissue type's link with outcome. The first
+question correlates the weights with what the model uses. The second correlates what
+the model uses with each tissue type's link with outcome. Both use Spearman
+correlations. The first passes on a permutation test, the second if its bootstrap
+interval is above zero. In the first part, the main model's trained parameters were not saved, so the
+Shapley analysis uses the same model retrained over $20$ rounds; the two versions rank
+the weights almost identically (Spearman $0.98$ and $0.92$).
+
+\subsubsection{A known signal planted in one tissue type}
+On real outcomes, the tissue a model should rely on is unknown. We therefore replaced
+the outcome with an artificial one driven by a single chosen tissue type, and checked
+whether the weights and the Shapley values point to it. In the first part we planted
+necrosis and one tissue type the weights rank low; in the second part, stroma.
+
+\subsubsection{Other controls}
+Three further tests probe the weights. Outcomes shuffled across patients show whether
+the weights are learned from the outcome at all. Retraining without chosen tissue types
+shows whether the model needs them. Holding out whole hospitals shows whether a tissue
+type matters only through a hospital's staining or scanning.
+
+\subsubsection{The attention model}
+ABMIL has no weight per tissue type. Instead, its attention scores (what an attention heatmap
+shows) are summed by tissue type, and each tissue type's share is tested in place of
+the weight.
+
+\subsection{Explainability \textbf{(E)}}
+\label{sec:explain_methods}
+A random forest, the surrogate, is trained to mimic the model's risk score from
+clinical variables and from image features measured in each tissue type. Its ranking
+of the features is what would usually be reported as the explanation. Because the
+surrogate copies the model, not the outcome, its ranking alone does not show that the
+model learned anything about the disease.
+
+\subsubsection{Testing the features against outcome}
+Each image feature is tested against the observed outcome with a Cox model (within
+cancer type in the second part), with Benjamini-Hochberg correction for multiple
+testing. The check passes if a feature is linked to outcome after correction.
+
+\subsubsection{Features a pathologist can read}
+In the first part, the image features are stain intensity and texture in each tissue
+type. In the second part, two further families were added, each fixed before its
+results were seen: how the tissue types are arranged, and cell counts by type from a
+nuclear segmentation model. For these, a second test asks whether the features explain
+the model's risk better than they explain shuffled risk scores.
+
+\subsection{Reliability profiling \textbf{(R)}}
+\label{sec:reliability}
+MED3pa trains a classifier to predict, from clinical or image features, which patients
+the model predicts poorly, and flags groups of patients as trustworthy or not. The
+check asks whether these errors are predictable (area under the ROC curve above $0.5$,
+by permutation test) and whether the model's C-index differs in the flagged groups.
+
+\subsubsection{Error with censored patients}
+A patient's error is the share of the pairs involving that patient that the risk score
+puts in the wrong order. Censored patients take part in every pair that the C-index can
+compare, so they get a real error rather than none.
+
+\subsubsection{The threshold for high error}
+The main threshold is the median error, so that half the patients count as
+high-error and accuracy cannot be inflated by always guessing the larger group. The
+70th, 80th and 90th percentiles are reported as well.
+
+\subsubsection{Separate discovery and evaluation}
+Patients are split once, $60\%$ to discover the flagged groups and $40\%$ to evaluate
+them, so the groups are never judged on the patients that defined them.
+
+\subsubsection{A model with no skill}
+In the second part, every result is also compared with the same check run on risk
+scores shuffled within each cancer type, because a model with no skill can also pass.
+
+\subsection{How many events the audit needs}
+In the second part, the model was also trained on random subsets with $150$, $300$,
+$600$ and $1{,}200$ events, three times per size. A check passes at a size if it passes
+in at least two of the three. For the whole second part, the pass rules were written
+into code before any result was seen.
+
+\subsection{Running the audit on another model}
+\label{sec:portability}
+The audit needs only each patient's held-out risk score, survival time and event, the
+clinical and image features, and the ability to score the model with chosen tissue
+types removed. For our model this means zeroing a tissue type's description; for a
+model like ABMIL, dropping that tissue type's tiles. Our implementation of every check
+is released with the analysis code (Data availability).
