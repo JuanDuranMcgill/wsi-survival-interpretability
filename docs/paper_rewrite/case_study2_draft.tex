@@ -1,0 +1,58 @@
+\section{One patient through the audit}
+\label{sec:case}
+The checks above describe cohorts. To show what they mean for a single patient, we
+followed one patient of Study 2 through the audit (Figure~\ref{fig:case}). We chose him
+among the patients with kidney clear-cell carcinoma who progressed, whom the model placed
+at high risk and ranked correctly, and whose slide had a tissue map and cell counts. He
+illustrates the audit; he is not a typical patient. He was 52, had stage IV disease, and progressed 48 days after diagnosis. Among patients with
+kidney clear-cell carcinoma, the model placed him at the 97th percentile of risk, and it
+ordered him wrongly in only $3\%$ of his $492$ comparisons with other patients.
+
+In check ``I'', tumour and stroma carried most of his risk score ($41\%$ and $37\%$), as
+they do across all patients ($40\%$ and $27\%$) and as the weights suggest. Check ``I''
+passed in Study 2, so this reading of the model is supported across the cohort, though it
+was not tested for him alone.
+
+In check ``E'', four biomarkers linked to outcome can be read off his slide. His tumour
+nuclei were larger, and more varied in size, than in nearly $90\%$ of patients with
+kidney clear-cell carcinoma, and across the $17$ types larger and more varied nuclei go
+with earlier progression. His slide also held more immune tissue than $97\%$ of these
+patients, and more immune cells in the tumour than $65\%$, which across the $17$ types go
+with later progression. The biomarkers do not all point the same way for him, and he progressed
+early despite his immune values. The effects are modest (hazard ratios of $0.86$ to $1.12$
+per standard deviation), but each passed check ``E'', so a report could name each one as
+linked to outcome across the $17$ types.
+
+In check ``R'', he falls into eight groups that MED3pa flagged in many of its runs, all of patients with kidney
+clear-cell carcinoma, some narrowed by stage, age or sex. In every one, the model ranked
+patients better than across all patients, with a C-index of $0.74$ to $0.80$ against
+$0.63$ to $0.65$, and the $95\%$ interval excluded the value for all patients (without
+correction for the number of groups). He is not in the group where the model ranked
+patients worse, those whose stroma rarely bordered the tumour.
+
+After the audit, a report of the model's output for him could therefore give his risk
+score, the tissue types it rests on, the biomarkers linked to outcome that describe his
+slide, and a note that the model has ranked patients in his groups better than patients overall. The same
+walk-through for a breast cancer patient of Study 1 is in Appendix~\ref{app:case1}. There,
+a report could present no tissue type or feature as linked to outcome, and it would carry
+no information on reliability.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/fig_case_study2}
+\caption{\small One patient of Study 2 (TCGA-CZ-5461, kidney clear-cell carcinoma)
+through the audit. \textbf{Patient:} the tissue map of his slide, the nuclei of one
+$512\,\mu$m window classified by HoVer-Net, clinical facts, his risk percentile among
+patients with kidney clear-cell carcinoma, and the share of his comparisons that the
+model ordered wrongly. \textbf{(I)} Each tissue type's share of the Shapley attribution
+of his risk score, averaged over the $14$ rounds in which he was held out, with the
+cohort average marked. \textbf{(E)} His percentile among patients with kidney clear-cell
+carcinoma on four biomarkers linked to outcome after correction, coloured by whether
+higher values go with earlier or later progression across the $17$ types. \textbf{(R)}
+C-index within each recurring group he falls into, with its $95\%$ interval, at the
+median, 70th and 90th-percentile cut-offs; grey marks the value for all patients. Boxes
+give each check's verdict for the cohort, and the bottom strip states what a report of
+the model's output for him could show.}
+\label{fig:case}
+\end{figure}
+
