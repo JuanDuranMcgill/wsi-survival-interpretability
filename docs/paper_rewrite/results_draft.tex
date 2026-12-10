@@ -1,0 +1,291 @@
+% Draft of the new Results (2026-12-10). Replaces \section{Results} up to \section{One patient through the audit}.
+% The old Results move verbatim to an appendix section (app:results), without the three zoom figures, which stay here.
+
+\section{Results}
+\label{sec:results}
+The results come in two parts. First, our model and ABMIL, a standard attention model,
+were trained on bladder cancer and on breast cancer, each with fewer than $200$ events, a size typical of
+published models. Both predicted about as well as such models do, but each failed several
+of the audit's tests. Second, the same model was trained on $17$ carcinoma types
+together, with $1{,}998$ events, and passed most checks. Figure~\ref{fig:glance} shows
+the verdicts side by side.
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{\includegraphics[width=6.3in]{Figures/fig_glance}}
+\caption{\small The audit at a glance, for our model. Each row is one test and each
+column one cohort. A cell passes when the test meets the rule set in the Methods, and
+``Partly'' means it passes in some settings only. $\rho$ is a Spearman correlation across
+tissue types. Trained on one cancer type at a time (left), the model fails several tests in each cancer.
+Trained on $17$ carcinoma types together (right), it passes most and fails none. In bladder and breast
+cancer, check ``R'' was not yet compared with a model with no skill. The numbers behind
+each cell are in Tables~\ref{tab:res_small} to~\ref{tab:res_pancan_r}.}
+\label{fig:glance}
+\end{figure}
+
+% ------------------------------------------------------------------------------------
+\subsection{Bladder and breast cancer: the models fail the audit}
+\label{sec:res_small}
+Table~\ref{tab:res_small} gives the numbers for this part, and
+Appendix~\ref{app:results} gives every analysis in full.
+
+\begin{table}[H]
+\centering
+\caption{\small Bladder and breast cancer: the numbers behind Figure~\ref{fig:glance}.
+C-index on held-out patients, with $95\%$ intervals where computed. $\rho$ is a Spearman
+correlation across tissue types, with its exact permutation $p$ (first question of check
+``I'') or its $95\%$ interval over resampled patients (second question). AUROC measures how
+well a classifier tells apart the patients that the model ranks poorly ($0.5$ is
+chance), at the median cut-off. A flagged group differs when its C-index interval
+excludes the C-index over all patients.}
+\label{tab:res_small}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcc}
+\hline
+ & \textbf{Bladder} & \textbf{Breast} \\
+\hline
+Patients (events) & $379$ ($163$) & $1{,}060$ ($139$) \\
+\hline
+\multicolumn{3}{l}{\textit{How well the models predict (C-index)}} \\
+Our model & $0.622$ ($0.577$--$0.667$) & $0.607$ ($0.552$--$0.660$) \\
+ABMIL & $0.608$ & $0.626$ \\
+Clinical variables only & $0.650$ ($0.590$--$0.704$) & $0.668$ ($0.600$--$0.728$) \\
+\hline
+\multicolumn{3}{l}{\textit{Check ``I''}} \\
+Weights vs what the model uses, $\rho$ ($p$) & $0.95$ ($0.001$) & $0.73$ ($0.031$) \\
+What the model uses vs outcome, $\rho$ (interval) & $0.88$ ($0.12$ to $0.95$) & $-0.27$ ($-0.67$ to $0.48$) \\
+\hline
+\multicolumn{3}{l}{\textit{Check ``E''}} \\
+Image features linked to outcome & $0$ of $851$ & $0$ of $875$ \\
+\hline
+\multicolumn{3}{l}{\textit{Check ``R''}} \\
+AUROC with image features & $0.55$ & $0.67$ \\
+AUROC with clinical variables & $0.59$ & $0.58$ \\
+Flagged groups that differ & $0$ of $34$ & $3$ of $125$ \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\subsubsection{How well the models predict}
+Our model reached a C-index of $0.62$ in bladder cancer and $0.61$ in breast cancer,
+and ABMIL reached $0.61$ and $0.63$. A Cox model on clinical variables alone did
+slightly better, with $0.65$ and $0.67$. The model's risk score also depended on the
+hospital. After adjusting for stage and other clinical variables, the hospital explained
+$15\%$ of the risk score's variation in bladder cancer and $14\%$ in breast cancer, although it had no detectable
+effect on the outcome itself.
+
+\subsubsection{Check ``I'': the weights match the model, but not the outcome}
+In both cancers, the weights matched what the model uses ($\rho = 0.95$ in bladder
+cancer and $0.73$ in breast cancer), so the first question of check ``I'' passed. The
+second question passed in bladder cancer only. There, what the model uses matched each
+tissue type's link with outcome ($\rho = 0.88$). In breast cancer it did not
+($\rho = -0.27$). The model relied most on DCIS and necrosis, while fat and muscle
+carried the most information about outcome.
+
+The weights also stayed close to equal. No weight was more than $1.34$ percentage
+points away from an equal share. In breast cancer, the weights were highest for the
+rarest tissue types and kept much the same order when the outcomes were shuffled
+($\rho = 0.80$). They therefore seem to reflect how often each tissue type appears,
+more than anything the model learned from outcome.
+
+With a known signal planted in one tissue type, the weights found it in $20\%$ of
+rounds when it was a tissue type they ranked low, against $65\%$ for the Shapley
+values. ABMIL's attention did worse and never ranked the planted tissue type first
+(Figure~\ref{fig:zoom_interp}).
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{\includegraphics[width=6.4in]{Figures/fig2_interp_zoom}}
+\caption{\small Zoom on check ``I'' in bladder and breast cancer. \textbf{(a)} How the
+check works. \textbf{(b)} What it found. Top: Spearman correlation across tissue types
+between the weights and what the model uses, and between what the model uses and
+outcome-based contribution ($\checkmark$, agreement with exact permutation $p<0.05$;
+$\times$, none). Middle: in breast cancer, each tissue type's share of what the model's
+risk score uses (left; navy, the two largest) against its outcome-based Shapley value in
+percentage points (right; teal, the two largest). Bottom: percentage of rounds in which
+each measure ranked a planted tissue type first, over both runs and all four plantings
+(the gradient methods were recorded in the second run only). Values as in
+Appendix~\ref{app:results}.}
+\label{fig:zoom_interp}
+\end{figure}
+
+\subsubsection{Check ``E'': no image feature is linked to outcome}
+The surrogate explained about a quarter of the risk score's variation and ranked
+features of fat tissue first in both cancers. Tested against the patients' outcome,
+none of the $851$ image features in bladder cancer and none of the $875$ in breast
+cancer remained significant after correction for multiple testing (strongest
+$q = 0.064$ and $0.149$). With $163$ and $139$ events, only strong effects could have
+been detected. For ABMIL, the surrogate ranked the image features differently in
+bladder cancer ($\rho = -0.31$ between the two models' rankings), as expected if it
+describes each model rather than the disease (Figure~\ref{fig:zoom_explain}).
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{\includegraphics[width=6.4in]{Figures/fig3_explain_zoom}}
+\caption{\small Zoom on check ``E'' in bladder and breast cancer. \textbf{(a)} How the
+surrogate check works. \textbf{(b)} What it found. Top: agreement between impurity and
+permutation importance at the level of tissue types and of individual features. Middle:
+fat tissue's share of tissue-level importance in bladder cancer under the two
+estimators. Bottom: image features tested against observed PFI, nominally significant
+($p<0.05$), and significant after Benjamini-Hochberg control of the false discovery
+rate ($q<0.05$). Values as in Appendix~\ref{app:results}.}
+\label{fig:zoom_explain}
+\end{figure}
+
+\subsubsection{Check ``R'': errors predictable in breast cancer only, and rarely different}
+In breast cancer, image features predicted which patients the model would rank poorly,
+with an AUROC of $0.67$ when a patient counted as poorly ranked above the median error
+(Section~\ref{sec:reliability}), and this held at all four cut-offs. In
+bladder cancer, no test did better than chance. Flagged groups rarely differed. Of the $159$ groups that MED3pa flagged in at least
+$5\%$ of its runs, the model's C-index differed from its overall value in only $3$, all
+in breast cancer, without correction for the $159$ comparisons. ABMIL gave nearly the same picture, with $7$ of
+$170$ groups (Figure~\ref{fig:zoom_reliab}). None of these results was compared with a
+model with no skill, which we added for the $17$ carcinoma types.
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{\includegraphics[width=6.4in]{Figures/fig4_reliab_zoom}}
+\caption{\small Zoom on check ``R'' in bladder and breast cancer. \textbf{(a)} How the
+check works. \textbf{(b)} What it found. Top: AUROC of the error classifier on held-out
+patients for each cohort and feature set, with $95\%$ intervals (Hanley--McNeil), at the
+four error cut-offs from the median (top of each group) to the 90th percentile
+(bottom); filled points survive Bonferroni correction across the sixteen tests.
+Bottom: C-index inside eight breast-cancer profiles with $95\%$ bootstrap intervals. The
+first three (teal) are the only profiles, of $159$, whose interval excludes the
+all-patient value; the other five, chosen by hand as examples of clinical and image
+rules, have intervals that include it. ``Cut'' in a label is the error cut-off at which
+that profile was found. All sixteen AUROCs are in Table~\ref{tab:auroc}
+(Appendix~\ref{app:reliabresults}).}
+\label{fig:zoom_reliab}
+\end{figure}
+
+Neither cancer passed every check. Both failed check ``E'', flagged groups rarely
+differed, and the two cancers disagreed on the rest. With $163$ and $139$ events, the
+audit could not confirm what the explanations seemed to show.
+
+% ------------------------------------------------------------------------------------
+\subsection{Seventeen carcinoma types: the model passes most checks}
+\label{sec:res_pancan}
+We then trained the same model on $17$ carcinoma types together ($6{,}937$ patients,
+$1{,}998$ events). Patients were compared only within their cancer type, every risk
+score came from models that never saw the patient's hospital, and the pass rules were
+fixed in code in advance. Tables~\ref{tab:res_pancan_e}
+and~\ref{tab:res_pancan_r} give the numbers for checks ``E'' and ``R''.
+
+\subsubsection{How well the model predicts}
+Within cancer types, on the $6{,}705$ patients with a held-out risk score and clinical
+data ($1{,}874$ events), the model reached a C-index of $0.636$, and ABMIL $0.644$. This is
+close to what the model reached in bladder and breast cancer, so the different verdicts
+below do not come from better accuracy.
+
+\subsubsection{Check ``I'': passes}
+Both questions of check ``I'' passed. The weights matched what the model uses
+($\rho = 0.90$, $p = 0.042$; with five tissue types, $0.90$ is the lowest value that
+can pass). What the model uses matched each tissue type's link with outcome
+($\rho = 0.70$, interval $0.50$ to $1.00$). It also passed both questions with the slower
+weight learning rate used in bladder and breast cancer.
+
+In the test with a known signal planted in stroma (Section~\ref{sec:weights_methods}),
+the weights, the Shapley values and what the model uses all ranked stroma first, and the second question passed ($\rho = 0.70$). The
+first did not ($\rho = 0.30$, $p = 0.34$). Below stroma, the weights ordered the other
+tissue types differently from what the model used.
+
+\subsubsection{Check ``E'': texture fails, biomarkers pass}
+The texture features failed again. On the $1{,}789$ patients for whom we computed them
+($508$ events), none of the $312$ features was linked to outcome after correction.
+Within a cancer type, the hospital explained a median $42\%$ of their variation, so much
+of what they measure is staining and scanning.
+
+The biomarkers passed (Table~\ref{tab:res_pancan_e}). Of the $23$ tissue-arrangement
+biomarkers, $10$ were linked to outcome after correction, as were $5$ of the $10$
+HoVer-Net cell counts, $8$ of the $17$ HistoPLUS features and $11$ of the $37$
+HistoAtlas features. The immune-cell biomarkers point in the expected direction. Patients with more immune
+cells in the tumour progressed later (hazard ratio $0.90$ per standard deviation with
+HoVer-Net, $0.87$ with HistoPLUS and with HistoAtlas). The biomarkers also
+explained the model's risk score, about $26$ to $29\%$ of its variation in held-out
+patients, against about $-1\%$ for shuffled risk scores.
+
+\begin{table}[H]
+\centering
+\caption{\small Seventeen carcinoma types, check ``E''. For each feature family: the
+patients and events tested, the features still linked to outcome after
+Benjamini-Hochberg correction ($q < 0.025$, the usual $0.05$ split between the two
+biomarker families, in a Cox model stratified by cancer type),
+and how much of the model's risk score the family explains in held-out patients
+($R^2$), against the 95th percentile for risk scores shuffled within each cancer type.
+For the two cell families, $R^2$ is for the cell features together with the
+tissue-arrangement features.}
+\label{tab:res_pancan_e}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lccc}
+\hline
+\textbf{Feature family} & \textbf{Patients (events)} & \textbf{Linked to outcome} & \textbf{$R^2$ (shuffled)} \\
+\hline
+Texture (PyRadiomics) & $1{,}789$ ($508$) & $0$ of $312$ & -- \\
+Tissue arrangement & $5{,}885$ ($1{,}696$) & $10$ of $23$ & -- \\
+Cell counts, HoVer-Net & $6{,}937$ ($1{,}998$) & $5$ of $10$ & $0.29$ ($-0.01$) \\
+Cell features, HistoPLUS & $6{,}913$ ($1{,}994$) & $8$ of $17$ & $0.28$ ($-0.01$) \\
+HistoAtlas & $5{,}521$ ($1{,}633$) & $11$ of $37$ & $0.26$ ($-0.01$) \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\subsubsection{Check ``R'': errors predictable beyond a model with no skill}
+Errors were predictable in every setting. A model with no skill can also pass this, so
+each result was compared with risk scores shuffled within cancer type
+(Table~\ref{tab:res_pancan_r}). With biomarkers as predictors, the AUROC beat the
+no-skill model at every cut-off, with $0.59$ to $0.64$ against at most $0.58$. With
+clinical variables, it did so at the median and 70th-percentile cut-offs only ($0.61$
+against $0.58$ and $0.57$). The model's C-index differed in at least one flagged group
+in $7$ of the $12$ settings, again without correction for multiple comparisons. ABMIL
+gave a similar picture. The image-feature predictors were added after the clinical
+results had been seen, with the same pass rules.
+
+\begin{table}[H]
+\centering
+\caption{\small Seventeen carcinoma types, check ``R''. AUROC of the error classifier at
+each error cut-off, with the 95th percentile for risk scores shuffled within each
+cancer type in parentheses. Bold, above that no-skill reference. $\dagger$, at least one
+flagged group whose C-index interval excludes the C-index over all patients.}
+\label{tab:res_pancan_r}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccc}
+\hline
+\textbf{Predictors} & \textbf{Median} & \textbf{70th} & \textbf{80th} & \textbf{90th} \\
+\hline
+Clinical variables & $\mathbf{0.61}$ ($0.58$)$^\dagger$ & $\mathbf{0.61}$ ($0.57$)$^\dagger$ & $0.57$ ($0.59$) & $0.57$ ($0.60$)$^\dagger$ \\
+Tissue arrangement & $\mathbf{0.61}$ ($0.54$) & $\mathbf{0.61}$ ($0.54$)$^\dagger$ & $\mathbf{0.61}$ ($0.55$)$^\dagger$ & $\mathbf{0.64}$ ($0.56$)$^\dagger$ \\
+HistoAtlas & $\mathbf{0.59}$ ($0.56$) & $\mathbf{0.59}$ ($0.55$) & $\mathbf{0.64}$ ($0.56$) & $\mathbf{0.64}$ ($0.58$)$^\dagger$ \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+% ------------------------------------------------------------------------------------
+\subsection{How many events the audit needs}
+\label{sec:res_events}
+To see whether cohort size explains the difference between the two parts, the model was
+retrained on random subsets of the $17$ carcinoma types with $150$, $300$, $600$ and
+$1{,}200$ events, three times each (Figure~\ref{fig:events}). Check ``I'' failed at
+$150$ and $300$ events and passed from $600$ events, in all three repeats at $1{,}200$.
+The bladder and breast cohorts, with $163$ and $139$ events, are the size of the
+smallest subsets, where each question of check ``I'' passed in at most one repeat of
+three. Check ``R'' was less regular. With clinical variables at the
+median cut-off, it beat the no-skill model in all three repeats at $1{,}200$ events, in
+two at $300$, and in none at $150$ or $600$.
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{\includegraphics[width=6.3in]{Figures/fig_events}}
+\caption{\small How many events check ``I'' needs. The model was retrained on random
+subsets of the $17$ carcinoma types with $150$ to $1{,}200$ events, three times per
+size. Each dot is one repeat, filled when the test passed. A size passes when at least
+two of the three repeats pass (shaded). The full cohort was run once. The bladder ($163$
+events) and breast ($139$ events) cohorts are the size of the smallest subsets.}
+\label{fig:events}
+\end{figure}
