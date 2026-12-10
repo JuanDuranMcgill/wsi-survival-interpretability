@@ -37,9 +37,9 @@ function deck(name, w, h) {
   const HY = 0.08;                               // header top
   // group headers: the two single cancer types against the 17 types
   box(CX[0], HY, CX[1] + CW - CX[0], 0.20, { fill: "EDEFF3" });
-  text("Our model, one cancer type at a time", CX[0], HY, CX[1] + CW - CX[0], 0.20, { align: "center", bold: true, color: NAVY });
+  text("Study 1: one cancer type at a time", CX[0], HY, CX[1] + CW - CX[0], 0.20, { align: "center", bold: true, color: NAVY });
   box(CX[2], HY, CW, 0.20, { fill: "EDEFF3" });
-  text("Our model, 17 types together", CX[2], HY, CW, 0.20, { align: "center", bold: true, color: NAVY });
+  text("Study 2: 17 types together", CX[2], HY, CW, 0.20, { align: "center", bold: true, color: NAVY });
   const cohorts = [["Bladder cancer", "379 patients, 163 events"], ["Breast cancer", "1,060 patients, 139 events"],
     ["17 carcinoma types", "6,937 patients, 1,998 events"]];
   cohorts.forEach(([a, b], j) => {
