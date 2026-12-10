@@ -57,17 +57,28 @@ def panel(ax, title, sub, rows):
     ax.text(0, 1.0, sub, transform=ax.transAxes, fontsize=7.2, color=GREY, va="bottom")
 
 
-fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.75), gridspec_kw={"width_ratios": [1, 1, 1]})
-for ax, (t, s, rows) in zip(axes, PANELS):
-    panel(ax, t, s, rows)
-handles = [plt.Line2D([], [], marker="D", ls="", color=GOLD, markeredgecolor="white", ms=5.5, label="Weight"),
+HANDLES = [plt.Line2D([], [], marker="D", ls="", color=GOLD, markeredgecolor="white", ms=5.5, label="Weight"),
            plt.Line2D([], [], marker="o", ls="", color=NAVY, markeredgecolor="white", ms=6, label="What the model uses"),
            plt.Line2D([], [], marker="s", ls="", color=TEAL, markeredgecolor="white", ms=5.5,
                       label="Link with outcome (Shapley share)"),
            plt.Line2D([], [], ls=(0, (3, 2)), color=GREY, lw=0.8, label="Equal share")]
-fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, fontsize=7.6, bbox_to_anchor=(0.5, -0.01),
+
+# Bladder and breast cancer, shown in the first part of the Results.
+fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.75))
+for ax, (t, s, rows) in zip(axes, PANELS[:2]):
+    panel(ax, t, s, rows)
+fig.legend(handles=HANDLES, loc="lower center", ncol=4, frameon=False, fontsize=7.6, bbox_to_anchor=(0.5, -0.01),
            handletextpad=0.4, columnspacing=1.4)
-fig.subplots_adjust(left=0.12, right=0.99, top=0.84, bottom=0.2, wspace=0.95)
+fig.subplots_adjust(left=0.15, right=0.98, top=0.84, bottom=0.2, wspace=0.55)
 fig.savefig(HERE / "fig_weights.pdf")
 fig.savefig(HERE / "fig_weights.png", dpi=300)
-print("wrote fig_weights.pdf/.png")
+
+# The 17 carcinoma types, shown in the second part.
+fig, ax = plt.subplots(1, 1, figsize=(4.4, 2.4))
+panel(ax, *PANELS[2])
+fig.legend(handles=HANDLES, loc="lower center", ncol=2, frameon=False, fontsize=7.6, bbox_to_anchor=(0.55, -0.02),
+           handletextpad=0.4, columnspacing=1.4)
+fig.subplots_adjust(left=0.27, right=0.97, top=0.84, bottom=0.3)
+fig.savefig(HERE / "fig_weights_pancan.pdf")
+fig.savefig(HERE / "fig_weights_pancan.png", dpi=300)
+print("wrote fig_weights and fig_weights_pancan (.pdf/.png)")
