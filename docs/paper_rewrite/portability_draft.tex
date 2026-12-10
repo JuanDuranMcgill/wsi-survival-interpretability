@@ -1,0 +1,13 @@
+% Draft for Methods 2.8 Running the audit on other models, 2026-12-10.
+
+\subsection{Running the audit on other models}
+\label{sec:portability}
+The audit can be run on other survival models for whole-slide images, if four things
+are available. The first is each patient's risk score,
+from a model that did not train on that patient. The second is the patient's outcome,
+that is, the survival time and whether the cancer progressed. The third is the clinical
+variables and image features that checks ``E'' and ``R'' use. The fourth, needed only
+for check ``I'', is a way to score the model with some tissue types hidden. In our
+model, a tissue type is hidden by setting its description to zero. In an attention model
+such as ABMIL, it is hidden by removing that tissue type's tiles from the slide. The
+code for every check is released with the analysis code (Data availability).

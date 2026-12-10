@@ -1,0 +1,46 @@
+% Draft for Methods 2.6 Reliability profiling (R), 2026-12-10. Replaces the subsection from
+% \subsection{Reliability profiling \textbf{(R)}} up to \subsection{How many events the audit needs}.
+
+\subsection{Reliability profiling \textbf{(R)}}
+\label{sec:reliability}
+Reliability profiling asks for which patients the model can be trusted. No model
+predicts every patient equally well, and a clinician would want to know in advance
+whether a new patient belongs to a group that the model predicts poorly. We use
+MED3pa~\cite{lefebvre2026med3pa} for this, in three steps. First, each patient gets an
+error, the share of the pairs involving that patient that the risk score puts in the
+wrong order. Second, a classifier learns to predict, from the patient's clinical
+variables or image features, whether that error is high, that is, above a threshold
+described below. Third, MED3pa turns the classifier into
+simple rules on the same variables, which define groups of patients, called profiles,
+in which the model is more or less reliable.
+
+These profiles are useful only if two things hold, and check ``R'' tests both. First,
+the errors must be predictable: the classifier must tell high-error patients from
+low-error ones better than chance (area under the ROC curve above $0.5$, where $0.5$ is
+chance, by permutation test). Second, the model must really perform differently in a
+flagged profile: the confidence interval of its C-index inside the profile must exclude
+its C-index over all patients. The next four subsections describe how we adapted
+MED3pa to survival data.
+
+\subsubsection{Error with censored patients}
+Some patients leave the study before their cancer progresses. They are called
+censored, and we only know that their cancer had not progressed when they were last
+seen. Censored patients take part in every pair that the C-index can compare, so they
+still get an error.
+
+\subsubsection{The threshold for high error}
+To train the classifier, each patient is labelled high-error or low-error. The main
+threshold is the median error, so that half the patients are high-error. With an
+uneven split, a classifier that always guesses the larger group would look accurate
+without learning anything. The 70th, 80th and 90th percentiles are reported as well.
+
+\subsubsection{Separate discovery and evaluation}
+Patients are split once, $60\%$ to find the profiles and $40\%$ to evaluate them, so a
+profile is never judged on the patients that defined it.
+
+\subsubsection{A model with no skill}
+A model with no skill can also pass check ``R'' in the $17$ carcinoma types. A
+patient's error depends partly on how many patients of the same cancer type they can
+be compared with, so the classifier can predict errors even from a risk score that
+carries no information. Every result is therefore also compared with the same check
+run on risk scores shuffled within each cancer type.
