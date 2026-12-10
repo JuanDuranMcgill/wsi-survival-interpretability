@@ -1,0 +1,69 @@
+% Draft for Methods 2.5 Explainability (E), 2026-12-10. Replaces the subsection from
+% \subsection{Explainability \textbf{(E)}} up to \subsection{Reliability profiling.
+% The four new references go at the end of references.bib (see the bottom of this file).
+
+\subsection{Explainability \textbf{(E)}}
+\label{sec:explain_methods}
+Explainability explains a model from outside, after it is trained. A second, simpler
+model, called a surrogate, learns to predict the main model's risk score from features
+a person can name, and the features that contribute most to its predictions are
+reported as the features the main model used. Our surrogate is a random forest (many
+decision trees averaged together), trained on clinical variables and on image features
+measured in each tissue type.
+
+We first measured the image features with PyRadiomics~\cite{vanGriethuysen2017}, a
+standard tool that computes stain intensity and texture in a region of an image. Such
+numbers are hard to relate to what a pathologist sees. In the second part, we
+therefore added features that a pathologist can read, each fixed before its results
+were seen. The first family describes how the tissue types are arranged on the slide.
+The second counts the cells of each type, found with HoVer-Net~\cite{graham2019hovernet},
+a model that finds and classifies cell nuclei, trained on
+PanNuke~\cite{gamper2019pannuke}. Cell features from HistoPLUS~\cite{adjadj2026histoplus},
+a second such model, and the public HistoAtlas~\cite{bannier2026histoatlas} table of
+features measured on TCGA slides were added as secondary sets.
+
+The surrogate copies the main model, not the patients' outcome, so its ranking alone
+does not show that the model learned anything about the disease. On top of
+explainability, we add the following tests to ensure that we can trust this
+explanation.
+
+\subsubsection{Testing the features against outcome}
+If a feature explains the risk score, it should also be linked to what happened to the
+patients. Each image feature is therefore tested against the observed outcome with a
+Cox model (within each cancer type in the second part). Because many features are
+tested, the results are corrected for multiple testing with the Benjamini-Hochberg
+method. The check passes if a feature is still linked to outcome after this correction.
+
+\subsubsection{Does the surrogate explain the risk score?}
+A surrogate ranks the features even when it explains little of the risk score. For the
+features added in the second part, a second test therefore asks whether they explain
+the model's risk score better than they explain risk scores shuffled within each cancer
+type, which carry no information.
+
+% ---------------------------------------------------------------- references.bib
+% @article{graham2019hovernet,
+%   title={{HoVer-Net}: Simultaneous segmentation and classification of nuclei in
+%          multi-tissue histology images},
+%   author={Graham, Simon and Vu, Quoc Dang and Raza, Shan E Ahmed and Azam, Ayesha
+%           and Tsang, Yee Wah and Kwak, Jin Tae and Rajpoot, Nasir},
+%   journal={Medical Image Analysis}, volume={58}, pages={101563}, year={2019},
+%   doi={10.1016/j.media.2019.101563}}
+% @inproceedings{gamper2019pannuke,
+%   title={{PanNuke}: An open pan-cancer histology dataset for nuclei instance
+%          segmentation and classification},
+%   author={Gamper, Jevgenij and Alemi Koohbanani, Navid and Benet, Ksenija
+%           and Khuram, Ali and Rajpoot, Nasir},
+%   booktitle={Digital Pathology. ECDP 2019}, series={Lecture Notes in Computer Science},
+%   volume={11435}, pages={11--19}, publisher={Springer}, year={2019},
+%   doi={10.1007/978-3-030-23937-4_2}}
+% @article{adjadj2026histoplus,
+%   title={Toward comprehensive cellular characterization of {H\&E} slides},
+%   author={Adjadj, Benjamin and Bannier, Pierre-Antoine and Horent, Guillaume and ...
+%           (16 authors, from Crossref)},
+%   journal={Journal of Pathology Informatics}, volume={22}, pages={100696}, year={2026},
+%   doi={10.1016/j.jpi.2026.100696}}
+% @article{bannier2026histoatlas,
+%   title={{HistoAtlas}: A pan-cancer morphology atlas linking histomics to molecular
+%          programs and clinical outcomes},
+%   author={Bannier, Pierre-Antoine},
+%   journal={arXiv preprint arXiv:2603.16587}, year={2026}}
