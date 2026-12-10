@@ -1,0 +1,84 @@
+% ===== PART 1: replaces from \subsubsection{Check ``I'': the weights match the model, but not the outcome}
+% ===== up to (not including) the zoom_interp figure, which stays.
+\subsubsection{Check ``I'': the weights match the model, but not the outcome}
+\paragraph{What the weights say}
+Read like coefficients, the weights should tell us which tissue the model relies on. In
+bladder and breast cancer they barely separate the tissue types. Every weight stayed
+close to an equal share, and the highest was only about one percentage point above the
+lowest (Figure~\ref{fig:weights}, gold diamonds).
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{\includegraphics[width=6.3in]{Figures/fig_weights}}
+\caption{\small What the weights say. For each tissue type: its weight (gold diamond),
+its share of what the model's risk score uses (navy circle), and its share of the link
+with outcome (teal square, the tissue type's Shapley value on the C-index as a share of
+their sum). The dashed line marks an equal share. In bladder and breast cancer the
+weights sit on the dashed line and do not separate the tissue types. Across the $17$
+carcinoma types they separate, and all three measures put tumour and stroma first.
+Bladder and breast values come from the $20$ retrained models of
+Appendix~\ref{app:results}, and the $17$-type values from the main model, averaged over
+$20$ rounds.}
+\label{fig:weights}
+\end{figure}
+
+\paragraph{Exact Shapley values}
+Flat weights could still be right, if the model really used every tissue type about
+equally. The Shapley values measure what the model actually uses from each tissue
+type, so they can test this. In both cancers the weights matched what the model uses ($\rho = 0.95$ in bladder and $0.73$ in breast cancer), so the first question
+passed. The second question asks whether what the model uses matches each tissue type's
+link with outcome. The second question passed in bladder cancer ($\rho = 0.88$), where tumour and fat
+carried the most information about outcome. It failed in breast cancer
+($\rho = -0.27$). There the model leaned most on DCIS and necrosis, while fat and muscle
+carried the most information about outcome (Figure~\ref{fig:weights}, navy circles
+against teal squares).
+
+\paragraph{A known signal planted in one tissue type}
+When we planted a signal in a tissue type that the weights ranked low, the weights
+ranked it first in only $20\%$ of rounds, against $65\%$ for the Shapley values
+(Figure~\ref{fig:zoom_interp}).
+
+\paragraph{Other controls}
+The other controls suggest why the weights stayed flat. With the outcomes shuffled, the
+breast-cancer weights kept much the same order ($\rho = 0.80$), and they were highest
+for the rarest tissue types ($\rho = -0.71$). They seem to reflect how often a tissue
+type appears, more than anything learned from outcome. Retraining without necrosis or
+without fat cost less than $0.01$ of C-index. On hospitals the model never saw, the
+weights matched the tissue types' link with outcome again in bladder cancer
+($\rho = 0.76$) but not in breast cancer ($\rho = 0.03$).
+
+\paragraph{The attention model}
+ABMIL has no weights, so its attention, the heatmap a pathologist would see, takes their
+place. It matched the tissue types' link with outcome in breast cancer ($\rho = 0.73$)
+but not in bladder cancer ($\rho = 0.48$). In the planted test it never ranked the
+planted tissue type first, in $80$ rounds.
+
+% ===== PART 2: replaces from \subsubsection{Check ``I'': passes} up to \subsubsection{Check ``E'': texture fails
+\subsubsection{Check ``I'': passes}
+\paragraph{What the weights say}
+Across the $17$ carcinoma types, the weights now tell a clear story
+(Figure~\ref{fig:weights}, third panel). Tumour received the largest weight, $31\%$, and
+stroma the second, $23\%$. Normal epithelium, immune cells and fat each received between
+$13\%$ and $17\%$. Read like coefficients, the weights say that the risk score rests
+mostly on the tumour and the stroma around it.
+
+\paragraph{Exact Shapley values}
+The Shapley values back this reading. What the model uses has the same top two, tumour
+($40\%$) and stroma ($27\%$), and the weights matched it ($\rho = 0.90$, $p = 0.042$;
+with five tissue types, $0.90$ is the lowest value that can pass). The outcome agrees as
+well. Tumour and stroma carried most of the information about outcome, with Shapley
+values of $5.3$ and $5.0$ percentage points of C-index against at most $1.0$ for the
+other tissue types. What the model uses matched each tissue type's link with outcome
+($\rho = 0.70$, interval $0.50$ to $1.00$). Both questions passed.
+
+\paragraph{A known signal planted in one tissue type}
+With the signal planted in stroma, the weights, the Shapley values and what the model
+uses all ranked stroma first, and the second question passed ($\rho = 0.70$). The first
+did not ($\rho = 0.30$, $p = 0.34$), because below stroma the weights ordered the other
+tissue types differently from what the model used.
+
+\paragraph{Other controls}
+Every risk score here already comes from hospitals the model never saw. The model also
+passed both questions with the slower weight learning rate used in bladder and breast
+cancer.
+
