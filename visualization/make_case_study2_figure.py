@@ -10,8 +10,10 @@ Values (read on the Beast on 2026-12-10 and copied here):
     check_e_tissue.json (primary);
   flagged groups: check_r_clinical.json of the same run (groups whose rule includes him; age rules checked with his
     age 52 against the cohort mean 61.1 and SD 13.2).
-Inputs: argv[1] = folder with his labels.npz and hovernet.npz (kept outside git).
-Run: python make_case_study2_figure.py <folder>  ->  paper_figures/fig_case_study2.{pdf,png}
+Inputs: argv[1] = folder with his labels.npz and hovernet.npz (kept outside git); argv[2] = folder with
+  thumb_0_0.png, thumb_1_0.png (level 10) and hires_16_47_32.png (level 16) from the GDC tile service for file
+  b4d14612-beac-4424-874a-425f5ab158b4 (kept outside git).
+Run: python make_case_study2_figure.py <folder> <gdc tile folder>  ->  paper_figures/fig_case_study2.{pdf,png}
 """
 import sys
 from pathlib import Path
@@ -76,29 +78,46 @@ for k, c in COL.items():
     rgba[grid == k] = matplotlib.colors.to_rgba(c)
 rows, cols = np.where(grid >= 0)
 img = rgba[rows.min():rows.max() + 1, cols.min():cols.max() + 1]
-a = ax_at(0.06, 0.40, 1.10, 0.95)
+# slide thumbnail (GDC tile service, level 10) and the tissue map, side by side
+from PIL import Image  # noqa: E402
+GDC = Path(sys.argv[2])
+t0 = np.asarray(Image.open(GDC / "thumb_0_0.png").convert("RGB"))
+t1 = np.asarray(Image.open(GDC / "thumb_1_0.png").convert("RGB"))
+thumb = np.concatenate([t0[:, :-1], t1], axis=1)          # drop the 1-pixel tile overlap
+a = ax_at(0.06, 0.42, 0.80, 0.52)
+a.imshow(thumb); a.axis("off")
+a = ax_at(0.92, 0.42, 0.80, 0.52)
 a.imshow(img, interpolation="nearest"); a.axis("off")
 H = np.load(SRC / "hovernet.npz", allow_pickle=True)
-wx, wy = H["windows"][1]
-a.add_patch(plt.Rectangle((wx / step - cols.min(), wy / step - rows.min()), 2300 / step, 2300 / step, fill=False,
-                          ec="black", lw=1.2))
-for i, (k, n) in enumerate([(0, "tumour"), (2, "stroma"), (3, "immune"), (1, "normal epith.")]):
-    txt(0.10 + (i % 2) * 0.78, 1.42 + (i // 2) * 0.15, "■", color=COL[k], fontsize=8, fontfamily="DejaVu Sans")
-    txt(0.24 + (i % 2) * 0.78, 1.43 + (i // 2) * 0.15, n, fontsize=7.2)
-a = ax_at(1.20, 0.48, 0.52, 0.52)
-c, t = H["centroid"], H["cell_type"]
-m = (c[:, 0] >= wx) & (c[:, 0] < wx + 2300) & (c[:, 1] >= wy) & (c[:, 1] < wy + 2300)
-for kind, colr in [("connective", "#1F618D"), ("inflammatory", "#6C3483"), ("neoplastic", "#B03A2E")]:
-    k = m & (t == kind)
-    a.scatter(c[k, 0] - wx, c[k, 1] - wy, s=0.9, color=colr, linewidths=0)
-a.set_xlim(0, 2300); a.set_ylim(2300, 0); a.set_aspect("equal"); a.set_xticks([]); a.set_yticks([])
+RX, RY, RS = 48128, 32768, 1024                           # the region of the level-16 tile, in level-0 pixels
+a.add_patch(plt.Rectangle((RX / step - cols.min(), RY / step - rows.min()), RS / step, RS / step, fill=False,
+                          ec="black", lw=1.0))
+txt(0.06, 0.95, "H&E slide", fontsize=6.8, color=GREY)
+txt(0.92, 0.95, "tissue map", fontsize=6.8, color=GREY)
+# the boxed region: H&E and the nuclei HoVer-Net found there
+tile = np.asarray(Image.open(GDC / "hires_16_47_32.png").convert("RGB"))[:512, :512]
+a = ax_at(0.14, 1.10, 0.62, 0.62)
+a.imshow(tile); a.set_xticks([]); a.set_yticks([])
 for s_ in a.spines.values():
     s_.set_color("black"); s_.set_linewidth(1.0)
-txt(1.20, 1.03, "nuclei in the\nboxed window\n(HoVer-Net)", fontsize=6.5, color=GREY, linespacing=1.0)
-facts = ["Kidney clear-cell carcinoma, stage IV, age 52", "Progressed at 48 days",
+a = ax_at(0.92, 1.10, 0.62, 0.62)
+c, t = H["centroid"], H["cell_type"]
+m = (c[:, 0] >= RX) & (c[:, 0] < RX + RS) & (c[:, 1] >= RY) & (c[:, 1] < RY + RS)
+for kind, colr in [("connective", "#1F618D"), ("inflammatory", "#6C3483"), ("neoplastic", "#B03A2E")]:
+    k = m & (t == kind)
+    a.scatter(c[k, 0] - RX, c[k, 1] - RY, s=2.5, color=colr, linewidths=0)
+a.set_xlim(0, RS); a.set_ylim(RS, 0); a.set_aspect("equal"); a.set_xticks([]); a.set_yticks([])
+for s_ in a.spines.values():
+    s_.set_color("black"); s_.set_linewidth(1.0)
+txt(0.14, 1.74, "boxed region, H&E", fontsize=6.5, color=GREY)
+txt(0.92, 1.74, "its nuclei, HoVer-Net", fontsize=6.5, color=GREY)
+for i, (k, n) in enumerate([(0, "tumour"), (2, "stroma"), (3, "immune"), (1, "normal epith.")]):
+    txt(0.10 + (i % 2) * 0.80, 1.88 + (i // 2) * 0.13, "■", color=COL[k], fontsize=7, fontfamily="DejaVu Sans")
+    txt(0.22 + (i % 2) * 0.80, 1.89 + (i // 2) * 0.13, n, fontsize=6.6)
+facts = ["Kidney clear-cell carcinoma", "Stage IV, age 52; progressed at 48 days",
          "Model risk: 97th percentile", "Ranked correctly: wrong in 3%", "of his 492 comparisons"]
 for i, s in enumerate(facts):
-    txt(0.06, 1.80 + i * 0.17, s, fontweight="bold" if "Model risk" in s else "normal", fontsize=7.6)
+    txt(0.06, 2.18 + i * 0.15, s, fontweight="bold" if "Model risk" in s else "normal", fontsize=7.3)
 verdict_box(0.06, 1.62, NAVY, [("✓", "Comparisons only within kidney\nclear-cell, from hospitals unseen")])
 
 # ---------------------------------------------------------------- I: which tissue?
