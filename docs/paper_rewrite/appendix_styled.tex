@@ -4,21 +4,21 @@
 \label{app:overview}
 The appendix follows the order of the paper. Each part covers both studies, Study 1 first
 (bladder and breast cancer) and Study 2 second ($17$ carcinoma types), except
-Appendix~\ref{app:study1}, which is Study 1 only.
+\ref{app:study1}, which is Study 1 only.
 \begin{itemize}
-\item \textbf{Appendix~\ref{app:methods}, data, model and performance context.} The cohorts
+\item \textbf{\ref{app:methods}, data, model and performance context.} The cohorts
 and clinical variables, how tissue types were labelled, the model and how it was trained,
 how well it predicts, and the cohort-size subsets of Study 2.
-\item \textbf{Appendix~\ref{app:checkI}, check ``I''.} How the weights were tested, then the
+\item \textbf{\ref{app:checkI}, check ``I''.} How the weights were tested, then the
 results of each study, including the planted signals.
-\item \textbf{Appendix~\ref{app:checkE}, check ``E''.} The surrogate and the feature families,
+\item \textbf{\ref{app:checkE}, check ``E''.} The surrogate and the feature families,
 then the results of each study, with every biomarker of Study 2.
-\item \textbf{Appendix~\ref{app:checkR}, check ``R''.} How MED3pa was adapted to survival
+\item \textbf{\ref{app:checkR}, check ``R''.} How MED3pa was adapted to survival
 data, the results of each study, ABMIL, and per-patient bounds on time to progression
 (Study 1).
-\item \textbf{Appendix~\ref{app:study1}, Study 1 in full.} One breast cancer patient through the
+\item \textbf{\ref{app:study1}, Study 1 in full.} One breast cancer patient through the
 audit, and the discussion and limitations of Study 1.
-\item \textbf{Appendix~\ref{app:other}, other.} Recommendations for reporting, directions for
+\item \textbf{\ref{app:other}, other.} Recommendations for reporting, directions for
 the architecture, and future work.
 \end{itemize}
 
@@ -54,7 +54,7 @@ information is available.
 the TCGA Clinical Data Resource. Out-of-bag rounds per patient is the number of bootstrap
 rounds in which the patient was left out of the training sample. Clinical variables are the
 covariates of the clinical Cox model of Section~\ref{sec:backbone}, listed in
-Appendix~\ref{app:clinical}. MIUC, muscle-invasive urothelial carcinoma; IDC and ILC,
+\ref{app:clinical}. MIUC, muscle-invasive urothelial carcinoma; IDC and ILC,
 infiltrating ductal and lobular carcinoma. Stage is AJCC pathological stage; other race
 includes not reported. Receptor status is by immunohistochemistry as coded in the clinical
 table.}
@@ -167,7 +167,7 @@ are kept. No resampling to a common magnification, stain normalisation or artefa
 is applied. A tile's physical field therefore depends on the slide's scanning magnification,
 and pen marks or folds are tiled where they lie over tissue. In practice almost every slide
 was scanned at about $0.25\,\mu$m per pixel, and the few exceptions come from six sites
-(Appendix~\ref{app:magnification}). UNI-2~\cite{chen2024towards} turns each tile into a
+(\ref{app:magnification}). UNI-2~\cite{chen2024towards} turns each tile into a
 vector of $1{,}536$ numbers, its embedding.
 
 CONCH~\cite{lu2024visual} gives each tile a tissue type without training on labelled tiles
@@ -281,7 +281,7 @@ and is not an individual survival probability.
 
 \paragraph{Bootstrap rounds}
 In Study 1, each bootstrap round trains a new model from scratch with the AdamW optimiser
-(schedule and layer sizes in Appendix~\ref{app:training}).
+(schedule and layer sizes in \ref{app:training}).
 
 \paragraph{Out-of-bag predictions}
 Each round draws its training sample with replacement, $\mathrm{train\_frac} = 0.8$ times
@@ -290,7 +290,7 @@ $e^{-0.8} = 0.45$ of rounds. A patient left out is called out-of-bag for that ro
 the round's model scores them as it would a new patient. We reconstruct which patients were
 out-of-bag in each round from the training seeds and average each patient's risk over those
 rounds only. Every per-patient quantity of Study 1 uses these out-of-bag predictions
-(Appendix~\ref{app:training}).
+(\ref{app:training}).
 
 \paragraph{Two versions of the model}
 \label{app:twoversions}
@@ -304,7 +304,7 @@ see how its risk scores change, which we call re-scoring.
 The analyses that need re-scoring therefore use \emph{retrained models}, the same
 architecture on the same patients, trained for $15$ epochs without the diffusion step. The
 Shapley analysis measures each tissue type's contribution by re-scoring with every
-combination of tissue types removed (Appendix~\ref{app:checkI}). The ablation removes one
+combination of tissue types removed (\ref{app:checkI}). The ablation removes one
 tissue type at a time, and the subset experiments retrain on subsets of tissue types. Each
 is compared with the same retrained models with all tissue types present, not with the main
 model. The retrained models of the Shapley analysis reach a C-index of $0.603$ and $0.613$,
@@ -315,7 +315,7 @@ As a robustness check, we reran the Shapley analysis on separate models trained 
 evaluated with the diffusion step, which makes little difference. These models reach $0.602$
 and $0.614$, rank the tissue types by Shapley value the same way as the models without it in
 bladder cancer ($\rho = +1.00$) and almost the same way in breast cancer ($\rho = +0.87$;
-Appendix~\ref{app:robust}), and give the same picture (Section~\ref{sec:res_interp}). We
+\ref{app:robust}), and give the same picture (Section~\ref{sec:res_interp}). We
 therefore expect the Shapley conclusions to hold for the main model, which could not be
 tested directly.
 
@@ -325,8 +325,8 @@ Some Study 1 runs take, in each round, the epoch (one pass through the training 
 with the highest out-of-bag C-index and evaluate on those same patients, so their baselines
 are slightly optimistic. Both sides of a comparison within one run share that choice, and
 the tissue-type subset comparisons and the audits repeated at the last epoch avoid it
-(Appendix~\ref{app:training}; settings of every run in Table~\ref{tab:runs},
-Appendix~\ref{app:runs}).
+(\ref{app:training}; settings of every run in Table~\ref{tab:runs},
+\ref{app:runs}).
 
 \subsubsection{Study 1: training settings}
 \label{app:training}
@@ -362,7 +362,7 @@ C-index. In the
 planted-outcome runs, an artificial outcome driven by a single tissue type replaces the real
 one, and ABMIL is the standard attention model. The tissue-type subset comparisons use the
 last epoch, where nothing is chosen, and their conclusions hold at the chosen epoch as well.
-Batch sizes and compute clusters are in Appendix~\ref{app:runs}.
+Batch sizes and compute clusters are in \ref{app:runs}.
 
 \subsubsection{Study 1: every set of trained models}
 \label{app:runs}
@@ -449,9 +449,9 @@ truly differ between institutions, predictions should differ too.
 \label{sec:backbone}
 Before auditing the explanations, we ask how well the model predicts and what it adds to
 clinical variables. How decisively its tissue labels were assigned is reported in
-Appendix~\ref{app:labels}. Computed on each patient's out-of-bag risk, the main model's
+\ref{app:labels}. Computed on each patient's out-of-bag risk, the main model's
 C-index is $0.622$ ($95\%$ CI $0.577$--$0.667$) in bladder cancer and $0.607$
-($0.552$--$0.660$) in breast cancer. Appendix~\ref{app:twoversions} gives that of the
+($0.552$--$0.660$) in breast cancer. \ref{app:twoversions} gives that of the
 retrained models used for the Shapley analysis in Section~\ref{sec:res_interp}.
 
 As a check beyond ranking, we divide the integrated Brier score, weighted by the inverse
@@ -459,7 +459,7 @@ probability of censoring, by that of a Kaplan-Meier model that gives every patie
 curve. The raw score moves with the event rate, and breast cancer is $86.9\%$ censored
 against $57.0\%$ for bladder cancer. After the risk score is rescaled by a calibration
 slope, the model's score is slightly better than the Kaplan-Meier model's, detectably only
-in breast cancer, and without the rescaling it is worse (Appendix~\ref{app:calibration}).
+in breast cancer, and without the rescaling it is worse (\ref{app:calibration}).
 
 For context, the Cox model on clinical variables alone reaches a C-index of $0.650$
 ($0.590$--$0.704$) in bladder cancer and $0.668$ ($0.600$--$0.728$) in breast cancer.
@@ -476,7 +476,7 @@ detectable effect (likelihood-ratio $p = 0.46$ and $0.94$). The unadjusted Krusk
 tests point the same way, with $p = 1.0 \times 10^{-5}$ and $8.4 \times 10^{-27}$ for the
 risk score and $p = 0.11$ and $2.8 \times 10^{-9}$ for the event indicator, which ignores
 follow-up. Adding scan magnification to the model changes the site effect little
-(Appendix~\ref{app:magnification}).
+(\ref{app:magnification}).
 
 \paragraph{Calibration and sex}
 \label{app:calibration}
@@ -498,7 +498,7 @@ with one event between them, are too few to analyse separately. Bladder cancer p
 mostly men ($282$ of $379$). In bladder cancer the C-index does not differ detectably by
 sex, at $0.594$ (bootstrap $95\%$ CI $0.507$--$0.685$) in women and $0.631$
 ($0.577$--$0.683$) in men, a difference of $-0.04$ ($-0.14$ to $+0.07$). The conformal
-bounds on time to progression (Appendix~\ref{app:conformal}) cover $0.88$ to $0.89$ of
+bounds on time to progression (\ref{app:conformal}) cover $0.88$ to $0.89$ of
 women and $0.91$ to $0.92$ of men across the three horizons, with intervals that include
 the $0.90$ target in both.
 
@@ -582,7 +582,7 @@ tumour and stroma first on every measure.
 \subsection{Methods}
 
 \subsubsection{Study 1}
-Check ``I'' uses both versions of the Study 1 model (Appendix~\ref{app:twoversions}). The
+Check ``I'' uses both versions of the Study 1 model (\ref{app:twoversions}). The
 weights are summarised for the main model, and the comparisons with Shapley values use the
 retrained models and their own weights, which rank the tissue types almost as the main
 model does. The main model is trained over independent bootstrap
@@ -591,13 +591,13 @@ round trains on a bootstrap sample of patients and is evaluated on the patients 
 it, its out-of-bag patients. Rounds that stopped before their planned number of epochs
 (passes over the training data) are excluded, because their weights are still close to
 their equal starting values. This leaves all $102$ bladder cancer (BLCA) rounds and $100$ of
-$106$ breast cancer (BRCA) rounds (Appendix~\ref{app:training}). Each round records the
+$106$ breast cancer (BRCA) rounds (\ref{app:training}). Each round records the
 weights $\{w_r\}$ and the attention matrices between tissue types. The weights are averaged
 over rounds as $\bar{w}_r \pm \sigma_r$. Because they sum to one, they are read against the
 equal share $1/R$ for $R$ tissue types, not as an absolute measure of importance.
 
 \paragraph{Exact Shapley values over tissue types}
-Removing one tissue type at a time (Appendix~\ref{app:ablation}) measures only what it adds
+Removing one tissue type at a time (\ref{app:ablation}) measures only what it adds
 on its own. To also count what tissue types share, we computed exact Shapley
 values~\cite{shapley1953value}, which share out a quantity, the payoff $v$, among the tissue
 types. For the link with outcome, the payoff is the C-index on the out-of-bag patients. A
@@ -634,7 +634,7 @@ slide that truly lacks the tissue type. A further run therefore retrained the mo
 absent tissue types masked out of the attention step and the weighted sum, and removed
 tissue types the same way, so that removal is exactly absence. In both runs the model was
 retrained over $20$ bootstrap rounds per cohort, with the weights, single removals and
-Shapley values recorded on the same models. Appendix~\ref{app:auditdetails} gives the
+Shapley values recorded on the same models. \ref{app:auditdetails} gives the
 intervals, the numerical checks and a rerun with the graph diffusion.
 
 \paragraph{Two controls on the weights}
@@ -652,7 +652,7 @@ architecture on chosen sets of tissue types over $10$ bootstrap rounds per set. 
 shared its out-of-bag patients with a full model trained in the same round, so every set is
 compared with the full model on the same patients. The sets were chosen in three ways.
 First, four sets were fixed before these runs from the weight and deletion results on the
-same patients (Section~\ref{sec:res_interp}; Appendix~\ref{app:ablation}). They kept tumour, necrosis and
+same patients (Section~\ref{sec:res_interp}; \ref{app:ablation}). They kept tumour, necrosis and
 adipose, every tissue type except necrosis, every tissue type except adipose, and, as a
 control, the three ranked lowest by Shapley value. Second, some sets were each cohort's top
 one to three tissue types by Shapley value (Table~\ref{tab:shapley}). That ranking was
@@ -682,21 +682,21 @@ over patients, because that share is what an attention heatmap displays. A summe
 grows with the tissue type's area, so a second run also recorded attention per unit of
 tissue. This is the attention share divided by the share of the slide's tiles, renormalised
 per patient and averaged over the patients who have that tissue type. Removing a tissue type
-means dropping its tiles from the bag (Appendix~\ref{app:auditdetails}). Checks ``E'' and
+means dropping its tiles from the bag (\ref{app:auditdetails}). Checks ``E'' and
 ``R'' use ABMIL's held-out risk scores from the final training epoch, as for our model
-(Appendix~\ref{app:abmiler}).
+(\ref{app:abmiler}).
 
 \paragraph{Outcomes with a known signal in one tissue type}
 On real outcomes the tissue type a model should rely on is unknown, so when two measures
 disagree we cannot tell which is right. We therefore replaced the outcome with a
 semi-synthetic one driven by a single chosen tissue type. Slides, tissue types and patients
-are unchanged, and only the outcomes are artificial (Appendix~\ref{app:planted}). We planted
+are unchanged, and only the outcomes are artificial (\ref{app:planted}). We planted
 necrosis, which the weights rank highest, and one tissue type they rank low, lamina propria
 in bladder and fibrous stroma in breast cancer. Both models were trained on each outcome for
 $10$ rounds, and we recorded where each measure ranked the planted tissue type. The
 experiment was run twice. The second run also recorded two gradient-based attributions,
 gradient times input~\cite{shrikumar2017learning} and integrated
-gradients~\cite{sundararajan2017axiomatic} (Appendix~\ref{app:auditdetails}).
+gradients~\cite{sundararajan2017axiomatic} (\ref{app:auditdetails}).
 
 \paragraph{Shapley, ABMIL and planted-outcome details}
 \label{app:auditdetails}
@@ -784,7 +784,7 @@ orders.
 \subsubsection{The weights}
 \label{sec:res_interp}
 The weights below come from the main model (Table~\ref{tab:weights},
-Appendix~\ref{app:weights}). Figure~\ref{fig:zoom_interp} summarises how the check works and
+\ref{app:weights}). Figure~\ref{fig:zoom_interp} summarises how the check works and
 what it found.
 
 The weights are close to equal in both cohorts. The gap between the highest and lowest mean
@@ -885,7 +885,7 @@ Fibrous stroma            & $10.31 \pm 0.51$ \\
 
 \subsubsection{Exact Shapley values}
 Table~\ref{tab:shapley} and Figure~\ref{fig:weight_vs_shapley} give the exact Shapley
-values, computed as described in Appendix~\ref{app:checkI}.
+values, computed as described in \ref{app:checkI}.
 
 The weights match what the model uses, at Spearman $\rho = +0.95$ ($p = 0.001$) in
 bladder and $+0.73$ ($p = 0.031$) in breast cancer, and at $+0.60$ to
@@ -909,13 +909,13 @@ cancer $\rho = -0.60$ ($p = 0.10$ across the nine tissue types; interval over re
 rounds $-0.68$ to $-0.07$). The difference between the cohorts is $+1.41$ (interval $+0.65$
 to $+1.48$, resampling rounds within each cohort). Resampling patients instead gives wider
 intervals, and the breast cancer correlation can then not be told from zero
-(Appendix~\ref{app:auditdetails}, Table~\ref{tab:patboot}). In breast cancer the two largest
+(\ref{app:auditdetails}, Table~\ref{tab:patboot}). In breast cancer the two largest
 Shapley values belong to adipose and muscle, which tie for sixth by weight. Under these
 bootstrap splits, necrosis is the clearest mismatch in both cohorts. It is second by weight
 in bladder and first in breast cancer, yet ranks fifth of eight and eighth of nine by
 Shapley value (Table~\ref{tab:shapley}). This changes on held-out hospitals (below). Shapley
 values and the C-index lost when a tissue type alone is removed agree closely in both
-cohorts ($\rho = +1.00$ and $+0.87$). Appendix~\ref{app:robust} repeats the weight--Shapley
+cohorts ($\rho = +1.00$ and $+0.87$). \ref{app:robust} repeats the weight--Shapley
 comparison in three further runs.
 
 In breast cancer the weights also track how rare a tissue type is. The weight and the
@@ -965,7 +965,7 @@ Shapley and deletion values are in percentage points, with $95\%$ intervals over
 Model use is each tissue type's mean share, in percent, of the absolute per-patient Shapley
 attribution of the risk score, a payoff that uses no outcome. Rows are ordered by weight.
 Because these models are retrained, weights and baselines differ slightly from
-Table~\ref{tab:weights} and from the deletion run of Appendix~\ref{app:ablation}. UC,
+Table~\ref{tab:weights} and from the deletion run of \ref{app:ablation}. UC,
 urothelial carcinoma; BC, breast carcinoma.}
 \label{tab:shapley}
 \small
@@ -1024,7 +1024,7 @@ removed each tissue type directly. Over $20$ bootstrap rounds per cohort, the em
 tissue type $r$ is set to zero after the model has processed it and \emph{before} the
 attention step between tissue types, and the change in out-of-bag C-index is recorded. This
 is a deletion test, not the stricter retraining test~\cite{hooker2019benchmark} of
-Appendix~\ref{app:subsets}.
+\ref{app:subsets}.
 Evaluating a model on an input it never saw in training would, if anything, inflate the
 changes. Results are the same whether or not the remaining weights are rescaled to sum to
 one.
@@ -1179,7 +1179,7 @@ as adipose ($22\%$), yet rank seventh of nine by Shapley value. Across tissue ty
 attention share agrees with Shapley value at $\rho = +0.73$ ($p = 0.025$) in breast and
 $+0.48$ ($p = 0.23$) in bladder cancer. Per patient, which is what a single heatmap shows,
 attention agrees with that patient's own Shapley attribution
-(Appendix~\ref{app:auditdetails}) at an average $\rho = 0.41$ in bladder and $0.38$ in
+(\ref{app:auditdetails}) at an average $\rho = 0.41$ in bladder and $0.38$ in
 breast cancer. Correcting attention for the area of each tissue type does not bring it
 closer to the Shapley values. Attention per unit of tissue agrees with them at
 $\rho = +0.38$ ($p = 0.35$) in bladder and $-0.40$ ($p = 0.29$) in breast cancer.
@@ -1210,7 +1210,7 @@ Compared round by round on the same models, the Shapley value ranked the planted
 better than every other measure. For our model it beat the weights, deletion, gradient times
 input and integrated gradients (Wilcoxon $p = 0.007$, $0.009$, $0.0002$ and $0.04$), and for
 ABMIL it beat attention, deletion and both gradient methods ($p = 3 \times 10^{-9}$, $0.03$,
-$0.0001$ and $0.00004$). Appendix~\ref{app:plantedlimits} sets out the limits of this
+$0.0001$ and $0.00004$). \ref{app:plantedlimits} sets out the limits of this
 comparison.
 
 \begin{table}[H]
@@ -1343,7 +1343,7 @@ comes only from models trained without that patient. Because the target is the m
 score and not observed survival, this analysis measures how well the surrogate reproduces the
 model's predictions. It cannot by itself show that the model captured prognostic biology. Each
 importance is averaged over bootstrap resamples of the patients, each resample fitting its
-own forest (Appendix~\ref{app:explainsettings}).
+own forest (\ref{app:explainsettings}).
 
 The surrogate is fitted separately to the standardised clinical variables ($21$ in bladder
 cancer, $25$ in breast cancer) and to first-order image features, also called pathomic
@@ -1352,7 +1352,7 @@ haematoxylin and eosin channels of each tissue type~\cite{vanGriethuysen2017} ($
 how closely the surrogate reproduces the risk score, is the out-of-bag Spearman correlation
 between its predictions and $\hat{s}$. Like cross-validation, it uses patients the surrogate
 was not trained on. Three further tests of the ranking are set out in
-Appendix~\ref{app:explainsettings}.
+\ref{app:explainsettings}.
 
 \paragraph{Settings of the surrogate: forest sizes and tests of the ranking}
 \label{app:explainsettings}
@@ -1406,9 +1406,9 @@ its result.
 The surrogate's fidelity is $0.291$ in bladder cancer and $0.319$ in breast cancer with
 clinical variables, and $0.358$--$0.436$ and $0.450$--$0.472$ with image features. Its
 held-out $R^2$ of $0.195$ and $0.257$ means that its importances describe a model accounting
-for about a quarter of the risk score's variance (Appendix~\ref{app:explaindetails}).
+for about a quarter of the risk score's variance (\ref{app:explaindetails}).
 
-Figure~\ref{fig:clinical_importance} (Appendix~\ref{app:explaindetails}) shows the clinical
+Figure~\ref{fig:clinical_importance} (\ref{app:explaindetails}) shows the clinical
 variables most associated with the risk score. In bladder cancer, lymphovascular invasion,
 T stage and pathological stage lead, followed by nodal status. In breast cancer, T stage
 leads, with ER and PR status among the strongest.
@@ -1419,9 +1419,9 @@ at every error threshold, although every tissue type contributes a comparable nu
 features. Tumour-infiltrating lymphocytes (TILs) rank second in breast cancer. First-order
 haematoxylin intensity features of adipose tissue carry the strongest correlations with the
 risk score in bladder cancer, and eosin variability leads in breast cancer. Two pathologists
-assessed whether the leading associations are plausible (Appendix~\ref{app:explaindetails}).
+assessed whether the leading associations are plausible (\ref{app:explaindetails}).
 
-The leading features are strongly correlated (Appendix~\ref{app:explaindetails}), and
+The leading features are strongly correlated (\ref{app:explaindetails}), and
 permutation importance shows which parts of the ranking do not depend on the estimator.
 Summed by tissue type, the two estimators agree closely (Spearman $\rho = +0.76$,
 $p = 0.028$, in both cancers), and adipose tissue ranks first under both. Feature by feature,
@@ -1436,7 +1436,7 @@ the false discovery rate (strongest $q = 0.064$ in bladder cancer and $0.149$ in
 cancer). With $163$ and $139$ events and $851$ and $875$ features tested, texture features
 included, the test can detect only strong effects. The cohorts are therefore too small to
 confirm or rule out single features. Counts, power and two follow-up tests are in
-Appendix~\ref{app:explaindetails}.
+\ref{app:explaindetails}.
 
 The model's weights for the tissue types show no detectable correlation with image-feature
 importance summed by tissue type (Spearman $\rho = +0.24$, $p = 0.57$ in bladder cancer;
@@ -1723,7 +1723,7 @@ $332$ comparable pairs (IQR $268$--$343$) in bladder cancer and $593$ ($405$--$8
 breast cancer, and censored patients have $121$ ($98$--$154$) and $67$ ($40$--$107$). Every
 patient with fewer than ten pairs is censored ($22$ in bladder cancer, $75$ in breast
 cancer). The $6$ bladder cancer and $37$ breast cancer patients with no pairs have no error
-and are counted as low-error. Appendix~\ref{app:reliabdetails} explains why we did not
+and are counted as low-error. \ref{app:reliabdetails} explains why we did not
 count only the pairs in which $i$ had the earlier event.
 
 \paragraph{The error cut-off sets the baseline to beat}
@@ -1740,7 +1740,7 @@ Hanley--McNeil $95\%$ interval. We also report balanced accuracy, average precis
 plain accuracy beside the majority-class accuracy. Plain accuracy alone
 would mislead, because at every cut-off above the median every arm's plain accuracy falls
 below its majority-class baseline, whether or not the classifier carries signal
-(Appendix~\ref{app:reliabresults}).
+(\ref{app:reliabresults}).
 
 \paragraph{Separate patients for discovery and evaluation}
 For each error cut-off, patients were split once, $60\%$ to discover profiles and $40\%$ held
@@ -1750,7 +1750,7 @@ and $636$ and $424$ in breast cancer. The split was drawn separately in each arm
 clinical and pathomic arms were evaluated on largely different patients. At the median
 cut-off, the two arms share $65$ of the $151$ evaluation patients in bladder cancer and
 $156$ of the $424$ in breast cancer. Profiles are found on the discovery set only, and every
-reported quantity is computed on the evaluation set (Appendix~\ref{app:reliabdetails}).
+reported quantity is computed on the evaluation set (\ref{app:reliabdetails}).
 
 For each profile we report the number of evaluation patients it covers, the high-error
 prevalence inside it, and the survival model's C-index inside it, with a bootstrap $95\%$
@@ -1758,7 +1758,7 @@ confidence interval. The C-index separates two questions that are easily confuse
 the error label can be predicted in a group of patients and whether the survival model
 measurably performs differently there.
 
-Appendix~\ref{app:conformal} reports a separate check on whether a stated confidence holds
+\ref{app:conformal} reports a separate check on whether a stated confidence holds
 within groups of patients, with per-patient conformal lower bounds on the progression-free
 interval (PFI).
 
@@ -1775,7 +1775,7 @@ the error classifier, predicts the high-error label, and decision-tree rules def
 candidate groups. A candidate is kept as a profile only if the same rule is found in at
 least $5\%$ of the runs. In the pathomic arms, the top-$K$ features are also selected within
 the discovery set, and the selected columns are applied unchanged to the evaluation set.
-Appendix~\ref{app:thresholds} explains how to read the thresholds in the resulting rules.
+\ref{app:thresholds} explains how to read the thresholds in the resulting rules.
 
 \paragraph{Comparable pairs}
 The counts are similar among each arm's evaluation patients, with pairs still counted over
@@ -1819,7 +1819,7 @@ patients had high error with an AUROC of $0.671$ ($95\%$ CI $0.620$--$0.722$) at
 median cut-off. Its AUROC was higher than with clinical features at every cut-off, and it
 remained significant after Bonferroni correction across all sixteen tests at all four
 cut-offs. In bladder cancer, no test reached $p < 0.05$ at any cut-off. Table~\ref{tab:auroc}
-gives all sixteen tests (Appendix~\ref{app:reliabresults}).
+gives all sixteen tests (\ref{app:reliabresults}).
 
 \paragraph{The model rarely performed differently in the flagged groups}
 Across all sixteen tests, we computed the survival model's C-index on the evaluation
@@ -1833,7 +1833,7 @@ was lower ($0.37$ and $0.33$). The third, a breast cancer age band, had a higher
 are leads to confirm rather than findings. Predicted error and C-index need not agree. Of
 the two breast cancer pathomic profiles at the median cut-off, the one with the higher
 high-error prevalence ($0.534$ against $0.373$) had the higher C-index ($0.628$ against $0.570$, with
-overlapping intervals; Table~\ref{tab:profiles}, Appendix~\ref{app:reliabresults}).
+overlapping intervals; Table~\ref{tab:profiles}, \ref{app:reliabresults}).
 
 \subsubsection{All tests, confound checks and profiles}
 \label{app:reliabresults}
@@ -1916,7 +1916,7 @@ survival model's C-index inside the profile, with a bootstrap $95\%$ CI. The coh
 values are $0.62$ in bladder cancer and $0.61$ in breast cancer. Every interval shown
 overlaps its cohort value, so none of these profiles marks a group in which the survival
 model measurably performs differently. Clinical thresholds are read as in
-Appendix~\ref{app:thresholds}, and the pathomic rule is in units of 8-bit stain
+\ref{app:thresholds}, and the pathomic rule is in units of 8-bit stain
 intensity. The bladder cancer pathomic arm is absent because it
 produced no profile found in at least $5\%$ of runs at this cut-off. A profile describes a
 group's average error and does not mean that every patient who meets the rule is
@@ -2041,7 +2041,7 @@ HistoAtlas, 90th & intratumoral\_lymphocyte\_density $>$ 0.0576 [-0.473, 0.5702]
 \label{sec:res_abmil_er}
 To test whether these conclusions depend on our model, we ran checks ``E'' and ``R'' on
 ABMIL, the attention-based model of Section~\ref{sec:res_interp}. Its held-out risk scores
-replaced our model's, and nothing else changed (Appendix~\ref{app:abmiler}).
+replaced our model's, and nothing else changed (\ref{app:abmiler}).
 
 The surrogate of check ``E'' ranked the clinical variables almost identically for the two
 models, with a rank correlation of
@@ -2061,7 +2061,7 @@ profiles had a C-index interval that excluded the cohort value ($7$ of $170$, ag
 of $159$). Five of the seven were closely related rules found at the 90th-percentile
 cut-off in breast cancer. In breast cancer, the two models' pathomic AUROCs differ by up to
 $0.08$, close to the variation between two runs of ABMIL itself
-(Appendix~\ref{app:abmiler}).
+(\ref{app:abmiler}).
 
 \paragraph{Settings and comparison}
 \label{app:abmiler}
@@ -2365,13 +2365,13 @@ Performance context &
 Adds $+0.007$ (BLCA) and $+0.002$ (BRCA) concordance to clinical variables.
 Unrescaled Brier is worse than Kaplan-Meier; rescaled, slightly better. Risk
 varies with source site more than outcome does. (\S\ref{sec:backbone},
-Appendix~\ref{app:calibration}) \\
+\ref{app:calibration}) \\
 \hline
 Tissue compartments &
 Necrosis and adipose are among the most decisively assigned (median top-class
 probability $0.94$ to $0.99$). Ambiguity concentrates in stromal, immune and
 glandular compartments, confused with anatomical neighbours.
-(\S\ref{sec:backbone}, Appendix~\ref{app:labels}) \\
+(\S\ref{sec:backbone}, \ref{app:labels}) \\
 \hline
 \textbf{(I)} Interpretability &
 Weights are reproducible ($p<10^{-4}$) and match what the model uses in both
@@ -2553,7 +2553,7 @@ as adipose, although the glands contributed little.
 Second, a bound on an individual patient's time to progression should have its coverage
 checked by stage before use. Coverage is the share of patients who progress no earlier
 than their bound. It can hold on average and fail for the patients for whom it matters
-most, as it did for stage III--IV breast cancer (Appendix~\ref{app:conformal}).
+most, as it did for stage III--IV breast cancer (\ref{app:conformal}).
 
 Third, the groups in which error can be predicted, which MED3pa labels as Trust or Caution
 zones, should not be used that way without evidence that the model performs differently
@@ -2595,7 +2595,7 @@ should be read as a pattern that more patients need to confirm.
 Validation is internal, and no independent cohort was available. Every estimate is
 out-of-bag, so the reported C-indices are not inflated by reusing training patients.
 Runs that choose their training epoch on the out-of-bag patients are slightly optimistic,
-however (Appendix~\ref{app:epoch}). Internal validation puts the groups flagged by check
+however (\ref{app:epoch}). Internal validation puts the groups flagged by check
 ``R'' most at risk, since they were found and evaluated within the same cohorts. It puts
 the result of check ``I'' less at risk, since the weights and the Shapley values come from
 the same trained models, although the difference between the two cancers has not been
@@ -2625,7 +2625,7 @@ which tissue types appear to matter when the evaluation patients come from the t
 hospitals, as in most of this paper. Part of their signal may come from staining or other
 differences between hospitals rather than from tissue. Magnification is an unlikely cause,
 since nearly all slides share one pixel size and adjusting for it barely changes the
-hospital effect (Appendix~\ref{app:magnification}). We therefore did not rerun the pipeline
+hospital effect (\ref{app:magnification}). We therefore did not rerun the pipeline
 at a common magnification.
 
 The analyses were not specified in advance. The weights, the surrogate and the groups
@@ -2640,14 +2640,14 @@ about one C-index point, and they could not separate the effects of necrosis and
 from each other. The main model was trained with a graph diffusion step, which mixes each
 tile's description with those of similar tiles, and evaluated without it. The main model
 itself was not re-scored with tissue types removed. The retrained models used instead rank
-the weights almost as it does (Appendix~\ref{app:twoversions}).
+the weights almost as it does (\ref{app:twoversions}).
 
 Several choices were not varied. The progression-free interval was the only endpoint. One
 tile classifier (CONCH) and one feature extractor (UNI-2) were used. The clinical table was
 standardised, and its missing values imputed, over the whole cohort before resampling. The
 adaptation of MED3pa to censored data is exploratory rather than established. These are
 the choices most likely to affect the results. The other choices, and further limits of
-individual checks, are listed in Appendix~\ref{app:choices}.
+individual checks, are listed in \ref{app:choices}.
 
 \paragraph{Further limitations and choices not varied}
 \label{app:choices}
@@ -2739,7 +2739,7 @@ be read directly and tested cleanly by removal, while the model kept the interac
 between tissue types. In pathology, additive multiple-instance
 learning~\cite{javed2022additive} does this for tiles, and combining the relative risks of
 separate components has been proposed for whole-slide survival
-models~\cite{xing2025dpsurv}. We piloted such a head (Appendix~\ref{app:ga2m}).
+models~\cite{xing2025dpsurv}. We piloted such a head (\ref{app:ga2m}).
 
 The third change addresses the duplication between tissue types directly. Some ways of
 combining inputs penalise redundancy between them, through orthogonality
@@ -2754,7 +2754,7 @@ intensity would strengthen check ``E''.
 \paragraph{An additive head: pilot}
 \label{app:ga2m}
 We built the additive head with pairwise interaction terms proposed in
-Appendix~\ref{app:future} and ran a ten-round pilot on both cancers of Study 1. The head's
+\ref{app:future} and ran a ten-round pilot on both cancers of Study 1. The head's
 own contributions per tissue type predicted the change in its C-index when each tissue type
 was removed no better than chance (Spearman $0.38$ in bladder cancer and $-0.25$ in breast
 cancer, neither significant). Its out-of-bag C-index, computed only on the patients left out
@@ -2773,6 +2773,6 @@ independent cohort such as CPTAC-BRCA, with the analysis fixed in advance. It wo
 show whether the groups flagged by check ``R'' hold in new patients. The other three concern
 the cancer types of Study 1. They are cohorts with several times more events, tissue labels
 checked against tiles labelled by pathologists, and tiles with normalised staining. The
-changes to the architecture in Appendix~\ref{app:future} could also make each tissue type's
+changes to the architecture in \ref{app:future} could also make each tissue type's
 contribution easier to read.
 
