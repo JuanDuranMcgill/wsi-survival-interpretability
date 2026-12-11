@@ -1,0 +1,7 @@
+{
+  "model": "hovernet",
+  "patients": 5519,
+  "ours": "immune_density_tumour",
+  "histoatlas": "intratumoral_lymphocyte_density",
+  "spearman": 0.5240246240295532
+}

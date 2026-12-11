@@ -1,0 +1,7 @@
+{
+  "model": "histoplus",
+  "patients": 5519,
+  "ours": "lymph_density_tumour",
+  "histoatlas": "intratumoral_lymphocyte_density",
+  "spearman": 0.5843126371946953
+}

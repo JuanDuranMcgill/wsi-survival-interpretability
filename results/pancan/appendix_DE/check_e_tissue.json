@@ -1,0 +1,301 @@
+{
+  "spec": "docs/superpowers/specs/2026-11-27-check-e-tissue-arrangement.md",
+  "alpha": 0.025,
+  "variant": "stroma",
+  "primary_excluding_explored": {
+    "patients": 5885,
+    "events": 1696,
+    "features_tested": 23,
+    "n_q_below_alpha": 10,
+    "min_q": 0.00015027811027945278,
+    "verdict": true,
+    "features": [
+      {
+        "feature": "share_immune",
+        "hr": 0.862109,
+        "p": 8e-06,
+        "q": 0.00015
+      },
+      {
+        "feature": "share_normal_epithelium",
+        "hr": 0.865215,
+        "p": 1.5e-05,
+        "q": 0.00015
+      },
+      {
+        "feature": "immune_to_immune",
+        "hr": 0.896457,
+        "p": 2e-05,
+        "q": 0.00015
+      },
+      {
+        "feature": "tumour_to_immune",
+        "hr": 0.865005,
+        "p": 3.4e-05,
+        "q": 0.000198
+      },
+      {
+        "feature": "immune_to_stroma",
+        "hr": 1.102597,
+        "p": 0.000122,
+        "q": 0.000561
+      },
+      {
+        "feature": "stroma_to_immune",
+        "hr": 0.895842,
+        "p": 0.000371,
+        "q": 0.001422
+      },
+      {
+        "feature": "regions_tissue",
+        "hr": 0.919063,
+        "p": 0.00094,
+        "q": 0.003088
+      },
+      {
+        "feature": "stroma_to_tumour",
+        "hr": 1.076264,
+        "p": 0.002645,
+        "q": 0.007606
+      },
+      {
+        "feature": "largest_tumour_piece_share",
+        "hr": 0.93282,
+        "p": 0.009645,
+        "q": 0.02267
+      },
+      {
+        "feature": "tumour_to_stroma",
+        "hr": 1.089403,
+        "p": 0.009857,
+        "q": 0.02267
+      },
+      {
+        "feature": "share_other",
+        "hr": 1.05809,
+        "p": 0.028531,
+        "q": 0.059656
+      },
+      {
+        "feature": "share_tumour",
+        "hr": 1.052024,
+        "p": 0.067954,
+        "q": 0.128197
+      },
+      {
+        "feature": "spread_immune",
+        "hr": 1.049971,
+        "p": 0.072459,
+        "q": 0.128197
+      },
+      {
+        "feature": "spread_tumour",
+        "hr": 1.03811,
+        "p": 0.154312,
+        "q": 0.253512
+      },
+      {
+        "feature": "stroma_to_stroma",
+        "hr": 0.966401,
+        "p": 0.198043,
+        "q": 0.303666
+      },
+      {
+        "feature": "spread_stroma",
+        "hr": 0.967834,
+        "p": 0.247999,
+        "q": 0.356498
+      },
+      {
+        "feature": "regions_tumour",
+        "hr": 1.019576,
+        "p": 0.401238,
+        "q": 0.542852
+      },
+      {
+        "feature": "share_stroma",
+        "hr": 0.980037,
+        "p": 0.513868,
+        "q": 0.656609
+      },
+      {
+        "feature": "log_tissue_tiles",
+        "hr": 1.016075,
+        "p": 0.564005,
+        "q": 0.661757
+      },
+      {
+        "feature": "share_fat",
+        "hr": 0.980366,
+        "p": 0.575441,
+        "q": 0.661757
+      },
+      {
+        "feature": "immune_to_tumour",
+        "hr": 1.007105,
+        "p": 0.784297,
+        "q": 0.858991
+      },
+      {
+        "feature": "tumour_to_tumour",
+        "hr": 1.000862,
+        "p": 0.976439,
+        "q": 0.991789
+      },
+      {
+        "feature": "tumour_pieces_per_100",
+        "hr": 1.000292,
+        "p": 0.991789,
+        "q": 0.991789
+      }
+    ]
+  },
+  "secondary_all": {
+    "patients": 6937,
+    "events": 1998,
+    "features_tested": 23,
+    "n_q_below_alpha": 11,
+    "min_q": 1.5718538846910998e-05,
+    "verdict": true,
+    "features": [
+      {
+        "feature": "immune_to_stroma",
+        "hr": 1.122915,
+        "p": 1e-06,
+        "q": 1.6e-05
+      },
+      {
+        "feature": "share_normal_epithelium",
+        "hr": 0.863293,
+        "p": 1e-06,
+        "q": 1.6e-05
+      },
+      {
+        "feature": "tumour_to_immune",
+        "hr": 0.86953,
+        "p": 2.1e-05,
+        "q": 0.000158
+      },
+      {
+        "feature": "immune_to_immune",
+        "hr": 0.907459,
+        "p": 3.9e-05,
+        "q": 0.00021
+      },
+      {
+        "feature": "share_immune",
+        "hr": 0.886029,
+        "p": 4.6e-05,
+        "q": 0.00021
+      },
+      {
+        "feature": "stroma_to_immune",
+        "hr": 0.903689,
+        "p": 0.000377,
+        "q": 0.001445
+      },
+      {
+        "feature": "largest_tumour_piece_share",
+        "hr": 0.924491,
+        "p": 0.001483,
+        "q": 0.004874
+      },
+      {
+        "feature": "regions_tissue",
+        "hr": 0.929537,
+        "p": 0.001836,
+        "q": 0.005279
+      },
+      {
+        "feature": "tumour_to_stroma",
+        "hr": 1.095737,
+        "p": 0.002357,
+        "q": 0.006023
+      },
+      {
+        "feature": "share_other",
+        "hr": 1.068478,
+        "p": 0.005114,
+        "q": 0.011761
+      },
+      {
+        "feature": "stroma_to_tumour",
+        "hr": 1.060257,
+        "p": 0.010105,
+        "q": 0.021128
+      },
+      {
+        "feature": "spread_tumour",
+        "hr": 1.044401,
+        "p": 0.070335,
+        "q": 0.134809
+      },
+      {
+        "feature": "spread_immune",
+        "hr": 1.042521,
+        "p": 0.095351,
+        "q": 0.168698
+      },
+      {
+        "feature": "share_tumour",
+        "hr": 1.039088,
+        "p": 0.132035,
+        "q": 0.209092
+      },
+      {
+        "feature": "spread_stroma",
+        "hr": 0.962007,
+        "p": 0.136364,
+        "q": 0.209092
+      },
+      {
+        "feature": "regions_tumour",
+        "hr": 1.027374,
+        "p": 0.198594,
+        "q": 0.285479
+      },
+      {
+        "feature": "log_tissue_tiles",
+        "hr": 1.032146,
+        "p": 0.212141,
+        "q": 0.287014
+      },
+      {
+        "feature": "stroma_to_stroma",
+        "hr": 0.979895,
+        "p": 0.406392,
+        "q": 0.519278
+      },
+      {
+        "feature": "immune_to_tumour",
+        "hr": 0.982014,
+        "p": 0.452465,
+        "q": 0.547721
+      },
+      {
+        "feature": "share_stroma",
+        "hr": 0.982979,
+        "p": 0.542804,
+        "q": 0.624224
+      },
+      {
+        "feature": "tumour_pieces_per_100",
+        "hr": 1.01202,
+        "p": 0.635019,
+        "q": 0.695497
+      },
+      {
+        "feature": "share_fat",
+        "hr": 0.987902,
+        "p": 0.709291,
+        "q": 0.741531
+      },
+      {
+        "feature": "tumour_to_tumour",
+        "hr": 0.998542,
+        "p": 0.9563,
+        "q": 0.9563
+      }
+    ]
+  }
+}

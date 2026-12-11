@@ -1,0 +1,1056 @@
+{
+  "run_dir": "/data/processed/juan/pancan/runs_audit/stroma/abmil/full",
+  "arm": "tissue",
+  "epoch": 6,
+  "n_patients": 6705,
+  "n_events": 1874,
+  "oob_cindex_within": 0.6437454099866416,
+  "patients_without_comparable_pair": 175,
+  "features": [
+    "share_tumour",
+    "share_normal_epithelium",
+    "share_stroma",
+    "share_immune",
+    "share_fat",
+    "share_other",
+    "log_tissue_tiles",
+    "tumour_to_tumour",
+    "tumour_to_stroma",
+    "tumour_to_immune",
+    "stroma_to_tumour",
+    "stroma_to_stroma",
+    "stroma_to_immune",
+    "immune_to_tumour",
+    "immune_to_stroma",
+    "immune_to_immune",
+    "tumour_pieces_per_100",
+    "largest_tumour_piece_share",
+    "spread_tumour",
+    "spread_stroma",
+    "spread_immune",
+    "regions_tumour",
+    "regions_tissue"
+  ],
+  "quantiles": [
+    {
+      "quantile": 0.5,
+      "error_threshold": 0.319489631923484,
+      "n_discovery": 4023,
+      "n_eval": 2682,
+      "classifier_metrics_on_eval": {
+        "n": 2682,
+        "prevalence_high_error": 0.48695003728560776,
+        "majority_class_accuracy": 0.5130499627143923,
+        "plain_accuracy": 0.5980611483967189,
+        "balanced_accuracy": 0.5977871585526551,
+        "auroc": 0.6183424445315004,
+        "auroc_p_vs_0.5": 0.0004997501249375312,
+        "auroc_n_permutations": 2000,
+        "average_precision": 0.5760848371561801,
+        "average_precision_baseline": 0.48695003728560776,
+        "note": "Accuracy must be read against majority_class_accuracy, not 0.50. AUROC is the threshold-free metric; its null is 0.50."
+      },
+      "eval_cindex_within": 0.6311158716192954,
+      "n_runs_completed": 200,
+      "profiles": [
+        {
+          "profile": "share_tumour > -1.4238 [-1.4869, 1.0405]",
+          "runs_appeared": 34,
+          "run_share": 0.17,
+          "n_eval_patients": 2584,
+          "cindex_within": 0.6335527846593942,
+          "ci": [
+            0.6086927463344467,
+            0.6575142174057653
+          ]
+        },
+        {
+          "profile": "share_tumour <= -1.4238 [-1.4869, 1.0405]",
+          "runs_appeared": 34,
+          "run_share": 0.17,
+          "n_eval_patients": 98,
+          "cindex_within": 0.655367231638418,
+          "ci": [
+            0.454527972027972,
+            0.8448803659394792
+          ]
+        },
+        {
+          "profile": "regions_tissue > 1.1048 [-1.3322, 2.1893]",
+          "runs_appeared": 23,
+          "run_share": 0.115,
+          "n_eval_patients": 299,
+          "cindex_within": 0.6518847006651884,
+          "ci": [
+            0.5495021443201478,
+            0.7423331118152864
+          ]
+        },
+        {
+          "profile": "regions_tissue <= 1.1048 [-1.3322, 2.1893]",
+          "runs_appeared": 23,
+          "run_share": 0.115,
+          "n_eval_patients": 2383,
+          "cindex_within": 0.6278895414219667,
+          "ci": [
+            0.6031336389856864,
+            0.6528625050465727
+          ]
+        },
+        {
+          "profile": "stroma_to_tumour > -0.9292 [-1.0193, -0.1162]",
+          "runs_appeared": 22,
+          "run_share": 0.11,
+          "n_eval_patients": 2472,
+          "cindex_within": 0.6292297466952219,
+          "ci": [
+            0.6055233357506743,
+            0.6539922519649218
+          ]
+        },
+        {
+          "profile": "stroma_to_tumour <= -0.9292 [-1.0193, -0.1162]",
+          "runs_appeared": 22,
+          "run_share": 0.11,
+          "n_eval_patients": 210,
+          "cindex_within": 0.5828402366863905,
+          "ci": [
+            0.4555944055944056,
+            0.6951315296566076
+          ]
+        },
+        {
+          "profile": "share_fat > 1.6143 [-0.4758, 2.6253]",
+          "runs_appeared": 18,
+          "run_share": 0.09,
+          "n_eval_patients": 180,
+          "cindex_within": 0.6438278595696489,
+          "ci": [
+            0.5120766156744229,
+            0.772597383536887
+          ]
+        },
+        {
+          "profile": "share_fat <= 1.6143 [-0.4758, 2.6253]",
+          "runs_appeared": 18,
+          "run_share": 0.09,
+          "n_eval_patients": 2502,
+          "cindex_within": 0.629001471638181,
+          "ci": [
+            0.6056676343932809,
+            0.6541501220694578
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium > 2.1548 [-0.4505, 4.4281]",
+          "runs_appeared": 14,
+          "run_share": 0.07,
+          "n_eval_patients": 107,
+          "cindex_within": 0.6448598130841121,
+          "ci": [
+            0.502746138996139,
+            0.7715441875197973
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium <= 2.1548 [-0.4505, 4.4281]",
+          "runs_appeared": 14,
+          "run_share": 0.07,
+          "n_eval_patients": 2575,
+          "cindex_within": 0.6287360114383128,
+          "ci": [
+            0.6032763048242898,
+            0.6525843161178054
+          ]
+        },
+        {
+          "profile": "spread_immune > 1.0865 [-0.4511, 2.6445]",
+          "runs_appeared": 12,
+          "run_share": 0.06,
+          "n_eval_patients": 288,
+          "cindex_within": 0.5791457286432161,
+          "ci": [
+            0.47971987081170364,
+            0.6812897559171598
+          ]
+        },
+        {
+          "profile": "spread_immune <= 1.0865 [-0.4511, 2.6445]",
+          "runs_appeared": 12,
+          "run_share": 0.06,
+          "n_eval_patients": 2394,
+          "cindex_within": 0.6318585973371827,
+          "ci": [
+            0.6035244687231105,
+            0.6565930941350296
+          ]
+        }
+      ],
+      "verdict_predictable": true,
+      "verdict_differs": false,
+      "null_control": {
+        "shuffles_predictable": 20,
+        "null_auroc": [
+          0.5154000177983447,
+          0.5188914535774066,
+          0.5050883222336978,
+          0.516231547597849,
+          0.5266079632465543,
+          0.508459637034998,
+          0.5214289371060223,
+          0.5465589274902952,
+          0.5372086009730735,
+          0.5120124247658393,
+          0.4976695217066135,
+          0.5205235674347377,
+          0.5086211548614545,
+          0.5051411864738773,
+          0.5225458246207234,
+          0.5334548236767058,
+          0.5138900017360415,
+          0.5005216118584953,
+          0.5115811638591118,
+          0.5359699419494997
+        ],
+        "null_auroc_mean": 0.5178903315000671,
+        "null_auroc_p95": 0.5376761172989346,
+        "null_share_passing_predictable": 0.2,
+        "real_auroc_above_null_p95": true,
+        "shuffles_differs": 3,
+        "null_med3pa_runs": 20,
+        "null_share_passing_differs": 0.3333333333333333
+      }
+    },
+    {
+      "quantile": 0.7,
+      "error_threshold": 0.4566022544283412,
+      "n_discovery": 4023,
+      "n_eval": 2682,
+      "classifier_metrics_on_eval": {
+        "n": 2682,
+        "prevalence_high_error": 0.2923191648023863,
+        "majority_class_accuracy": 0.7076808351976137,
+        "plain_accuracy": 0.6502609992542878,
+        "balanced_accuracy": 0.5773417507150385,
+        "auroc": 0.6171103847229091,
+        "auroc_p_vs_0.5": 0.0004997501249375312,
+        "auroc_n_permutations": 2000,
+        "average_precision": 0.3744389904641492,
+        "average_precision_baseline": 0.2923191648023863,
+        "note": "Accuracy must be read against majority_class_accuracy, not 0.50. AUROC is the threshold-free metric; its null is 0.50."
+      },
+      "eval_cindex_within": 0.6420090060627406,
+      "n_runs_completed": 200,
+      "profiles": [
+        {
+          "profile": "share_normal_epithelium <= -0.202 [-0.4481, 3.9029]",
+          "runs_appeared": 112,
+          "run_share": 0.56,
+          "n_eval_patients": 1839,
+          "cindex_within": 0.6385957970632199,
+          "ci": [
+            0.610276205586981,
+            0.6678347695229953
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium > -0.202 [-0.4481, 3.9029]",
+          "runs_appeared": 112,
+          "run_share": 0.56,
+          "n_eval_patients": 843,
+          "cindex_within": 0.6251658558160106,
+          "ci": [
+            0.5771211794088189,
+            0.6695060377481847
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium > -0.2245 [-0.4492, 3.3155] AND stroma_to_tumour > -0.7541 [-0.912, -0.0264]",
+          "runs_appeared": 67,
+          "run_share": 0.335,
+          "n_eval_patients": 670,
+          "cindex_within": 0.6409222831344727,
+          "ci": [
+            0.5874901146511277,
+            0.6975744832698789
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium <= -0.19 [-0.4492, 3.3155] AND stroma_to_tumour > -0.7812 [-0.942, -0.0264]",
+          "runs_appeared": 51,
+          "run_share": 0.255,
+          "n_eval_patients": 1547,
+          "cindex_within": 0.6322226268511775,
+          "ci": [
+            0.6022792881933982,
+            0.6623343060141558
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium > -0.225 [-0.4481, 3.3155] AND stroma_to_tumour <= -0.7344 [-0.912, -0.105]",
+          "runs_appeared": 47,
+          "run_share": 0.235,
+          "n_eval_patients": 230,
+          "cindex_within": 0.5220883534136547,
+          "ci": [
+            0.41442666728899674,
+            0.6314433236768234
+          ]
+        },
+        {
+          "profile": "stroma_to_tumour > -0.7818 [-1.0002, -0.0264]",
+          "runs_appeared": 46,
+          "run_share": 0.23,
+          "n_eval_patients": 2198,
+          "cindex_within": 0.6404902487028091,
+          "ci": [
+            0.616810141817838,
+            0.6654240898880514
+          ]
+        },
+        {
+          "profile": "stroma_to_tumour <= -0.7818 [-1.0002, -0.0264]",
+          "runs_appeared": 46,
+          "run_share": 0.23,
+          "n_eval_patients": 484,
+          "cindex_within": 0.6177993527508091,
+          "ci": [
+            0.5439043961563247,
+            0.6893755637229557
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium <= 0.1387 [-0.4425, 3.9029] AND share_normal_epithelium > -0.3155 [-0.4492, 0.119] AND stroma_to_tumour > -0.7648 [-0.9623, -0.235]",
+          "runs_appeared": 33,
+          "run_share": 0.165,
+          "n_eval_patients": 522,
+          "cindex_within": 0.6858437935843794,
+          "ci": [
+            0.6088210694015732,
+            0.750167676539788
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium <= -0.1621 [-0.4341, 3.3155] AND stroma_to_tumour <= -0.7523 [-0.942, -0.2023]",
+          "runs_appeared": 31,
+          "run_share": 0.155,
+          "n_eval_patients": 374,
+          "cindex_within": 0.6728794218333968,
+          "ci": [
+            0.6022075846598547,
+            0.7391627591435279
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium > -0.2241 [-0.4357, 0.4621] AND tumour_to_stroma > -0.7758 [-0.93, -0.3011]",
+          "runs_appeared": 28,
+          "run_share": 0.14,
+          "n_eval_patients": 631,
+          "cindex_within": 0.6618828932261768,
+          "ci": [
+            0.6098686053836125,
+            0.7128462829223206
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium > -0.2241 [-0.4357, 0.4621] AND tumour_to_stroma <= -0.7788 [-0.93, 2.0045]",
+          "runs_appeared": 26,
+          "run_share": 0.13,
+          "n_eval_patients": 254,
+          "cindex_within": 0.5389457120377655,
+          "ci": [
+            0.43171440408474043,
+            0.6337932059447983
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium <= 1.0378 [-0.3752, 3.9029] AND share_normal_epithelium > -0.2707 [-0.4494, 1.5824]",
+          "runs_appeared": 23,
+          "run_share": 0.115,
+          "n_eval_patients": 804,
+          "cindex_within": 0.629146426092991,
+          "ci": [
+            0.5731678535131421,
+            0.6788850222646537
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium <= -0.1239 [-0.4296, 1.7097] AND tumour_to_stroma > -0.7549 [-1.0018, 2.6092]",
+          "runs_appeared": 20,
+          "run_share": 0.1,
+          "n_eval_patients": 1573,
+          "cindex_within": 0.6383937050603717,
+          "ci": [
+            0.607377581971637,
+            0.668378668497999
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium <= -0.2205 [-0.4141, 2.7215] AND tumour_to_immune <= 0.687 [-0.1547, 1.7453]",
+          "runs_appeared": 19,
+          "run_share": 0.095,
+          "n_eval_patients": 1611,
+          "cindex_within": 0.6351191881047912,
+          "ci": [
+            0.6060247534472656,
+            0.6651699343320776
+          ]
+        },
+        {
+          "profile": "tumour_to_stroma > -0.7488 [-0.9005, 2.0045]",
+          "runs_appeared": 18,
+          "run_share": 0.09,
+          "n_eval_patients": 2032,
+          "cindex_within": 0.6403115724197909,
+          "ci": [
+            0.612509574886614,
+            0.666294165744437
+          ]
+        },
+        {
+          "profile": "tumour_to_stroma <= -0.7488 [-0.9005, 2.0045]",
+          "runs_appeared": 18,
+          "run_share": 0.09,
+          "n_eval_patients": 650,
+          "cindex_within": 0.6084715735223063,
+          "ci": [
+            0.5488726508885609,
+            0.6732644286894575
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium > 0.2746 [-0.4425, 3.0542] AND stroma_to_tumour > -0.7579 [-0.8616, -0.235]",
+          "runs_appeared": 18,
+          "run_share": 0.09,
+          "n_eval_patients": 317,
+          "cindex_within": 0.6576376554174067,
+          "ci": [
+            0.5752345057503109,
+            0.7306825516876485
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium <= -0.1239 [-0.4139, 1.7097] AND tumour_to_stroma <= -0.7613 [-1.0018, 2.6092]",
+          "runs_appeared": 18,
+          "run_share": 0.09,
+          "n_eval_patients": 388,
+          "cindex_within": 0.6410014170996693,
+          "ci": [
+            0.5580648975285062,
+            0.724166926629773
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium <= -0.2228 [-0.4141, 2.7215] AND tumour_to_immune > 0.672 [-0.1547, 1.7453]",
+          "runs_appeared": 17,
+          "run_share": 0.085,
+          "n_eval_patients": 194,
+          "cindex_within": 0.6121718377088305,
+          "ci": [
+            0.5092874339935662,
+            0.7066720288793007
+          ]
+        },
+        {
+          "profile": "regions_tissue <= 0.1288 [-1.5024, 0.9917] AND share_normal_epithelium <= -0.2479 [-0.4318, 2.3727]",
+          "runs_appeared": 17,
+          "run_share": 0.085,
+          "n_eval_patients": 1163,
+          "cindex_within": 0.6219345383488031,
+          "ci": [
+            0.5869383783284609,
+            0.6572408013611051
+          ]
+        }
+      ],
+      "verdict_predictable": true,
+      "verdict_differs": true,
+      "null_control": {
+        "shuffles_predictable": 20,
+        "null_auroc": [
+          0.5542965473860777,
+          0.529727107288949,
+          0.49557872411345993,
+          0.5454580277843488,
+          0.5134553557988,
+          0.5111563461000839,
+          0.49528840777617683,
+          0.5462281725124192,
+          0.5583199823659706,
+          0.5146587208740372,
+          0.5072437958323477,
+          0.4969012763166384,
+          0.5515835680953098,
+          0.526070675899443,
+          0.49432942302316074,
+          0.5493416808240683,
+          0.5000056743194321,
+          0.512836417496398,
+          0.5250659932044472,
+          0.5106052826820928
+        ],
+        "null_auroc_mean": 0.5219075589846831,
+        "null_auroc_p95": 0.5544977191350724,
+        "null_share_passing_predictable": 0.3,
+        "real_auroc_above_null_p95": true,
+        "shuffles_differs": 3,
+        "null_med3pa_runs": 20,
+        "null_share_passing_differs": 0.3333333333333333
+      }
+    },
+    {
+      "quantile": 0.8,
+      "error_threshold": 0.5769230769230769,
+      "n_discovery": 4023,
+      "n_eval": 2682,
+      "classifier_metrics_on_eval": {
+        "n": 2682,
+        "prevalence_high_error": 0.19500372856077555,
+        "majority_class_accuracy": 0.8049962714392245,
+        "plain_accuracy": 0.7360178970917226,
+        "balanced_accuracy": 0.579585478370147,
+        "auroc": 0.6312231160060116,
+        "auroc_p_vs_0.5": 0.0004997501249375312,
+        "auroc_n_permutations": 2000,
+        "average_precision": 0.2827981746753634,
+        "average_precision_baseline": 0.19500372856077555,
+        "note": "Accuracy must be read against majority_class_accuracy, not 0.50. AUROC is the threshold-free metric; its null is 0.50."
+      },
+      "eval_cindex_within": 0.6567706794445229,
+      "n_runs_completed": 200,
+      "profiles": [
+        {
+          "profile": "share_normal_epithelium <= -0.2053 [-0.4141, 0.4559]",
+          "runs_appeared": 61,
+          "run_share": 0.305,
+          "n_eval_patients": 1830,
+          "cindex_within": 0.6522331397945511,
+          "ci": [
+            0.6283101462956724,
+            0.6771887473656344
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium > -0.2053 [-0.4141, 0.4559]",
+          "runs_appeared": 61,
+          "run_share": 0.305,
+          "n_eval_patients": 852,
+          "cindex_within": 0.6404097492052279,
+          "ci": [
+            0.585986634017722,
+            0.6950559984620857
+          ]
+        },
+        {
+          "profile": "stroma_to_tumour > -0.2978 [-0.7783, 0.0782]",
+          "runs_appeared": 51,
+          "run_share": 0.255,
+          "n_eval_patients": 1361,
+          "cindex_within": 0.6620241411327762,
+          "ci": [
+            0.6275429438946689,
+            0.6930076303906239
+          ]
+        },
+        {
+          "profile": "stroma_to_tumour <= -0.2978 [-0.7783, 0.0782]",
+          "runs_appeared": 51,
+          "run_share": 0.255,
+          "n_eval_patients": 1321,
+          "cindex_within": 0.633731872024798,
+          "ci": [
+            0.5976873005768298,
+            0.6714001028078732
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium <= -0.1844 [-0.4286, 0.5521] AND stroma_to_tumour > -0.3901 [-0.8118, 0.0877]",
+          "runs_appeared": 40,
+          "run_share": 0.2,
+          "n_eval_patients": 1104,
+          "cindex_within": 0.6458252642062745,
+          "ci": [
+            0.6115964767056354,
+            0.6810589569842247
+          ]
+        },
+        {
+          "profile": "regions_tissue <= 0.2447 [-0.5203, 0.8948]",
+          "runs_appeared": 39,
+          "run_share": 0.195,
+          "n_eval_patients": 1746,
+          "cindex_within": 0.6478145659912743,
+          "ci": [
+            0.6187107240384573,
+            0.6751914975191191
+          ]
+        },
+        {
+          "profile": "regions_tissue > 0.2447 [-0.5203, 0.8948]",
+          "runs_appeared": 39,
+          "run_share": 0.195,
+          "n_eval_patients": 936,
+          "cindex_within": 0.6625178534992858,
+          "ci": [
+            0.6165208482835578,
+            0.7060486941878209
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium > -0.1896 [-0.4286, 0.5521] AND stroma_to_tumour > -0.369 [-0.7183, 0.1923]",
+          "runs_appeared": 32,
+          "run_share": 0.16,
+          "n_eval_patients": 400,
+          "cindex_within": 0.6471383506083822,
+          "ci": [
+            0.561392671150013,
+            0.7238564082999654
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium <= -0.1915 [-0.4111, 0.4559] AND stroma_to_tumour <= -0.3838 [-0.8118, 0.0877]",
+          "runs_appeared": 27,
+          "run_share": 0.135,
+          "n_eval_patients": 765,
+          "cindex_within": 0.656671664167916,
+          "ci": [
+            0.6114879718017135,
+            0.701742762551612
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium > -0.2208 [-0.424, 0.4559] AND tumour_to_stroma > -0.7223 [-1.0056, 0.3253]",
+          "runs_appeared": 25,
+          "run_share": 0.125,
+          "n_eval_patients": 607,
+          "cindex_within": 0.6414264777723497,
+          "ci": [
+            0.5759603315149542,
+            0.7034508755078122
+          ]
+        },
+        {
+          "profile": "stroma_to_tumour <= -0.1969 [-0.6439, 0.1588] AND tumour_to_stroma <= -0.7014 [-0.9551, 0.7473]",
+          "runs_appeared": 25,
+          "run_share": 0.125,
+          "n_eval_patients": 358,
+          "cindex_within": 0.6178343949044586,
+          "ci": [
+            0.5116489525987256,
+            0.7100636976140263
+          ]
+        },
+        {
+          "profile": "regions_tissue <= 0.0587 [-0.7937, 0.659] AND share_normal_epithelium <= -0.1984 [-0.4141, 0.4086]",
+          "runs_appeared": 23,
+          "run_share": 0.115,
+          "n_eval_patients": 1177,
+          "cindex_within": 0.6420448927123504,
+          "ci": [
+            0.6068551613021458,
+            0.678647610043688
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium > -0.1992 [-0.3937, 1.2043] AND tumour_to_stroma <= -0.6821 [-0.9228, -0.0075]",
+          "runs_appeared": 22,
+          "run_share": 0.11,
+          "n_eval_patients": 283,
+          "cindex_within": 0.6273830155979203,
+          "ci": [
+            0.530402462262555,
+            0.728121722589711
+          ]
+        },
+        {
+          "profile": "tumour_to_stroma > -0.7742 [-1.0056, 0.3253]",
+          "runs_appeared": 21,
+          "run_share": 0.105,
+          "n_eval_patients": 2104,
+          "cindex_within": 0.6511978871910961,
+          "ci": [
+            0.6218833638093985,
+            0.6760430989773067
+          ]
+        },
+        {
+          "profile": "tumour_to_stroma <= -0.7742 [-1.0056, 0.3253]",
+          "runs_appeared": 21,
+          "run_share": 0.105,
+          "n_eval_patients": 578,
+          "cindex_within": 0.65334329473291,
+          "ci": [
+            0.5893931447665092,
+            0.7157431558389252
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium > -0.224 [-0.4111, 0.0795] AND stroma_to_tumour <= -0.3644 [-0.7783, 0.1923]",
+          "runs_appeared": 19,
+          "run_share": 0.095,
+          "n_eval_patients": 460,
+          "cindex_within": 0.6078257003112495,
+          "ci": [
+            0.5268324407103329,
+            0.6918786332637088
+          ]
+        },
+        {
+          "profile": "regions_tissue > 0.2712 [-0.5203, 0.762] AND tumour_to_stroma > -0.622 [-0.9521, -0.4093]",
+          "runs_appeared": 18,
+          "run_share": 0.09,
+          "n_eval_patients": 545,
+          "cindex_within": 0.6260989010989011,
+          "ci": [
+            0.5648138479948037,
+            0.6897272548634309
+          ]
+        },
+        {
+          "profile": "stroma_to_tumour <= -0.2875 [-0.6439, -0.0593] AND tumour_to_stroma > -0.6938 [-0.9551, 0.7473]",
+          "runs_appeared": 18,
+          "run_share": 0.09,
+          "n_eval_patients": 995,
+          "cindex_within": 0.6416687779748332,
+          "ci": [
+            0.6000492704015431,
+            0.6786453698866738
+          ]
+        },
+        {
+          "profile": "regions_tissue <= 0.1622 [-0.4326, 2.1499] AND share_normal_epithelium > -0.242 [-0.4075, 0.2935]",
+          "runs_appeared": 18,
+          "run_share": 0.09,
+          "n_eval_patients": 452,
+          "cindex_within": 0.6157782515991471,
+          "ci": [
+            0.53011303504759,
+            0.7083338036117381
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium <= -0.2388 [-0.4073, 0.0795] AND tumour_to_immune <= 0.1618 [-0.2866, 1.388]",
+          "runs_appeared": 17,
+          "run_share": 0.085,
+          "n_eval_patients": 1401,
+          "cindex_within": 0.6358228431071539,
+          "ci": [
+            0.6055969511043137,
+            0.6677346196669768
+          ]
+        }
+      ],
+      "verdict_predictable": true,
+      "verdict_differs": false,
+      "null_control": {
+        "shuffles_predictable": 20,
+        "null_auroc": [
+          0.5142675961402015,
+          0.5257911167872853,
+          0.5075725686067818,
+          0.4969357528026111,
+          0.4971415141194835,
+          0.5234230878387967,
+          0.5250926133389776,
+          0.550288243224067,
+          0.5410310523691568,
+          0.517470112659267,
+          0.49492071094082585,
+          0.5134784973507466,
+          0.537426593467516,
+          0.5388817936710657,
+          0.5248962324393358,
+          0.5280961756775934,
+          0.5189149638143891,
+          0.5028389740315028,
+          0.530708989640982,
+          0.5193299071785411
+        ],
+        "null_auroc_mean": 0.5204253248049563,
+        "null_auroc_p95": 0.5414939119119023,
+        "null_share_passing_predictable": 0.05,
+        "real_auroc_above_null_p95": true,
+        "shuffles_differs": 3,
+        "null_med3pa_runs": 20,
+        "null_share_passing_differs": 0.3333333333333333
+      }
+    },
+    {
+      "quantile": 0.9,
+      "error_threshold": 0.7451120448179273,
+      "n_discovery": 4023,
+      "n_eval": 2682,
+      "classifier_metrics_on_eval": {
+        "n": 2682,
+        "prevalence_high_error": 0.09731543624161074,
+        "majority_class_accuracy": 0.9026845637583892,
+        "plain_accuracy": 0.8419090231170768,
+        "balanced_accuracy": 0.5500861712885812,
+        "auroc": 0.6453762654677067,
+        "auroc_p_vs_0.5": 0.0004997501249375312,
+        "auroc_n_permutations": 2000,
+        "average_precision": 0.15589377424681686,
+        "average_precision_baseline": 0.09731543624161074,
+        "note": "Accuracy must be read against majority_class_accuracy, not 0.50. AUROC is the threshold-free metric; its null is 0.50."
+      },
+      "eval_cindex_within": 0.6346360290358859,
+      "n_runs_completed": 200,
+      "profiles": [
+        {
+          "profile": "tumour_to_immune > -0.2247 [-0.3968, 0.1665]",
+          "runs_appeared": 58,
+          "run_share": 0.29,
+          "n_eval_patients": 1014,
+          "cindex_within": 0.615562403697997,
+          "ci": [
+            0.5740057317423224,
+            0.65417129220408
+          ]
+        },
+        {
+          "profile": "tumour_to_immune <= -0.2247 [-0.3968, 0.1665]",
+          "runs_appeared": 58,
+          "run_share": 0.29,
+          "n_eval_patients": 1668,
+          "cindex_within": 0.6415515776889924,
+          "ci": [
+            0.6064200189184207,
+            0.6751562325561868
+          ]
+        },
+        {
+          "profile": "share_immune > -0.1392 [-0.4816, 0.3935]",
+          "runs_appeared": 50,
+          "run_share": 0.25,
+          "n_eval_patients": 900,
+          "cindex_within": 0.6218660458452722,
+          "ci": [
+            0.5791843339293917,
+            0.6649417120563018
+          ]
+        },
+        {
+          "profile": "share_immune <= -0.1392 [-0.4816, 0.3935]",
+          "runs_appeared": 50,
+          "run_share": 0.25,
+          "n_eval_patients": 1782,
+          "cindex_within": 0.6400492087457361,
+          "ci": [
+            0.6066222285340198,
+            0.6705844811487306
+          ]
+        },
+        {
+          "profile": "stroma_to_tumour > -0.32 [-0.5049, -0.0056]",
+          "runs_appeared": 31,
+          "run_share": 0.155,
+          "n_eval_patients": 1364,
+          "cindex_within": 0.6163241908457536,
+          "ci": [
+            0.5809647844300118,
+            0.6527419037748627
+          ]
+        },
+        {
+          "profile": "stroma_to_tumour <= -0.32 [-0.5049, -0.0056]",
+          "runs_appeared": 31,
+          "run_share": 0.155,
+          "n_eval_patients": 1318,
+          "cindex_within": 0.634505447093086,
+          "ci": [
+            0.5923535502412866,
+            0.674279601743076
+          ]
+        },
+        {
+          "profile": "share_immune > -0.0802 [-0.4816, 0.5236] AND tumour_to_immune > -0.0534 [-0.3816, 0.9711]",
+          "runs_appeared": 24,
+          "run_share": 0.12,
+          "n_eval_patients": 600,
+          "cindex_within": 0.6050992604126119,
+          "ci": [
+            0.5453297696865593,
+            0.6646705963760102
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium <= -0.1846 [-0.3919, 0.2167] AND tumour_to_immune <= -0.259 [-0.4204, 0.8185]",
+          "runs_appeared": 22,
+          "run_share": 0.11,
+          "n_eval_patients": 1054,
+          "cindex_within": 0.6516176470588235,
+          "ci": [
+            0.6139212005619653,
+            0.6859063321314401
+          ]
+        },
+        {
+          "profile": "regions_tissue <= -0.104 [-0.9806, 0.7168] AND tumour_to_immune <= -0.1903 [-0.3334, 0.3802]",
+          "runs_appeared": 20,
+          "run_share": 0.1,
+          "n_eval_patients": 888,
+          "cindex_within": 0.5843621399176955,
+          "ci": [
+            0.5328008601174161,
+            0.6348491021389141
+          ]
+        },
+        {
+          "profile": "share_immune <= -0.0994 [-0.4135, 0.3935] AND stroma_to_tumour > -0.3329 [-0.575, -0.0138]",
+          "runs_appeared": 20,
+          "run_share": 0.1,
+          "n_eval_patients": 1012,
+          "cindex_within": 0.6110484780157835,
+          "ci": [
+            0.5662413201231343,
+            0.6525841993909753
+          ]
+        },
+        {
+          "profile": "regions_tissue > -0.3054 [-1.0398, 0.4857]",
+          "runs_appeared": 17,
+          "run_share": 0.085,
+          "n_eval_patients": 1604,
+          "cindex_within": 0.6549825457947961,
+          "ci": [
+            0.6215266895494883,
+            0.6892247056600649
+          ]
+        },
+        {
+          "profile": "stroma_to_tumour > -0.2565 [-0.483, -0.0323] AND tumour_to_immune <= -0.1435 [-0.2816, 0.0995]",
+          "runs_appeared": 17,
+          "run_share": 0.085,
+          "n_eval_patients": 934,
+          "cindex_within": 0.6150421521265511,
+          "ci": [
+            0.5739797348492378,
+            0.6564822105060273
+          ]
+        },
+        {
+          "profile": "stroma_to_tumour <= -0.261 [-0.483, -0.0138] AND tumour_to_immune <= -0.1174 [-0.2883, 0.4437]",
+          "runs_appeared": 17,
+          "run_share": 0.085,
+          "n_eval_patients": 927,
+          "cindex_within": 0.6278972207656004,
+          "ci": [
+            0.5729790648918813,
+            0.6826187391315113
+          ]
+        },
+        {
+          "profile": "regions_tissue <= -0.3054 [-1.0398, 0.4857]",
+          "runs_appeared": 17,
+          "run_share": 0.085,
+          "n_eval_patients": 1078,
+          "cindex_within": 0.5930128601884327,
+          "ci": [
+            0.5531702951162009,
+            0.6328854165061314
+          ]
+        },
+        {
+          "profile": "regions_tissue > 0.0563 [-0.9806, 0.7168] AND tumour_to_immune <= -0.1836 [-0.2929, 0.1118]",
+          "runs_appeared": 16,
+          "run_share": 0.08,
+          "n_eval_patients": 752,
+          "cindex_within": 0.6895325203252033,
+          "ci": [
+            0.6377704188626073,
+            0.7394747698661194
+          ]
+        },
+        {
+          "profile": "share_normal_epithelium > -0.2289 [-0.3919, 0.0233] AND tumour_to_immune <= -0.2881 [-0.3968, -0.0932]",
+          "runs_appeared": 15,
+          "run_share": 0.075,
+          "n_eval_patients": 548,
+          "cindex_within": 0.5865507000424268,
+          "ci": [
+            0.5190808409570724,
+            0.6536474241663817
+          ]
+        },
+        {
+          "profile": "share_immune <= -0.0791 [-0.4135, 0.3935] AND stroma_to_tumour <= -0.3603 [-0.575, -0.0432]",
+          "runs_appeared": 15,
+          "run_share": 0.075,
+          "n_eval_patients": 821,
+          "cindex_within": 0.6528706624605678,
+          "ci": [
+            0.5939824315198736,
+            0.7106723544091549
+          ]
+        },
+        {
+          "profile": "share_immune > -0.1504 [-0.4816, 0.079] AND tumour_to_immune <= 0.0961 [-0.2501, 0.9711]",
+          "runs_appeared": 15,
+          "run_share": 0.075,
+          "n_eval_patients": 389,
+          "cindex_within": 0.6140435835351089,
+          "ci": [
+            0.5495677888908285,
+            0.6743034953016952
+          ]
+        },
+        {
+          "profile": "regions_tissue <= -0.2061 [-1.1024, 2.1998] AND tumour_to_immune > -0.2104 [-0.3944, 0.3802]",
+          "runs_appeared": 14,
+          "run_share": 0.07,
+          "n_eval_patients": 393,
+          "cindex_within": 0.604,
+          "ci": [
+            0.5251435544773345,
+            0.6793780609081168
+          ]
+        },
+        {
+          "profile": "share_immune <= -0.0883 [-0.2932, 0.2573] AND share_normal_epithelium <= -0.1217 [-0.2517, 1.3616] AND stroma_to_tumour > -0.3964 [-0.867, -0.0138]",
+          "runs_appeared": 13,
+          "run_share": 0.065,
+          "n_eval_patients": 810,
+          "cindex_within": 0.6359622956687746,
+          "ci": [
+            0.5951527528042609,
+            0.6803759935754056
+          ]
+        }
+      ],
+      "verdict_predictable": true,
+      "verdict_differs": true,
+      "null_control": {
+        "shuffles_predictable": 20,
+        "null_auroc": [
+          0.5240710365276638,
+          0.5145810989842912,
+          0.5220774714529053,
+          0.5000793779285347,
+          0.482927956371532,
+          0.5402425456692004,
+          0.5234957215045237,
+          0.5590039896752711,
+          0.5083912687422292,
+          0.5131411267427922,
+          0.503753706390764,
+          0.4926913128509242,
+          0.47431715781927297,
+          0.4948352617027573,
+          0.5056205203194906,
+          0.5190993240815913,
+          0.55114808009736,
+          0.48519420587104223,
+          0.5133545715095089,
+          0.5233643676578343
+        ],
+        "null_auroc_mean": 0.5125695050949746,
+        "null_auroc_p95": 0.5515408755762556,
+        "null_share_passing_predictable": 0.05,
+        "real_auroc_above_null_p95": true,
+        "shuffles_differs": 3,
+        "null_med3pa_runs": 20,
+        "null_share_passing_differs": 0.0
+      }
+    }
+  ]
+}

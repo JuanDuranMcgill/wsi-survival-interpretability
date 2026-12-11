@@ -1,0 +1,993 @@
+{
+  "run_dir": "/data/processed/juan/pancan/runs_audit/stroma/ours/full_rw1e-2",
+  "arm": "histoatlas",
+  "epoch": 3,
+  "n_patients": 5307,
+  "n_events": 1516,
+  "oob_cindex_within": 0.6221262517982793,
+  "patients_without_comparable_pair": 156,
+  "features": [
+    "tumor_area_fraction",
+    "stroma_area_fraction",
+    "tumor_front_fraction",
+    "largest_tumor_component_share",
+    "tumor_region_solidity",
+    "intratumoral_lymphocyte_density",
+    "stromal_lymphocyte_density",
+    "intratumoral_cancer_cell_density",
+    "fibroblast_density_stroma",
+    "intratumoral_eosinophil_density",
+    "intratumoral_neutrophil_density",
+    "tumor_nuclear_area_median",
+    "tumor_nuclear_eccentricity_median",
+    "tumor_nuclear_irregularity_median",
+    "tumor_nuclear_irregularity_iqr",
+    "tumor_pleomorphism_index",
+    "mitotic_index_tumor",
+    "apoptotic_index_tumor",
+    "apoptosis_mitosis_ratio_tumor",
+    "lymphocyte_infiltration_ratio_front",
+    "myeloid_infiltration_ratio_front",
+    "tumor_lymphocyte_nn_distance_front",
+    "tumor_fibroblast_coupling_front",
+    "tumor_stroma_interface_density",
+    "interface_normalized_immune_pressure",
+    "invasion_depth_p75",
+    "peritumoral_immune_richness",
+    "peritumoral_fibroblast_enrichment",
+    "immune_desert_fraction",
+    "deep_intratumoral_lymphocyte_fraction",
+    "fibroblast_lymphocyte_proximity_stroma",
+    "intratumoral_myeloid_lymphoid_tilt",
+    "stromal_inflammatory_tilt",
+    "eosinophil_neutrophil_ratio_peritumoral",
+    "lymphocyte_density_heterogeneity_tumor",
+    "tumor_cell_density_heterogeneity",
+    "stromal_cellularity_heterogeneity"
+  ],
+  "quantiles": [
+    {
+      "quantile": 0.5,
+      "error_threshold": 0.3425,
+      "n_discovery": 3185,
+      "n_eval": 2122,
+      "classifier_metrics_on_eval": {
+        "n": 2122,
+        "prevalence_high_error": 0.48539114043355325,
+        "majority_class_accuracy": 0.5146088595664468,
+        "plain_accuracy": 0.5560791705937794,
+        "balanced_accuracy": 0.5556998826416302,
+        "auroc": 0.5869118745332338,
+        "auroc_p_vs_0.5": 0.0004997501249375312,
+        "auroc_n_permutations": 2000,
+        "average_precision": 0.5431006133008024,
+        "average_precision_baseline": 0.48539114043355325,
+        "note": "Accuracy must be read against majority_class_accuracy, not 0.50. AUROC is the threshold-free metric; its null is 0.50."
+      },
+      "eval_cindex_within": 0.6214869443890771,
+      "n_runs_completed": 200,
+      "profiles": [
+        {
+          "profile": "invasion_depth_p75 > -1.3728 [-1.5882, 0.4616]",
+          "runs_appeared": 145,
+          "run_share": 0.725,
+          "n_eval_patients": 2044,
+          "cindex_within": 0.6216090239582363,
+          "ci": [
+            0.5909028573719727,
+            0.6500145403371587
+          ]
+        },
+        {
+          "profile": "invasion_depth_p75 <= -1.3728 [-1.5882, 0.4616]",
+          "runs_appeared": 145,
+          "run_share": 0.725,
+          "n_eval_patients": 78,
+          "cindex_within": 0.53125,
+          "ci": [
+            0.35292114900434884,
+            0.7164627587330907
+          ]
+        },
+        {
+          "profile": "invasion_depth_p75 > -1.4442 [-1.5882, -1.0109] AND tumor_stroma_interface_density <= 1.8137 [-0.8162, 3.2716]",
+          "runs_appeared": 19,
+          "run_share": 0.095,
+          "n_eval_patients": 1948,
+          "cindex_within": 0.6221028488652824,
+          "ci": [
+            0.5916356093270506,
+            0.6504622197180424
+          ]
+        },
+        {
+          "profile": "invasion_depth_p75 > -1.4446 [-1.5882, -1.1798] AND tumor_stroma_interface_density > 1.8137 [-0.8162, 3.2716]",
+          "runs_appeared": 17,
+          "run_share": 0.085,
+          "n_eval_patients": 101,
+          "cindex_within": 0.6451612903225806,
+          "ci": [
+            0.31517454954954954,
+            0.9495853397538789
+          ]
+        },
+        {
+          "profile": "invasion_depth_p75 <= -1.0962 [-1.3491, 1.6057] AND invasion_depth_p75 > -1.4553 [-1.5824, -1.1406]",
+          "runs_appeared": 17,
+          "run_share": 0.085,
+          "n_eval_patients": 59,
+          "cindex_within": 0.7294117647058823,
+          "ci": [
+            0.5161045943304008,
+            0.9025131839156229
+          ]
+        },
+        {
+          "profile": "invasion_depth_p75 > -1.0801 [-1.3484, 1.6057]",
+          "runs_appeared": 14,
+          "run_share": 0.07,
+          "n_eval_patients": 1989,
+          "cindex_within": 0.6220977715552445,
+          "ci": [
+            0.5889032348573464,
+            0.6518938675321322
+          ]
+        },
+        {
+          "profile": "invasion_depth_p75 > -1.4444 [-1.5644, -0.8061] AND tumor_fibroblast_coupling_front > -0.8899 [-1.1272, -0.3786]",
+          "runs_appeared": 11,
+          "run_share": 0.055,
+          "n_eval_patients": 1859,
+          "cindex_within": 0.6163918942126052,
+          "ci": [
+            0.5848866550101454,
+            0.6452538581701684
+          ]
+        }
+      ],
+      "verdict_predictable": true,
+      "verdict_differs": false,
+      "null_control": {
+        "shuffles_predictable": 20,
+        "null_auroc": [
+          0.5265505590432846,
+          0.5430073971336107,
+          0.5433622207705525,
+          0.5224292689167005,
+          0.5105231338241047,
+          0.5527179131548063,
+          0.5115517977168462,
+          0.519962480884811,
+          0.5477426295387461,
+          0.5611775210531548,
+          0.5391434617162771,
+          0.5283020377680572,
+          0.5119785554251574,
+          0.5396938013442868,
+          0.557396244532167,
+          0.5170142963832285,
+          0.5359683155512448,
+          0.501151356733881,
+          0.5421658175772174,
+          0.529512073686831
+        ],
+        "null_auroc_mean": 0.5320675441377484,
+        "null_auroc_p95": 0.5575853083582164,
+        "null_share_passing_predictable": 0.5,
+        "real_auroc_above_null_p95": true,
+        "shuffles_differs": 3,
+        "null_med3pa_runs": 20,
+        "null_share_passing_differs": 0.6666666666666666
+      }
+    },
+    {
+      "quantile": 0.7,
+      "error_threshold": 0.48427672955974843,
+      "n_discovery": 3184,
+      "n_eval": 2123,
+      "classifier_metrics_on_eval": {
+        "n": 2123,
+        "prevalence_high_error": 0.29156853509185116,
+        "majority_class_accuracy": 0.7084314649081489,
+        "plain_accuracy": 0.6382477626000942,
+        "balanced_accuracy": 0.562162719554532,
+        "auroc": 0.5941968428831678,
+        "auroc_p_vs_0.5": 0.0004997501249375312,
+        "auroc_n_permutations": 2000,
+        "average_precision": 0.36856496869021926,
+        "average_precision_baseline": 0.29156853509185116,
+        "note": "Accuracy must be read against majority_class_accuracy, not 0.50. AUROC is the threshold-free metric; its null is 0.50."
+      },
+      "eval_cindex_within": 0.6217679113484256,
+      "n_runs_completed": 200,
+      "profiles": [
+        {
+          "profile": "invasion_depth_p75 > -1.1934 [-1.5305, -0.6905]",
+          "runs_appeared": 77,
+          "run_share": 0.385,
+          "n_eval_patients": 2027,
+          "cindex_within": 0.6177520242526574,
+          "ci": [
+            0.5868867619641717,
+            0.6491950522829596
+          ]
+        },
+        {
+          "profile": "invasion_depth_p75 <= -1.1934 [-1.5305, -0.6905]",
+          "runs_appeared": 77,
+          "run_share": 0.385,
+          "n_eval_patients": 96,
+          "cindex_within": 0.6865079365079365,
+          "ci": [
+            0.5223507978090022,
+            0.8536158336391679
+          ]
+        },
+        {
+          "profile": "tumor_fibroblast_coupling_front <= -0.8519 [-1.0752, -0.5219]",
+          "runs_appeared": 35,
+          "run_share": 0.175,
+          "n_eval_patients": 261,
+          "cindex_within": 0.5977186311787073,
+          "ci": [
+            0.49518096614197554,
+            0.6961128127801258
+          ]
+        },
+        {
+          "profile": "tumor_fibroblast_coupling_front > -0.8519 [-1.0752, -0.5219]",
+          "runs_appeared": 35,
+          "run_share": 0.175,
+          "n_eval_patients": 1862,
+          "cindex_within": 0.624221620789051,
+          "ci": [
+            0.5941097066698243,
+            0.6555306817359432
+          ]
+        },
+        {
+          "profile": "peritumoral_fibroblast_enrichment <= 0.5766 [-0.6205, 1.1864]",
+          "runs_appeared": 28,
+          "run_share": 0.14,
+          "n_eval_patients": 1741,
+          "cindex_within": 0.613486800950832,
+          "ci": [
+            0.5803888148208398,
+            0.6440838734194411
+          ]
+        },
+        {
+          "profile": "peritumoral_fibroblast_enrichment > 0.5766 [-0.6205, 1.1864]",
+          "runs_appeared": 28,
+          "run_share": 0.14,
+          "n_eval_patients": 382,
+          "cindex_within": 0.6566687938736439,
+          "ci": [
+            0.5555949847656817,
+            0.7485208011579502
+          ]
+        },
+        {
+          "profile": "tumor_stroma_interface_density > 0.6575 [0.1792, 1.5118]",
+          "runs_appeared": 13,
+          "run_share": 0.065,
+          "n_eval_patients": 487,
+          "cindex_within": 0.5935649935649936,
+          "ci": [
+            0.504483853204633,
+            0.6846945030733298
+          ]
+        },
+        {
+          "profile": "invasion_depth_p75 > -1.1589 [-1.5644, -0.8236] AND tumor_cell_density_heterogeneity > 0.5121 [0.1249, 2.0078]",
+          "runs_appeared": 13,
+          "run_share": 0.065,
+          "n_eval_patients": 497,
+          "cindex_within": 0.5588050314465409,
+          "ci": [
+            0.47316405646563986,
+            0.6425023322996953
+          ]
+        },
+        {
+          "profile": "tumor_stroma_interface_density <= 0.6575 [0.1792, 1.5118]",
+          "runs_appeared": 13,
+          "run_share": 0.065,
+          "n_eval_patients": 1636,
+          "cindex_within": 0.6307560564625286,
+          "ci": [
+            0.5998549646486387,
+            0.6594544354043773
+          ]
+        },
+        {
+          "profile": "invasion_depth_p75 > -1.1543 [-1.3249, -0.8236] AND tumor_cell_density_heterogeneity <= 0.5298 [0.1547, 2.0078]",
+          "runs_appeared": 12,
+          "run_share": 0.06,
+          "n_eval_patients": 1527,
+          "cindex_within": 0.6185544430538172,
+          "ci": [
+            0.5841324752348738,
+            0.65165371018548
+          ]
+        },
+        {
+          "profile": "intratumoral_lymphocyte_density <= 1.3471 [-0.3292, 4.6809] AND invasion_depth_p75 > -1.2011 [-1.5497, -0.9211]",
+          "runs_appeared": 12,
+          "run_share": 0.06,
+          "n_eval_patients": 1912,
+          "cindex_within": 0.6120363442009621,
+          "ci": [
+            0.5814347788610374,
+            0.6423104721836653
+          ]
+        },
+        {
+          "profile": "invasion_depth_p75 <= -1.1981 [-1.391, -0.6566] AND tumor_fibroblast_coupling_front <= -0.8063 [-0.894, -0.2711]",
+          "runs_appeared": 12,
+          "run_share": 0.06,
+          "n_eval_patients": 57,
+          "cindex_within": 0.6698717948717948,
+          "ci": [
+            0.4632759132759133,
+            0.8612916085309945
+          ]
+        },
+        {
+          "profile": "invasion_depth_p75 > -1.2178 [-1.4446, -0.6566] AND tumor_fibroblast_coupling_front <= -0.7774 [-1.0376, -0.3721]",
+          "runs_appeared": 12,
+          "run_share": 0.06,
+          "n_eval_patients": 283,
+          "cindex_within": 0.5452570601013759,
+          "ci": [
+            0.4474813113444419,
+            0.6399882478007295
+          ]
+        },
+        {
+          "profile": "invasion_depth_p75 > -1.259 [-1.3728, -1.0369] AND tumor_nuclear_area_median <= -0.5865 [-1.2462, -0.098]",
+          "runs_appeared": 11,
+          "run_share": 0.055,
+          "n_eval_patients": 575,
+          "cindex_within": 0.5508450300773418,
+          "ci": [
+            0.47975917036124016,
+            0.6219981660429758
+          ]
+        },
+        {
+          "profile": "invasion_depth_p75 <= -0.9665 [-1.3728, -0.8236] AND peritumoral_fibroblast_enrichment > 0.4753 [0.2497, 1.0231]",
+          "runs_appeared": 10,
+          "run_share": 0.05,
+          "n_eval_patients": 99,
+          "cindex_within": 0.6744186046511628,
+          "ci": [
+            0.49722242921013415,
+            0.8760418274425065
+          ]
+        },
+        {
+          "profile": "intratumoral_lymphocyte_density > 1.2312 [-0.3292, 4.6809] AND invasion_depth_p75 > -1.1587 [-1.3482, -0.9211]",
+          "runs_appeared": 10,
+          "run_share": 0.05,
+          "n_eval_patients": 132,
+          "cindex_within": 0.6741573033707865,
+          "ci": [
+            0.4942089709913203,
+            0.8396958798199256
+          ]
+        },
+        {
+          "profile": "invasion_depth_p75 <= -1.1989 [-1.4656, -0.6843] AND tumor_stroma_interface_density > 1.1302 [0.2841, 1.4102]",
+          "runs_appeared": 10,
+          "run_share": 0.05,
+          "n_eval_patients": 52,
+          "cindex_within": 0.5705521472392638,
+          "ci": [
+            0.36108963344788086,
+            0.8375907258064516
+          ]
+        },
+        {
+          "profile": "peritumoral_fibroblast_enrichment > 0.6009 [0.095, 0.9955] AND tumor_stroma_interface_density > 0.3651 [-0.7243, 1.0661]",
+          "runs_appeared": 10,
+          "run_share": 0.05,
+          "n_eval_patients": 160,
+          "cindex_within": 0.6229508196721312,
+          "ci": [
+            0.43381127450980395,
+            0.8028491701137642
+          ]
+        }
+      ],
+      "verdict_predictable": true,
+      "verdict_differs": false,
+      "null_control": {
+        "shuffles_predictable": 20,
+        "null_auroc": [
+          0.47614663146824626,
+          0.5370952540797356,
+          0.521577842043655,
+          0.5465085698157747,
+          0.5348800179026372,
+          0.5180693985402465,
+          0.5108319562073952,
+          0.5152463651050081,
+          0.5489776320764445,
+          0.5214707198091303,
+          0.557311896332451,
+          0.541207292132128,
+          0.5165147524616126,
+          0.5096205157336638,
+          0.5333813175652414,
+          0.5469277181023204,
+          0.5198949787380267,
+          0.5360847110988898,
+          0.5197477707773877,
+          0.5491063743716863
+        ],
+        "null_auroc_mean": 0.528030085718084,
+        "null_auroc_p95": 0.5495166504697245,
+        "null_share_passing_predictable": 0.3,
+        "real_auroc_above_null_p95": true,
+        "shuffles_differs": 3,
+        "null_med3pa_runs": 20,
+        "null_share_passing_differs": 0.3333333333333333
+      }
+    },
+    {
+      "quantile": 0.8,
+      "error_threshold": 0.6,
+      "n_discovery": 3184,
+      "n_eval": 2123,
+      "classifier_metrics_on_eval": {
+        "n": 2123,
+        "prevalence_high_error": 0.19453603391427227,
+        "majority_class_accuracy": 0.8054639660857277,
+        "plain_accuracy": 0.7381064531323599,
+        "balanced_accuracy": 0.5821517069509933,
+        "auroc": 0.6393412910808094,
+        "auroc_p_vs_0.5": 0.0004997501249375312,
+        "auroc_n_permutations": 2000,
+        "average_precision": 0.2880281402928633,
+        "average_precision_baseline": 0.19453603391427227,
+        "note": "Accuracy must be read against majority_class_accuracy, not 0.50. AUROC is the threshold-free metric; its null is 0.50."
+      },
+      "eval_cindex_within": 0.6213155291790307,
+      "n_runs_completed": 200,
+      "profiles": [
+        {
+          "profile": "peritumoral_fibroblast_enrichment > 0.4181 [-0.2561, 1.3614]",
+          "runs_appeared": 120,
+          "run_share": 0.6,
+          "n_eval_patients": 495,
+          "cindex_within": 0.6154592496765847,
+          "ci": [
+            0.5364092141372943,
+            0.6873921247456454
+          ]
+        },
+        {
+          "profile": "peritumoral_fibroblast_enrichment <= 0.4181 [-0.2561, 1.3614]",
+          "runs_appeared": 120,
+          "run_share": 0.6,
+          "n_eval_patients": 1628,
+          "cindex_within": 0.6177846312002055,
+          "ci": [
+            0.5854493453612277,
+            0.6494755461284608
+          ]
+        },
+        {
+          "profile": "intratumoral_lymphocyte_density > 0.0091 [-0.5549, 2.1795] AND peritumoral_fibroblast_enrichment <= 0.4522 [-0.732, 1.3614]",
+          "runs_appeared": 29,
+          "run_share": 0.145,
+          "n_eval_patients": 465,
+          "cindex_within": 0.6112633939695988,
+          "ci": [
+            0.5450461910056928,
+            0.6683201798520143
+          ]
+        },
+        {
+          "profile": "intratumoral_lymphocyte_density <= 0.0273 [-0.5549, 2.1795] AND peritumoral_fibroblast_enrichment <= 0.4531 [0.1578, 1.3614]",
+          "runs_appeared": 29,
+          "run_share": 0.145,
+          "n_eval_patients": 1200,
+          "cindex_within": 0.6127978023018993,
+          "ci": [
+            0.5736930153115513,
+            0.6504040523697043
+          ]
+        },
+        {
+          "profile": "invasion_depth_p75 > -1.0465 [-1.3728, -0.5975] AND peritumoral_fibroblast_enrichment > 0.4129 [-0.2227, 0.9579]",
+          "runs_appeared": 25,
+          "run_share": 0.125,
+          "n_eval_patients": 396,
+          "cindex_within": 0.6158940397350994,
+          "ci": [
+            0.5287894412123141,
+            0.7006424267779103
+          ]
+        },
+        {
+          "profile": "invasion_depth_p75 <= -1.0223 [-1.3728, -0.5975] AND peritumoral_fibroblast_enrichment > 0.4231 [-0.035, 0.9579]",
+          "runs_appeared": 24,
+          "run_share": 0.12,
+          "n_eval_patients": 105,
+          "cindex_within": 0.5677290836653387,
+          "ci": [
+            0.37895236612702365,
+            0.7785331355669304
+          ]
+        },
+        {
+          "profile": "invasion_depth_p75 <= -1.0215 [-1.287, -0.7491]",
+          "runs_appeared": 23,
+          "run_share": 0.115,
+          "n_eval_patients": 166,
+          "cindex_within": 0.6300469483568075,
+          "ci": [
+            0.4861727715884309,
+            0.778423056885559
+          ]
+        },
+        {
+          "profile": "invasion_depth_p75 > -1.0215 [-1.287, -0.7491]",
+          "runs_appeared": 23,
+          "run_share": 0.115,
+          "n_eval_patients": 1957,
+          "cindex_within": 0.6227014346296129,
+          "ci": [
+            0.5916219141094078,
+            0.6517553977453443
+          ]
+        },
+        {
+          "profile": "peritumoral_fibroblast_enrichment > 0.4276 [0.1132, 0.6775] AND tumor_cell_density_heterogeneity > -0.1543 [-1.385, 0.2223]",
+          "runs_appeared": 20,
+          "run_share": 0.1,
+          "n_eval_patients": 281,
+          "cindex_within": 0.6122448979591837,
+          "ci": [
+            0.5,
+            0.7201985200980526
+          ]
+        },
+        {
+          "profile": "peritumoral_fibroblast_enrichment <= 0.4008 [-0.1509, 0.7899] AND tumor_cell_density_heterogeneity > -0.0493 [-0.5588, 1.1028]",
+          "runs_appeared": 18,
+          "run_share": 0.09,
+          "n_eval_patients": 670,
+          "cindex_within": 0.6204615610759959,
+          "ci": [
+            0.5706587089382932,
+            0.6702131286454729
+          ]
+        },
+        {
+          "profile": "peritumoral_fibroblast_enrichment > 0.4355 [0.1132, 0.6775] AND tumor_cell_density_heterogeneity <= -0.1913 [-1.385, 0.2223]",
+          "runs_appeared": 16,
+          "run_share": 0.08,
+          "n_eval_patients": 189,
+          "cindex_within": 0.6028225806451613,
+          "ci": [
+            0.4730333117023578,
+            0.7345400273511467
+          ]
+        },
+        {
+          "profile": "peritumoral_fibroblast_enrichment <= 0.3812 [-0.1509, 0.7899] AND tumor_cell_density_heterogeneity <= -0.0799 [-0.5588, 1.1028]",
+          "runs_appeared": 14,
+          "run_share": 0.07,
+          "n_eval_patients": 923,
+          "cindex_within": 0.6164874551971327,
+          "ci": [
+            0.570720959681969,
+            0.6638004883462739
+          ]
+        },
+        {
+          "profile": "tumor_cell_density_heterogeneity <= -0.1312 [-0.3156, 0.2223]",
+          "runs_appeared": 13,
+          "run_share": 0.065,
+          "n_eval_patients": 1104,
+          "cindex_within": 0.6014176949330533,
+          "ci": [
+            0.5601883531361382,
+            0.6412072790207204
+          ]
+        },
+        {
+          "profile": "tumor_cell_density_heterogeneity > -0.1312 [-0.3156, 0.2223]",
+          "runs_appeared": 13,
+          "run_share": 0.065,
+          "n_eval_patients": 1019,
+          "cindex_within": 0.6276150627615062,
+          "ci": [
+            0.5868621759549955,
+            0.6688802858341815
+          ]
+        },
+        {
+          "profile": "peritumoral_fibroblast_enrichment <= 0.4951 [-0.035, 0.7572] AND stromal_lymphocyte_density <= 1.0556 [0.2478, 1.3148]",
+          "runs_appeared": 13,
+          "run_share": 0.065,
+          "n_eval_patients": 1460,
+          "cindex_within": 0.6237690673875266,
+          "ci": [
+            0.5867718163478798,
+            0.6590526567809294
+          ]
+        },
+        {
+          "profile": "peritumoral_fibroblast_enrichment > 0.4567 [-0.1958, 0.7899] AND tumor_fibroblast_coupling_front <= -0.5911 [-0.7664, -0.316]",
+          "runs_appeared": 12,
+          "run_share": 0.06,
+          "n_eval_patients": 205,
+          "cindex_within": 0.570801317233809,
+          "ci": [
+            0.4416679068194309,
+            0.6969430907987477
+          ]
+        },
+        {
+          "profile": "peritumoral_fibroblast_enrichment > 0.469 [-0.1244, 0.7899] AND tumor_fibroblast_coupling_front > -0.6288 [-0.7664, -0.316]",
+          "runs_appeared": 11,
+          "run_share": 0.055,
+          "n_eval_patients": 262,
+          "cindex_within": 0.6132167152575316,
+          "ci": [
+            0.5012260938858302,
+            0.7203733766233766
+          ]
+        },
+        {
+          "profile": "peritumoral_fibroblast_enrichment <= 0.4442 [-0.035, 0.6507] AND stromal_lymphocyte_density > 1.0556 [0.2478, 1.3148]",
+          "runs_appeared": 11,
+          "run_share": 0.055,
+          "n_eval_patients": 222,
+          "cindex_within": 0.6327639751552795,
+          "ci": [
+            0.5512992361939777,
+            0.712702556331982
+          ]
+        },
+        {
+          "profile": "intratumoral_lymphocyte_density <= -0.0426 [-0.4102, 1.5117] AND invasion_depth_p75 > -1.047 [-1.0979, -0.9114]",
+          "runs_appeared": 10,
+          "run_share": 0.05,
+          "n_eval_patients": 1295,
+          "cindex_within": 0.6125147579693034,
+          "ci": [
+            0.5722774486389552,
+            0.6525682332349955
+          ]
+        },
+        {
+          "profile": "peritumoral_fibroblast_enrichment <= 0.3871 [0.0127, 0.5268] AND tumor_lymphocyte_nn_distance_front <= -0.2872 [-0.5594, 0.2308]",
+          "runs_appeared": 10,
+          "run_share": 0.05,
+          "n_eval_patients": 371,
+          "cindex_within": 0.6556586270871985,
+          "ci": [
+            0.5839731436768071,
+            0.7210825141156552
+          ]
+        }
+      ],
+      "verdict_predictable": true,
+      "verdict_differs": false,
+      "null_control": {
+        "shuffles_predictable": 20,
+        "null_auroc": [
+          0.5355149605405098,
+          0.5398824731732242,
+          0.5362672457843638,
+          0.5538677201478273,
+          0.5592540673718194,
+          0.5057500141940612,
+          0.4956211321183217,
+          0.5046684267302561,
+          0.539529041049225,
+          0.52230454777721,
+          0.5376874389363239,
+          0.514152898427298,
+          0.5552043951687127,
+          0.5044171918469313,
+          0.528238675785509,
+          0.5499964600767455,
+          0.5190384942939874,
+          0.53264208255266,
+          0.5473939703628002,
+          0.5196261284278657
+        ],
+        "null_auroc_mean": 0.5300528682382827,
+        "null_auroc_p95": 0.555406878778868,
+        "null_share_passing_predictable": 0.25,
+        "real_auroc_above_null_p95": true,
+        "shuffles_differs": 3,
+        "null_med3pa_runs": 20,
+        "null_share_passing_differs": 0.0
+      }
+    },
+    {
+      "quantile": 0.9,
+      "error_threshold": 0.7704918032786885,
+      "n_discovery": 3185,
+      "n_eval": 2122,
+      "classifier_metrics_on_eval": {
+        "n": 2122,
+        "prevalence_high_error": 0.09707822808671066,
+        "majority_class_accuracy": 0.9029217719132894,
+        "plain_accuracy": 0.8397737983034873,
+        "balanced_accuracy": 0.5430153839917303,
+        "auroc": 0.6425983541763788,
+        "auroc_p_vs_0.5": 0.0004997501249375312,
+        "auroc_n_permutations": 2000,
+        "average_precision": 0.15312981850540383,
+        "average_precision_baseline": 0.09707822808671066,
+        "note": "Accuracy must be read against majority_class_accuracy, not 0.50. AUROC is the threshold-free metric; its null is 0.50."
+      },
+      "eval_cindex_within": 0.646406825391038,
+      "n_runs_completed": 200,
+      "profiles": [
+        {
+          "profile": "intratumoral_lymphocyte_density <= 0.0576 [-0.473, 0.5702]",
+          "runs_appeared": 70,
+          "run_share": 0.35,
+          "n_eval_patients": 1534,
+          "cindex_within": 0.6631661386209106,
+          "ci": [
+            0.6312692154112814,
+            0.69918115903613
+          ]
+        },
+        {
+          "profile": "tumor_cell_density_heterogeneity > -0.3371 [-0.8308, 0.5504]",
+          "runs_appeared": 70,
+          "run_share": 0.35,
+          "n_eval_patients": 1188,
+          "cindex_within": 0.6494927166581647,
+          "ci": [
+            0.6126969094748695,
+            0.686785055897857
+          ]
+        },
+        {
+          "profile": "intratumoral_lymphocyte_density > 0.0576 [-0.473, 0.5702]",
+          "runs_appeared": 70,
+          "run_share": 0.35,
+          "n_eval_patients": 588,
+          "cindex_within": 0.5913374411018485,
+          "ci": [
+            0.5326365173589116,
+            0.6450008043789871
+          ]
+        },
+        {
+          "profile": "tumor_cell_density_heterogeneity <= -0.3371 [-0.8308, 0.5504]",
+          "runs_appeared": 70,
+          "run_share": 0.35,
+          "n_eval_patients": 934,
+          "cindex_within": 0.6433660212890788,
+          "ci": [
+            0.6002075461294447,
+            0.6853968393308859
+          ]
+        },
+        {
+          "profile": "peritumoral_fibroblast_enrichment > 0.4118 [-0.439, 0.6252]",
+          "runs_appeared": 37,
+          "run_share": 0.185,
+          "n_eval_patients": 516,
+          "cindex_within": 0.6659604519774012,
+          "ci": [
+            0.5825342802588586,
+            0.7408455249569708
+          ]
+        },
+        {
+          "profile": "peritumoral_fibroblast_enrichment <= 0.4118 [-0.439, 0.6252]",
+          "runs_appeared": 37,
+          "run_share": 0.185,
+          "n_eval_patients": 1606,
+          "cindex_within": 0.6357774862533844,
+          "ci": [
+            0.6066881550087314,
+            0.6629981255329994
+          ]
+        },
+        {
+          "profile": "intratumoral_lymphocyte_density <= -0.0202 [-0.3833, 1.207] AND peritumoral_fibroblast_enrichment <= 0.4008 [-0.5147, 0.8758]",
+          "runs_appeared": 33,
+          "run_share": 0.165,
+          "n_eval_patients": 1120,
+          "cindex_within": 0.6557692307692308,
+          "ci": [
+            0.6200895544662688,
+            0.6927592840670316
+          ]
+        },
+        {
+          "profile": "intratumoral_lymphocyte_density <= 0.0467 [-0.5465, 0.5932] AND tumor_cell_density_heterogeneity > -0.3319 [-0.8873, 0.5354]",
+          "runs_appeared": 33,
+          "run_share": 0.165,
+          "n_eval_patients": 741,
+          "cindex_within": 0.6544267053701016,
+          "ci": [
+            0.604732859245379,
+            0.7010438468267465
+          ]
+        },
+        {
+          "profile": "intratumoral_lymphocyte_density > 0.0135 [-0.5465, 0.5932] AND tumor_cell_density_heterogeneity > -0.3212 [-0.8281, 0.0026]",
+          "runs_appeared": 31,
+          "run_share": 0.155,
+          "n_eval_patients": 456,
+          "cindex_within": 0.6270806658130602,
+          "ci": [
+            0.5628703532915116,
+            0.6891773658127213
+          ]
+        },
+        {
+          "profile": "peritumoral_fibroblast_enrichment <= 0.0533 [-0.3849, 0.5292] AND tumor_cell_density_heterogeneity > -0.3649 [-0.8308, 0.3842]",
+          "runs_appeared": 29,
+          "run_share": 0.145,
+          "n_eval_patients": 656,
+          "cindex_within": 0.6516675489677077,
+          "ci": [
+            0.6068982649935564,
+            0.69299603079644
+          ]
+        },
+        {
+          "profile": "peritumoral_fibroblast_enrichment > 0.0786 [-0.3849, 0.6057] AND tumor_cell_density_heterogeneity > -0.4428 [-0.8308, -0.1118]",
+          "runs_appeared": 26,
+          "run_share": 0.13,
+          "n_eval_patients": 582,
+          "cindex_within": 0.6645244215938303,
+          "ci": [
+            0.5981728457900959,
+            0.7276442961099073
+          ]
+        },
+        {
+          "profile": "intratumoral_lymphocyte_density <= -0.002 [-0.397, 0.5632] AND invasion_depth_p75 > -0.9946 [-1.2769, -0.539]",
+          "runs_appeared": 22,
+          "run_share": 0.11,
+          "n_eval_patients": 1302,
+          "cindex_within": 0.6702224239673173,
+          "ci": [
+            0.6311856072418471,
+            0.7052069526968952
+          ]
+        },
+        {
+          "profile": "intratumoral_lymphocyte_density > 0.0128 [-0.3833, 1.207] AND peritumoral_fibroblast_enrichment <= 0.2788 [-0.6076, 0.6252]",
+          "runs_appeared": 21,
+          "run_share": 0.105,
+          "n_eval_patients": 415,
+          "cindex_within": 0.5892143808255659,
+          "ci": [
+            0.5268393022175903,
+            0.6582643626415486
+          ]
+        },
+        {
+          "profile": "intratumoral_lymphocyte_density <= 0.0164 [-0.397, 0.5632] AND invasion_depth_p75 <= -1.0311 [-1.2769, -0.539]",
+          "runs_appeared": 21,
+          "run_share": 0.105,
+          "n_eval_patients": 157,
+          "cindex_within": 0.5895238095238096,
+          "ci": [
+            0.43165211531700454,
+            0.7417204475287805
+          ]
+        },
+        {
+          "profile": "intratumoral_lymphocyte_density <= -0.0594 [-0.5612, 0.5702] AND peritumoral_fibroblast_enrichment > 0.4905 [-0.5147, 0.8758]",
+          "runs_appeared": 20,
+          "run_share": 0.1,
+          "n_eval_patients": 289,
+          "cindex_within": 0.5616438356164384,
+          "ci": [
+            0.43218780625995346,
+            0.7002178869113787
+          ]
+        },
+        {
+          "profile": "intratumoral_lymphocyte_density <= 0.4946 [0.013, 1.0576] AND intratumoral_lymphocyte_density > -0.0221 [-0.5523, 0.5632]",
+          "runs_appeared": 18,
+          "run_share": 0.09,
+          "n_eval_patients": 349,
+          "cindex_within": 0.5802939575394666,
+          "ci": [
+            0.5114186513682725,
+            0.6540082650014991
+          ]
+        },
+        {
+          "profile": "peritumoral_fibroblast_enrichment <= 0.4495 [-0.1873, 1.0767] AND tumor_cell_density_heterogeneity <= -0.3212 [-0.8308, 0.3842]",
+          "runs_appeared": 17,
+          "run_share": 0.085,
+          "n_eval_patients": 776,
+          "cindex_within": 0.6425730994152047,
+          "ci": [
+            0.6009069793264006,
+            0.6846336652813098
+          ]
+        },
+        {
+          "profile": "intratumoral_lymphocyte_density <= -0.0613 [-0.4934, 0.5455] AND peritumoral_fibroblast_enrichment <= 0.3674 [-0.3721, 0.7147] AND tumor_cell_density_heterogeneity > -0.4431 [-0.8308, 1.8524]",
+          "runs_appeared": 17,
+          "run_share": 0.085,
+          "n_eval_patients": 550,
+          "cindex_within": 0.6529474812433012,
+          "ci": [
+            0.5987116701292207,
+            0.7022536183687338
+          ]
+        },
+        {
+          "profile": "intratumoral_lymphocyte_density > 0.5062 [0.013, 1.0576]",
+          "runs_appeared": 17,
+          "run_share": 0.085,
+          "n_eval_patients": 311,
+          "cindex_within": 0.6165413533834586,
+          "ci": [
+            0.529743767960289,
+            0.7021354436948625
+          ]
+        },
+        {
+          "profile": "intratumoral_lymphocyte_density <= 0.0434 [-0.473, 0.3234] AND tumor_cell_density_heterogeneity <= -0.484 [-0.8873, 0.5354]",
+          "runs_appeared": 16,
+          "run_share": 0.08,
+          "n_eval_patients": 639,
+          "cindex_within": 0.6610986740141209,
+          "ci": [
+            0.6090126825882576,
+            0.7080482121465729
+          ]
+        }
+      ],
+      "verdict_predictable": true,
+      "verdict_differs": true,
+      "null_control": {
+        "shuffles_predictable": 20,
+        "null_auroc": [
+          0.5276415266432901,
+          0.545417183544623,
+          0.5440642925187993,
+          0.5677610110059387,
+          0.5579661308956767,
+          0.5441035571288816,
+          0.5199064584840447,
+          0.5186067251758315,
+          0.5675152522447656,
+          0.5144801468437668,
+          0.5822329083649188,
+          0.5470244434111784,
+          0.5400542595786311,
+          0.4739698400794536,
+          0.5221702822910048,
+          0.5109578004337515,
+          0.554647120822101,
+          0.5196683016802806,
+          0.5902569765917319,
+          0.5310238766037659
+        ],
+        "null_auroc_mean": 0.5389734047171219,
+        "null_auroc_p95": 0.5826341117762595,
+        "null_share_passing_predictable": 0.2,
+        "real_auroc_above_null_p95": true,
+        "shuffles_differs": 3,
+        "null_med3pa_runs": 20,
+        "null_share_passing_differs": 0.0
+      }
+    }
+  ]
+}

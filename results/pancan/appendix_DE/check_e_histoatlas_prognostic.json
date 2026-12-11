@@ -1,0 +1,240 @@
+{
+  "alpha": 0.025,
+  "patients": 5521,
+  "events": 1633,
+  "dropped_under_half_present": [
+    "perinecrotic_lymphocyte_enrichment",
+    "perinecrotic_myeloid_tilt",
+    "perinecrotic_neutrophil_enrichment"
+  ],
+  "verdict": true,
+  "positive_control": {
+    "feature": "intratumoral_lymphocyte_density",
+    "hr": 0.8731925301925623,
+    "protective": true
+  },
+  "features": [
+    {
+      "feature": "tumor_lymphocyte_nn_distance_front",
+      "hr": 1.060874,
+      "p": 1e-06,
+      "q": 2.3e-05
+    },
+    {
+      "feature": "lymphocyte_density_heterogeneity_tumor",
+      "hr": 0.864123,
+      "p": 1.1e-05,
+      "q": 0.00021
+    },
+    {
+      "feature": "stromal_cellularity_heterogeneity",
+      "hr": 0.883187,
+      "p": 2.2e-05,
+      "q": 0.000224
+    },
+    {
+      "feature": "intratumoral_lymphocyte_density",
+      "hr": 0.873193,
+      "p": 2.7e-05,
+      "q": 0.000224
+    },
+    {
+      "feature": "interface_normalized_immune_pressure",
+      "hr": 0.842973,
+      "p": 3e-05,
+      "q": 0.000224
+    },
+    {
+      "feature": "lymphocyte_infiltration_ratio_front",
+      "hr": 0.888509,
+      "p": 7.6e-05,
+      "q": 0.000449
+    },
+    {
+      "feature": "deep_intratumoral_lymphocyte_fraction",
+      "hr": 0.892958,
+      "p": 8.5e-05,
+      "q": 0.000449
+    },
+    {
+      "feature": "peritumoral_fibroblast_enrichment",
+      "hr": 0.881364,
+      "p": 0.000204,
+      "q": 0.000945
+    },
+    {
+      "feature": "stromal_lymphocyte_density",
+      "hr": 0.906812,
+      "p": 0.00083,
+      "q": 0.00341
+    },
+    {
+      "feature": "tumor_nuclear_area_median",
+      "hr": 1.085228,
+      "p": 0.00195,
+      "q": 0.007216
+    },
+    {
+      "feature": "myeloid_infiltration_ratio_front",
+      "hr": 0.886593,
+      "p": 0.002425,
+      "q": 0.008158
+    },
+    {
+      "feature": "largest_tumor_component_share",
+      "hr": 0.93102,
+      "p": 0.010873,
+      "q": 0.033526
+    },
+    {
+      "feature": "tumor_region_solidity",
+      "hr": 1.063199,
+      "p": 0.020426,
+      "q": 0.0556
+    },
+    {
+      "feature": "tumor_cell_density_heterogeneity",
+      "hr": 0.93938,
+      "p": 0.021038,
+      "q": 0.0556
+    },
+    {
+      "feature": "intratumoral_eosinophil_density",
+      "hr": 0.929034,
+      "p": 0.027429,
+      "q": 0.067659
+    },
+    {
+      "feature": "mitotic_index_tumor",
+      "hr": 0.939205,
+      "p": 0.03804,
+      "q": 0.087967
+    },
+    {
+      "feature": "tumor_front_fraction",
+      "hr": 1.05792,
+      "p": 0.069799,
+      "q": 0.151916
+    },
+    {
+      "feature": "tumor_nuclear_eccentricity_median",
+      "hr": 1.057506,
+      "p": 0.095584,
+      "q": 0.196478
+    },
+    {
+      "feature": "intratumoral_cancer_cell_density",
+      "hr": 1.045505,
+      "p": 0.109576,
+      "q": 0.213386
+    },
+    {
+      "feature": "invasion_depth_p75",
+      "hr": 1.036694,
+      "p": 0.174372,
+      "q": 0.322588
+    },
+    {
+      "feature": "tumor_stroma_interface_density",
+      "hr": 0.95773,
+      "p": 0.202138,
+      "q": 0.356148
+    },
+    {
+      "feature": "intratumoral_myeloid_lymphoid_tilt",
+      "hr": 1.027045,
+      "p": 0.222577,
+      "q": 0.374334
+    },
+    {
+      "feature": "tumor_fibroblast_coupling_front",
+      "hr": 1.030474,
+      "p": 0.250367,
+      "q": 0.402765
+    },
+    {
+      "feature": "fibroblast_density_stroma",
+      "hr": 0.968505,
+      "p": 0.317347,
+      "q": 0.489243
+    },
+    {
+      "feature": "tumor_pleomorphism_index",
+      "hr": 1.023264,
+      "p": 0.412024,
+      "q": 0.605358
+    },
+    {
+      "feature": "stroma_area_fraction",
+      "hr": 0.975786,
+      "p": 0.425387,
+      "q": 0.605358
+    },
+    {
+      "feature": "peritumoral_immune_richness",
+      "hr": 0.97535,
+      "p": 0.470979,
+      "q": 0.643656
+    },
+    {
+      "feature": "apoptosis_mitosis_ratio_tumor",
+      "hr": 0.98403,
+      "p": 0.487091,
+      "q": 0.643656
+    },
+    {
+      "feature": "tumor_nuclear_irregularity_iqr",
+      "hr": 1.020782,
+      "p": 0.512933,
+      "q": 0.654432
+    },
+    {
+      "feature": "fibroblast_lymphocyte_proximity_stroma",
+      "hr": 1.014786,
+      "p": 0.539346,
+      "q": 0.661346
+    },
+    {
+      "feature": "immune_desert_fraction",
+      "hr": 1.014289,
+      "p": 0.554101,
+      "q": 0.661346
+    },
+    {
+      "feature": "tumor_area_fraction",
+      "hr": 0.984259,
+      "p": 0.586206,
+      "q": 0.6778
+    },
+    {
+      "feature": "stromal_inflammatory_tilt",
+      "hr": 0.987623,
+      "p": 0.652723,
+      "q": 0.731841
+    },
+    {
+      "feature": "apoptotic_index_tumor",
+      "hr": 0.988636,
+      "p": 0.70479,
+      "q": 0.766977
+    },
+    {
+      "feature": "eosinophil_neutrophil_ratio_peritumoral",
+      "hr": 0.99099,
+      "p": 0.734836,
+      "q": 0.774622
+    },
+    {
+      "feature": "tumor_nuclear_irregularity_median",
+      "hr": 0.990027,
+      "p": 0.755476,
+      "q": 0.774622
+    },
+    {
+      "feature": "intratumoral_neutrophil_density",
+      "hr": 0.992259,
+      "p": 0.774622,
+      "q": 0.774622
+    }
+  ]
+}

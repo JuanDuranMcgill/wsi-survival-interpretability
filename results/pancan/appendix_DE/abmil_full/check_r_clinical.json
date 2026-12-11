@@ -1,0 +1,1144 @@
+{
+  "run_dir": "/data/processed/juan/pancan/runs_audit/stroma/abmil/full",
+  "arm": "clinical",
+  "epoch": 6,
+  "n_patients": 6705,
+  "n_events": 1874,
+  "oob_cindex_within": 0.6437454099866416,
+  "patients_without_comparable_pair": 175,
+  "features": [
+    "age",
+    "male",
+    "stage",
+    "stage_na",
+    "grade",
+    "grade_na",
+    "type_BLCA",
+    "type_BRCA",
+    "type_CESC",
+    "type_COAD",
+    "type_ESCA",
+    "type_HNSC",
+    "type_KIRC",
+    "type_KIRP",
+    "type_LIHC",
+    "type_LUAD",
+    "type_LUSC",
+    "type_OV",
+    "type_PAAD",
+    "type_PRAD",
+    "type_STAD",
+    "type_THCA",
+    "type_UCEC"
+  ],
+  "quantiles": [
+    {
+      "quantile": 0.5,
+      "error_threshold": 0.319489631923484,
+      "n_discovery": 4023,
+      "n_eval": 2682,
+      "classifier_metrics_on_eval": {
+        "n": 2682,
+        "prevalence_high_error": 0.48695003728560776,
+        "majority_class_accuracy": 0.5130499627143923,
+        "plain_accuracy": 0.575689783743475,
+        "balanced_accuracy": 0.5754005440008547,
+        "auroc": 0.6023206844973111,
+        "auroc_p_vs_0.5": 0.0004997501249375312,
+        "auroc_n_permutations": 2000,
+        "average_precision": 0.5676297017351202,
+        "average_precision_baseline": 0.48695003728560776,
+        "note": "Accuracy must be read against majority_class_accuracy, not 0.50. AUROC is the threshold-free metric; its null is 0.50."
+      },
+      "eval_cindex_within": 0.6311158716192954,
+      "n_runs_completed": 200,
+      "profiles": [
+        {
+          "profile": "type_KIRC <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 105,
+          "run_share": 0.525,
+          "n_eval_patients": 2475,
+          "cindex_within": 0.6211237950642393,
+          "ci": [
+            0.5950881032188807,
+            0.6480892150633312
+          ]
+        },
+        {
+          "profile": "type_KIRC > 0.5 [0.5, 0.5]",
+          "runs_appeared": 105,
+          "run_share": 0.525,
+          "n_eval_patients": 207,
+          "cindex_within": 0.7121775505461306,
+          "ci": [
+            0.6360814547782182,
+            0.7811816768834888
+          ]
+        },
+        {
+          "profile": "type_KIRC <= 0.5 [0.5, 0.5] AND type_PRAD <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 48,
+          "run_share": 0.24,
+          "n_eval_patients": 2302,
+          "cindex_within": 0.6164867546681901,
+          "ci": [
+            0.5895072319193775,
+            0.6434340098087555
+          ]
+        },
+        {
+          "profile": "age > -0.2268 [-2.5329, 0.7183] AND type_KIRC > 0.5 [0.5, 0.5]",
+          "runs_appeared": 41,
+          "run_share": 0.205,
+          "n_eval_patients": 103,
+          "cindex_within": 0.7224566338490389,
+          "ci": [
+            0.609582762533953,
+            0.8201142376624075
+          ]
+        },
+        {
+          "profile": "type_PRAD <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 39,
+          "run_share": 0.195,
+          "n_eval_patients": 2509,
+          "cindex_within": 0.6274494142705005,
+          "ci": [
+            0.6031852855111205,
+            0.6529573337816517
+          ]
+        },
+        {
+          "profile": "type_PRAD > 0.5 [0.5, 0.5]",
+          "runs_appeared": 39,
+          "run_share": 0.195,
+          "n_eval_patients": 173,
+          "cindex_within": 0.7145019679079625,
+          "ci": [
+            0.6058836269360741,
+            0.8135378617775775
+          ]
+        },
+        {
+          "profile": "stage <= 2.5 [1.5, 2.5] AND type_KIRC > 0.5 [0.5, 0.5]",
+          "runs_appeared": 39,
+          "run_share": 0.195,
+          "n_eval_patients": 131,
+          "cindex_within": 0.569078947368421,
+          "ci": [
+            0.41755170922926155,
+            0.7188235829214573
+          ]
+        },
+        {
+          "profile": "stage > 2.5 [1.5, 2.5] AND type_KIRC > 0.5 [0.5, 0.5]",
+          "runs_appeared": 38,
+          "run_share": 0.19,
+          "n_eval_patients": 76,
+          "cindex_within": 0.6623125302370585,
+          "ci": [
+            0.5702145717963235,
+            0.7519712226192277
+          ]
+        },
+        {
+          "profile": "age > -1.8902 [-2.9109, 1.6256] AND type_KIRC <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 38,
+          "run_share": 0.19,
+          "n_eval_patients": 2364,
+          "cindex_within": 0.6173388767009803,
+          "ci": [
+            0.5906801183125475,
+            0.6430517664315768
+          ]
+        },
+        {
+          "profile": "age <= -0.189 [-0.8695, 1.2853] AND type_KIRC > 0.5 [0.5, 0.5]",
+          "runs_appeared": 35,
+          "run_share": 0.175,
+          "n_eval_patients": 104,
+          "cindex_within": 0.6950819672131148,
+          "ci": [
+            0.5866582666718649,
+            0.7913598625540162
+          ]
+        },
+        {
+          "profile": "age > -1.9469 [-2.5329, 1.5878] AND type_KIRC <= 0.5 [0.5, 0.5] AND type_PRAD <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 34,
+          "run_share": 0.17,
+          "n_eval_patients": 2191,
+          "cindex_within": 0.612152553329024,
+          "ci": [
+            0.5841483129465355,
+            0.6398481578035728
+          ]
+        },
+        {
+          "profile": "age <= -1.8713 [-2.9109, 1.6256] AND type_KIRC <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 32,
+          "run_share": 0.16,
+          "n_eval_patients": 126,
+          "cindex_within": 0.6542553191489362,
+          "ci": [
+            0.49997563352826513,
+            0.7893440778446831
+          ]
+        },
+        {
+          "profile": "type_KIRC <= 0.5 [0.5, 0.5] AND type_PRAD > 0.5 [0.5, 0.5]",
+          "runs_appeared": 32,
+          "run_share": 0.16,
+          "n_eval_patients": 173,
+          "cindex_within": 0.7145019679079625,
+          "ci": [
+            0.6058836269360741,
+            0.8135378617775775
+          ]
+        },
+        {
+          "profile": "age > -0.4725 [-2.4194, 1.3987] AND stage <= 2.5 [1.5, 3.5] AND type_KIRC > 0.5 [0.5, 0.5]",
+          "runs_appeared": 26,
+          "run_share": 0.13,
+          "n_eval_patients": 79,
+          "cindex_within": 0.5102639296187683,
+          "ci": [
+            0.324987981985629,
+            0.7065093272319712
+          ]
+        },
+        {
+          "profile": "age <= -1.8146 [-2.5329, 1.5878] AND type_KIRC <= 0.5 [0.5, 0.5] AND type_PRAD <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 26,
+          "run_share": 0.13,
+          "n_eval_patients": 126,
+          "cindex_within": 0.6542553191489362,
+          "ci": [
+            0.49997563352826513,
+            0.7893440778446831
+          ]
+        },
+        {
+          "profile": "age > -0.0567 [-2.0792, 0.3402] AND type_PRAD > 0.5 [0.5, 0.5]",
+          "runs_appeared": 20,
+          "run_share": 0.1,
+          "n_eval_patients": 84,
+          "cindex_within": 0.6969253294289898,
+          "ci": [
+            0.5262784621127286,
+            0.8347270973588585
+          ]
+        },
+        {
+          "profile": "age > -0.1701 [-2.3438, 0.189] AND type_KIRC <= 0.5 [0.5, 0.5] AND type_PRAD > 0.5 [0.5, 0.5]",
+          "runs_appeared": 20,
+          "run_share": 0.1,
+          "n_eval_patients": 103,
+          "cindex_within": 0.6861747243426632,
+          "ci": [
+            0.5382297573986018,
+            0.8075228978758566
+          ]
+        },
+        {
+          "profile": "age > -2.0036 [-2.9865, 1.2853]",
+          "runs_appeared": 19,
+          "run_share": 0.095,
+          "n_eval_patients": 2581,
+          "cindex_within": 0.6292973380752236,
+          "ci": [
+            0.6038019517937493,
+            0.6542685252647961
+          ]
+        },
+        {
+          "profile": "age <= -2.0036 [-2.9865, 1.2853]",
+          "runs_appeared": 19,
+          "run_share": 0.095,
+          "n_eval_patients": 101,
+          "cindex_within": 0.5985663082437276,
+          "ci": [
+            0.42028985507246375,
+            0.7509135065184888
+          ]
+        },
+        {
+          "profile": "age <= -0.0378 [-0.4158, 0.3402] AND type_PRAD > 0.5 [0.5, 0.5]",
+          "runs_appeared": 18,
+          "run_share": 0.09,
+          "n_eval_patients": 89,
+          "cindex_within": 0.7330552659019812,
+          "ci": [
+            0.5704741379310345,
+            0.8746809840679911
+          ]
+        }
+      ],
+      "verdict_predictable": true,
+      "verdict_differs": true,
+      "null_control": {
+        "shuffles_predictable": 20,
+        "null_auroc": [
+          0.5788975594019756,
+          0.5382661976031909,
+          0.5400744328501728,
+          0.553746516524805,
+          0.5673265051283878,
+          0.5413644970512916,
+          0.550516511449838,
+          0.5765176488657003,
+          0.5835520077988329,
+          0.5498237116706435,
+          0.5245977309555183,
+          0.5427493634032551,
+          0.5591597649398025,
+          0.5540954205099896,
+          0.5690561462828669,
+          0.5429115949085345,
+          0.5354536410133142,
+          0.5515350291835718,
+          0.5632751567007372,
+          0.5650149466683286
+        ],
+        "null_auroc_mean": 0.5543967191455379,
+        "null_auroc_p95": 0.5791302818218185,
+        "null_share_passing_predictable": 0.95,
+        "real_auroc_above_null_p95": true,
+        "shuffles_differs": 3,
+        "null_med3pa_runs": 20,
+        "null_share_passing_differs": 0.3333333333333333
+      }
+    },
+    {
+      "quantile": 0.7,
+      "error_threshold": 0.4566022544283412,
+      "n_discovery": 4023,
+      "n_eval": 2682,
+      "classifier_metrics_on_eval": {
+        "n": 2682,
+        "prevalence_high_error": 0.2923191648023863,
+        "majority_class_accuracy": 0.7076808351976137,
+        "plain_accuracy": 0.6293810589112603,
+        "balanced_accuracy": 0.5524827423066171,
+        "auroc": 0.5875559127760692,
+        "auroc_p_vs_0.5": 0.0004997501249375312,
+        "auroc_n_permutations": 2000,
+        "average_precision": 0.3603037898978291,
+        "average_precision_baseline": 0.2923191648023863,
+        "note": "Accuracy must be read against majority_class_accuracy, not 0.50. AUROC is the threshold-free metric; its null is 0.50."
+      },
+      "eval_cindex_within": 0.6420090060627406,
+      "n_runs_completed": 200,
+      "profiles": [
+        {
+          "profile": "type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 153,
+          "run_share": 0.765,
+          "n_eval_patients": 2366,
+          "cindex_within": 0.63361101761472,
+          "ci": [
+            0.6077538858251303,
+            0.6596722085836119
+          ]
+        },
+        {
+          "profile": "type_KIRC <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 99,
+          "run_share": 0.495,
+          "n_eval_patients": 2483,
+          "cindex_within": 0.6360318422212429,
+          "ci": [
+            0.6102582696629247,
+            0.6615721183550828
+          ]
+        },
+        {
+          "profile": "type_KIRC > 0.5 [0.5, 0.5]",
+          "runs_appeared": 99,
+          "run_share": 0.495,
+          "n_eval_patients": 199,
+          "cindex_within": 0.7049608355091384,
+          "ci": [
+            0.6298388093784427,
+            0.7731416822099305
+          ]
+        },
+        {
+          "profile": "type_KIRP > 0.5 [0.5, 0.5]",
+          "runs_appeared": 98,
+          "run_share": 0.49,
+          "n_eval_patients": 117,
+          "cindex_within": 0.7684049079754601,
+          "ci": [
+            0.619595585746203,
+            0.8936823426318096
+          ]
+        },
+        {
+          "profile": "type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 98,
+          "run_share": 0.49,
+          "n_eval_patients": 2565,
+          "cindex_within": 0.6399012762474744,
+          "ci": [
+            0.617932252277952,
+            0.6638908727721183
+          ]
+        },
+        {
+          "profile": "type_KIRC > 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 92,
+          "run_share": 0.46,
+          "n_eval_patients": 199,
+          "cindex_within": 0.7049608355091384,
+          "ci": [
+            0.6298388093784427,
+            0.7731416822099305
+          ]
+        },
+        {
+          "profile": "type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP > 0.5 [0.5, 0.5]",
+          "runs_appeared": 61,
+          "run_share": 0.305,
+          "n_eval_patients": 117,
+          "cindex_within": 0.7684049079754601,
+          "ci": [
+            0.619595585746203,
+            0.8936823426318096
+          ]
+        },
+        {
+          "profile": "age > -0.2646 [-1.3231, 0.6805] AND type_KIRC > 0.5 [0.5, 0.5]",
+          "runs_appeared": 58,
+          "run_share": 0.29,
+          "n_eval_patients": 114,
+          "cindex_within": 0.7263751763046544,
+          "ci": [
+            0.632786754775863,
+            0.8171273211102291
+          ]
+        },
+        {
+          "profile": "age <= -0.2646 [-1.3231, 0.6805] AND type_KIRC > 0.5 [0.5, 0.5]",
+          "runs_appeared": 58,
+          "run_share": 0.29,
+          "n_eval_patients": 85,
+          "cindex_within": 0.6823876197494473,
+          "ci": [
+            0.551026110241156,
+            0.7991310493426534
+          ]
+        },
+        {
+          "profile": "stage > 0.5 [0.5, 1.5] AND type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 39,
+          "run_share": 0.195,
+          "n_eval_patients": 2170,
+          "cindex_within": 0.6323938189317632,
+          "ci": [
+            0.6063306186340721,
+            0.6558379042203197
+          ]
+        },
+        {
+          "profile": "stage <= 0.5 [0.5, 1.5] AND type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 38,
+          "run_share": 0.19,
+          "n_eval_patients": 196,
+          "cindex_within": 0.7550776583034647,
+          "ci": [
+            0.6401870541691551,
+            0.8588130949102945
+          ]
+        },
+        {
+          "profile": "age > -0.1512 [-1.3609, 1.0207] AND type_KIRC > 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 35,
+          "run_share": 0.175,
+          "n_eval_patients": 99,
+          "cindex_within": 0.7312320916905444,
+          "ci": [
+            0.6320296651553097,
+            0.8238126460694287
+          ]
+        },
+        {
+          "profile": "age <= -0.1134 [-1.3609, 1.6256] AND type_KIRC > 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 35,
+          "run_share": 0.175,
+          "n_eval_patients": 100,
+          "cindex_within": 0.6828537170263789,
+          "ci": [
+            0.5676469090155337,
+            0.7992986219075474
+          ]
+        },
+        {
+          "profile": "age <= -1.5689 [-2.7975, 2.0414] AND type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 32,
+          "run_share": 0.16,
+          "n_eval_patients": 205,
+          "cindex_within": 0.5734549138804458,
+          "ci": [
+            0.4704386712199212,
+            0.681838789448893
+          ]
+        },
+        {
+          "profile": "age > -1.5689 [-2.7975, 2.0414] AND type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 32,
+          "run_share": 0.16,
+          "n_eval_patients": 2161,
+          "cindex_within": 0.6316500917254031,
+          "ci": [
+            0.6065903602618203,
+            0.6576892060064907
+          ]
+        },
+        {
+          "profile": "age <= 0.0 [-1.2097, 0.7183] AND type_KIRP > 0.5 [0.5, 0.5]",
+          "runs_appeared": 28,
+          "run_share": 0.14,
+          "n_eval_patients": 59,
+          "cindex_within": 0.8227272727272728,
+          "ci": [
+            0.6551716019197682,
+            0.9651287732391551
+          ]
+        },
+        {
+          "profile": "age > 0.0 [-1.2097, 0.7183] AND type_KIRP > 0.5 [0.5, 0.5]",
+          "runs_appeared": 28,
+          "run_share": 0.14,
+          "n_eval_patients": 58,
+          "cindex_within": 0.59375,
+          "ci": [
+            0.2769055944055944,
+            0.9259621353196772
+          ]
+        },
+        {
+          "profile": "age > -0.2646 [-2.7975, 0.2646] AND stage <= 0.5 [0.5, 3.5] AND type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 27,
+          "run_share": 0.135,
+          "n_eval_patients": 118,
+          "cindex_within": 0.6782122905027933,
+          "ci": [
+            0.5068536135026228,
+            0.8235358901269758
+          ]
+        },
+        {
+          "profile": "age <= -0.0756 [-2.2304, 1.9658] AND stage <= 0.5 [0.5, 3.5] AND type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 25,
+          "run_share": 0.125,
+          "n_eval_patients": 103,
+          "cindex_within": 0.7943107221006565,
+          "ci": [
+            0.658356894159533,
+            0.8952811995979523
+          ]
+        },
+        {
+          "profile": "age > -0.4914 [-2.7975, 1.3609] AND stage > 0.5 [0.5, 3.5] AND type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 24,
+          "run_share": 0.12,
+          "n_eval_patients": 1498,
+          "cindex_within": 0.6294591484464902,
+          "ci": [
+            0.6006913647102338,
+            0.6581098832546056
+          ]
+        }
+      ],
+      "verdict_predictable": true,
+      "verdict_differs": true,
+      "null_control": {
+        "shuffles_predictable": 20,
+        "null_auroc": [
+          0.5763941904475172,
+          0.5428859202714165,
+          0.5386443302294575,
+          0.5469586675555365,
+          0.5474411840605579,
+          0.5646790526010192,
+          0.5394843659276145,
+          0.5860865223328531,
+          0.5806225941377605,
+          0.554749644205804,
+          0.5240351013956689,
+          0.5294839089481946,
+          0.5782725102685964,
+          0.5588858304122492,
+          0.5584039859357863,
+          0.5763901582761661,
+          0.5437146231217168,
+          0.5348174636029333,
+          0.5551335589557214,
+          0.5728200065589988
+        ],
+        "null_auroc_mean": 0.5554951809622783,
+        "null_auroc_p95": 0.5808957905475152,
+        "null_share_passing_predictable": 0.85,
+        "real_auroc_above_null_p95": true,
+        "shuffles_differs": 3,
+        "null_med3pa_runs": 20,
+        "null_share_passing_differs": 0.3333333333333333
+      }
+    },
+    {
+      "quantile": 0.8,
+      "error_threshold": 0.5769230769230769,
+      "n_discovery": 4023,
+      "n_eval": 2682,
+      "classifier_metrics_on_eval": {
+        "n": 2682,
+        "prevalence_high_error": 0.19500372856077555,
+        "majority_class_accuracy": 0.8049962714392245,
+        "plain_accuracy": 0.7024608501118568,
+        "balanced_accuracy": 0.5261429544341487,
+        "auroc": 0.5738395989220276,
+        "auroc_p_vs_0.5": 0.0004997501249375312,
+        "auroc_n_permutations": 2000,
+        "average_precision": 0.2339388102638635,
+        "average_precision_baseline": 0.19500372856077555,
+        "note": "Accuracy must be read against majority_class_accuracy, not 0.50. AUROC is the threshold-free metric; its null is 0.50."
+      },
+      "eval_cindex_within": 0.6567706794445229,
+      "n_runs_completed": 200,
+      "profiles": [
+        {
+          "profile": "type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 92,
+          "run_share": 0.46,
+          "n_eval_patients": 2371,
+          "cindex_within": 0.6392645878541066,
+          "ci": [
+            0.6138084689966689,
+            0.6641684017770635
+          ]
+        },
+        {
+          "profile": "type_KIRC <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 86,
+          "run_share": 0.43,
+          "n_eval_patients": 2476,
+          "cindex_within": 0.6414549236569547,
+          "ci": [
+            0.6165464375100663,
+            0.6644505897073344
+          ]
+        },
+        {
+          "profile": "type_KIRC > 0.5 [0.5, 0.5]",
+          "runs_appeared": 86,
+          "run_share": 0.43,
+          "n_eval_patients": 206,
+          "cindex_within": 0.7798282265552461,
+          "ci": [
+            0.7157319302080193,
+            0.8356287227364804
+          ]
+        },
+        {
+          "profile": "type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 70,
+          "run_share": 0.35,
+          "n_eval_patients": 2577,
+          "cindex_within": 0.6552214814619621,
+          "ci": [
+            0.631084402396762,
+            0.6798596282573441
+          ]
+        },
+        {
+          "profile": "type_KIRP > 0.5 [0.5, 0.5]",
+          "runs_appeared": 70,
+          "run_share": 0.35,
+          "n_eval_patients": 105,
+          "cindex_within": 0.7172236503856041,
+          "ci": [
+            0.6117626844552254,
+            0.8234048980026408
+          ]
+        },
+        {
+          "profile": "type_KIRC > 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 47,
+          "run_share": 0.235,
+          "n_eval_patients": 206,
+          "cindex_within": 0.7798282265552461,
+          "ci": [
+            0.7157319302080193,
+            0.8356287227364804
+          ]
+        },
+        {
+          "profile": "type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP > 0.5 [0.5, 0.5]",
+          "runs_appeared": 45,
+          "run_share": 0.225,
+          "n_eval_patients": 105,
+          "cindex_within": 0.7172236503856041,
+          "ci": [
+            0.6117626844552254,
+            0.8234048980026408
+          ]
+        },
+        {
+          "profile": "age > -0.1512 [-1.928, 1.0207] AND type_KIRC > 0.5 [0.5, 0.5]",
+          "runs_appeared": 42,
+          "run_share": 0.21,
+          "n_eval_patients": 112,
+          "cindex_within": 0.7926557863501483,
+          "ci": [
+            0.7040866835687554,
+            0.8640488376080223
+          ]
+        },
+        {
+          "profile": "age <= -0.1512 [-1.2475, 0.7561] AND type_KIRC > 0.5 [0.5, 0.5]",
+          "runs_appeared": 40,
+          "run_share": 0.2,
+          "n_eval_patients": 94,
+          "cindex_within": 0.7513778322106552,
+          "ci": [
+            0.6573731146467259,
+            0.8398127564548488
+          ]
+        },
+        {
+          "profile": "male > 0.5 [0.5, 0.5] AND type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 31,
+          "run_share": 0.155,
+          "n_eval_patients": 1040,
+          "cindex_within": 0.6388207617998899,
+          "ci": [
+            0.6034739744283036,
+            0.6705981630904243
+          ]
+        },
+        {
+          "profile": "male <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 28,
+          "run_share": 0.14,
+          "n_eval_patients": 1433,
+          "cindex_within": 0.6508884100462751,
+          "ci": [
+            0.6086866249622863,
+            0.6935826015618284
+          ]
+        },
+        {
+          "profile": "male > 0.5 [0.5, 0.5]",
+          "runs_appeared": 28,
+          "run_share": 0.14,
+          "n_eval_patients": 1249,
+          "cindex_within": 0.6660561417479594,
+          "ci": [
+            0.6359856803141387,
+            0.6935059948479498
+          ]
+        },
+        {
+          "profile": "age <= -0.0756 [-0.9829, 1.2475] AND type_KIRP > 0.5 [0.5, 0.5]",
+          "runs_appeared": 28,
+          "run_share": 0.14,
+          "n_eval_patients": 61,
+          "cindex_within": 0.8303571428571429,
+          "ci": [
+            0.6862699026979213,
+            0.9488227967001551
+          ]
+        },
+        {
+          "profile": "age > -0.0945 [-1.0963, 1.2475] AND type_KIRP > 0.5 [0.5, 0.5]",
+          "runs_appeared": 28,
+          "run_share": 0.14,
+          "n_eval_patients": 47,
+          "cindex_within": 0.5736961451247166,
+          "ci": [
+            0.4042013837226603,
+            0.734769465851714
+          ]
+        },
+        {
+          "profile": "stage > 0.5 [0.5, 2.5] AND type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 26,
+          "run_share": 0.13,
+          "n_eval_patients": 2173,
+          "cindex_within": 0.6395588375114886,
+          "ci": [
+            0.6145068715556754,
+            0.6668497672484605
+          ]
+        },
+        {
+          "profile": "stage <= 0.5 [0.5, 2.5] AND type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 22,
+          "run_share": 0.11,
+          "n_eval_patients": 198,
+          "cindex_within": 0.7097032878909383,
+          "ci": [
+            0.6052811869886183,
+            0.815098177192264
+          ]
+        },
+        {
+          "profile": "male > 0.5 [0.5, 0.5] AND type_KIRC <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 22,
+          "run_share": 0.11,
+          "n_eval_patients": 1116,
+          "cindex_within": 0.6452565874112546,
+          "ci": [
+            0.6119510400530422,
+            0.675866921301104
+          ]
+        },
+        {
+          "profile": "age > -0.8695 [-2.1548, 1.6256] AND type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 21,
+          "run_share": 0.105,
+          "n_eval_patients": 1878,
+          "cindex_within": 0.6346009641135512,
+          "ci": [
+            0.6061331734667826,
+            0.6598425056610814
+          ]
+        },
+        {
+          "profile": "male <= 0.5 [0.5, 0.5] AND type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 20,
+          "run_share": 0.1,
+          "n_eval_patients": 1331,
+          "cindex_within": 0.6475293086446806,
+          "ci": [
+            0.6064264757990973,
+            0.6913393905363737
+          ]
+        },
+        {
+          "profile": "age > -0.3024 [-1.0207, 1.6634] AND stage <= 0.5 [0.5, 2.5] AND type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 19,
+          "run_share": 0.095,
+          "n_eval_patients": 124,
+          "cindex_within": 0.6688372093023256,
+          "ci": [
+            0.5320494030170873,
+            0.8089394682358069
+          ]
+        }
+      ],
+      "verdict_predictable": true,
+      "verdict_differs": true,
+      "null_control": {
+        "shuffles_predictable": 20,
+        "null_auroc": [
+          0.5632312508869022,
+          0.5574592911877394,
+          0.5785109020934001,
+          0.5462067191712785,
+          0.5718714523910884,
+          0.5760682737335037,
+          0.5721113184437594,
+          0.6070309174116646,
+          0.6033142423949902,
+          0.5605549095475651,
+          0.557202089541649,
+          0.5469785239786034,
+          0.6075107358852666,
+          0.578412799772953,
+          0.5609661025968498,
+          0.5767405456222506,
+          0.5580264651624806,
+          0.537386033063715,
+          0.5527870902511707,
+          0.5558606996192735
+        ],
+        "null_auroc_mean": 0.5684115181378051,
+        "null_auroc_p95": 0.6070549083353447,
+        "null_share_passing_predictable": 0.95,
+        "real_auroc_above_null_p95": false,
+        "shuffles_differs": 3,
+        "null_med3pa_runs": 20,
+        "null_share_passing_differs": 0.3333333333333333
+      }
+    },
+    {
+      "quantile": 0.9,
+      "error_threshold": 0.7451120448179273,
+      "n_discovery": 4023,
+      "n_eval": 2682,
+      "classifier_metrics_on_eval": {
+        "n": 2682,
+        "prevalence_high_error": 0.09731543624161074,
+        "majority_class_accuracy": 0.9026845637583892,
+        "plain_accuracy": 0.8277404921700223,
+        "balanced_accuracy": 0.5097637055078409,
+        "auroc": 0.575811743033894,
+        "auroc_p_vs_0.5": 0.0004997501249375312,
+        "auroc_n_permutations": 2000,
+        "average_precision": 0.11971045585681755,
+        "average_precision_baseline": 0.09731543624161074,
+        "note": "Accuracy must be read against majority_class_accuracy, not 0.50. AUROC is the threshold-free metric; its null is 0.50."
+      },
+      "eval_cindex_within": 0.6346360290358859,
+      "n_runs_completed": 200,
+      "profiles": [
+        {
+          "profile": "type_KIRC > 0.5 [0.5, 0.5]",
+          "runs_appeared": 146,
+          "run_share": 0.73,
+          "n_eval_patients": 195,
+          "cindex_within": 0.7028834099456749,
+          "ci": [
+            0.6236402337807312,
+            0.7877426015105929
+          ]
+        },
+        {
+          "profile": "type_KIRC <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 146,
+          "run_share": 0.73,
+          "n_eval_patients": 2487,
+          "cindex_within": 0.6277420534973054,
+          "ci": [
+            0.6033135676829595,
+            0.6532221335892471
+          ]
+        },
+        {
+          "profile": "male > 0.5 [0.5, 0.5] AND type_KIRC > 0.5 [0.5, 0.5]",
+          "runs_appeared": 64,
+          "run_share": 0.32,
+          "n_eval_patients": 124,
+          "cindex_within": 0.725181598062954,
+          "ci": [
+            0.6223813654694565,
+            0.8178647039495326
+          ]
+        },
+        {
+          "profile": "type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 60,
+          "run_share": 0.3,
+          "n_eval_patients": 2396,
+          "cindex_within": 0.6259487428710282,
+          "ci": [
+            0.6013261322060963,
+            0.650898144233376
+          ]
+        },
+        {
+          "profile": "male > 0.5 [0.5, 0.5] AND type_KIRC <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 55,
+          "run_share": 0.275,
+          "n_eval_patients": 1113,
+          "cindex_within": 0.6158317067881154,
+          "ci": [
+            0.5822839205419668,
+            0.6524076833482061
+          ]
+        },
+        {
+          "profile": "type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP > 0.5 [0.5, 0.5]",
+          "runs_appeared": 53,
+          "run_share": 0.265,
+          "n_eval_patients": 91,
+          "cindex_within": 0.7409747292418772,
+          "ci": [
+            0.5795980910121148,
+            0.8736861646690985
+          ]
+        },
+        {
+          "profile": "age <= -0.2268 [-1.3987, 1.0585] AND type_KIRC > 0.5 [0.5, 0.5]",
+          "runs_appeared": 51,
+          "run_share": 0.255,
+          "n_eval_patients": 94,
+          "cindex_within": 0.7321711568938193,
+          "ci": [
+            0.624377680006492,
+            0.837800949050949
+          ]
+        },
+        {
+          "profile": "age > -0.2268 [-1.3987, 1.0585] AND type_KIRC > 0.5 [0.5, 0.5]",
+          "runs_appeared": 51,
+          "run_share": 0.255,
+          "n_eval_patients": 101,
+          "cindex_within": 0.6758208955223881,
+          "ci": [
+            0.5451696660504084,
+            0.8023592222549961
+          ]
+        },
+        {
+          "profile": "male <= 0.5 [0.5, 0.5] AND type_KIRC > 0.5 [0.5, 0.5]",
+          "runs_appeared": 51,
+          "run_share": 0.255,
+          "n_eval_patients": 71,
+          "cindex_within": 0.6390532544378699,
+          "ci": [
+            0.45196488593291856,
+            0.8136378484320557
+          ]
+        },
+        {
+          "profile": "male <= 0.5 [0.5, 0.5] AND type_KIRC <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 42,
+          "run_share": 0.21,
+          "n_eval_patients": 1374,
+          "cindex_within": 0.6489456031458422,
+          "ci": [
+            0.5987195067735784,
+            0.6926321112243021
+          ]
+        },
+        {
+          "profile": "male > 0.5 [0.5, 0.5]",
+          "runs_appeared": 35,
+          "run_share": 0.175,
+          "n_eval_patients": 1237,
+          "cindex_within": 0.629538298114496,
+          "ci": [
+            0.5971861133358343,
+            0.6632219718353581
+          ]
+        },
+        {
+          "profile": "male <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 35,
+          "run_share": 0.175,
+          "n_eval_patients": 1445,
+          "cindex_within": 0.6486943452940072,
+          "ci": [
+            0.603686264522609,
+            0.6932096546685322
+          ]
+        },
+        {
+          "profile": "male > 0.5 [0.5, 0.5] AND type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 35,
+          "run_share": 0.175,
+          "n_eval_patients": 1050,
+          "cindex_within": 0.6143215527485586,
+          "ci": [
+            0.580172167419133,
+            0.6470712122526955
+          ]
+        },
+        {
+          "profile": "male > 0.5 [0.5, 0.5] AND type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP > 0.5 [0.5, 0.5]",
+          "runs_appeared": 30,
+          "run_share": 0.15,
+          "n_eval_patients": 63,
+          "cindex_within": 0.718562874251497,
+          "ci": [
+            0.4458526774639402,
+            0.8832892554117262
+          ]
+        },
+        {
+          "profile": "stage <= 2.5 [1.5, 3.5] AND type_KIRC > 0.5 [0.5, 0.5]",
+          "runs_appeared": 27,
+          "run_share": 0.135,
+          "n_eval_patients": 124,
+          "cindex_within": 0.5960099750623441,
+          "ci": [
+            0.4050159937009424,
+            0.7965984971098266
+          ]
+        },
+        {
+          "profile": "stage > 2.5 [1.5, 3.5] AND type_KIRC > 0.5 [0.5, 0.5]",
+          "runs_appeared": 24,
+          "run_share": 0.12,
+          "n_eval_patients": 71,
+          "cindex_within": 0.6313012895662368,
+          "ci": [
+            0.531864263666069,
+            0.7229896358000776
+          ]
+        },
+        {
+          "profile": "type_BRCA <= 0.5 [0.5, 0.5] AND type_KIRC <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 24,
+          "run_share": 0.12,
+          "n_eval_patients": 2050,
+          "cindex_within": 0.6076093128904032,
+          "ci": [
+            0.5820543079171953,
+            0.6342814385112652
+          ]
+        },
+        {
+          "profile": "age <= -0.0378 [-1.2475, 1.55] AND age > -1.0207 [-1.5878, -0.1512] AND type_BRCA > 0.5 [0.5, 0.5] AND type_KIRC <= 0.5 [0.5, 0.5]",
+          "runs_appeared": 23,
+          "run_share": 0.115,
+          "n_eval_patients": 155,
+          "cindex_within": 0.7613636363636364,
+          "ci": [
+            0.6494869100603871,
+            0.8755926940134292
+          ]
+        },
+        {
+          "profile": "age > -0.0378 [-1.5878, 0.6049] AND type_KIRC <= 0.5 [0.5, 0.5] AND type_KIRP > 0.5 [0.5, 0.5]",
+          "runs_appeared": 22,
+          "run_share": 0.11,
+          "n_eval_patients": 40,
+          "cindex_within": 0.5168539325842697,
+          "ci": [
+            0.0,
+            0.875
+          ]
+        },
+        {
+          "profile": "age > -0.2835 [-1.3987, 0.7183] AND male > 0.5 [0.5, 0.5] AND type_KIRC > 0.5 [0.5, 0.5]",
+          "runs_appeared": 22,
+          "run_share": 0.11,
+          "n_eval_patients": 61,
+          "cindex_within": 0.7292954264524104,
+          "ci": [
+            0.5898696960225053,
+            0.8485959545855378
+          ]
+        }
+      ],
+      "verdict_predictable": true,
+      "verdict_differs": true,
+      "null_control": {
+        "shuffles_predictable": 20,
+        "null_auroc": [
+          0.5669121821967069,
+          0.5841555737808339,
+          0.5814846066494228,
+          0.5100723518029793,
+          0.5504968498815441,
+          0.5626470807003217,
+          0.5827236457497535,
+          0.6120179274262084,
+          0.6012893804906342,
+          0.5634447353479275,
+          0.5668625007885938,
+          0.5509471011292663,
+          0.5796613602877757,
+          0.5758552638867128,
+          0.5580362441662274,
+          0.5867370596678805,
+          0.5889874834027293,
+          0.564091181725673,
+          0.5757690134693083,
+          0.5693477094579518
+        ],
+        "null_auroc_mean": 0.5715769626004226,
+        "null_auroc_p95": 0.6018258078374129,
+        "null_share_passing_predictable": 0.85,
+        "real_auroc_above_null_p95": false,
+        "shuffles_differs": 3,
+        "null_med3pa_runs": 20,
+        "null_share_passing_differs": 0.0
+      }
+    }
+  ]
+}
