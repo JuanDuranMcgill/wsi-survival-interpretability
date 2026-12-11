@@ -1,0 +1,16 @@
+Pathology AI survival models are judged mostly by benchmark scores. To trust a model, a
+clinician also needs to know which tissue drives its predictions (interpretability), whether
+features a pathologist can read explain those predictions (explainability), and for which
+patients the predictions can be relied on (reliability). We built a reusable tool, the IER
+audit, that checks all three, and ran it in two studies. Study 1 mirrored many published
+papers that claim clinical use, training an attention model and our own model, which learns
+one weight per tissue type, on bladder and breast cancer from The Cancer Genome Atlas ($163$
+and $139$ events). Only part of the interpretability check passed, suggesting that under
+$200$ events are too few for such claims. In Study 2, we trained our model on $17$ carcinoma
+types ($6{,}937$ patients, $1{,}998$ events) and tested it on hospitals left out of
+training. It passed all three checks. Its weights matched the tissue it actually relied on,
+and that tissue matched each tissue type's link with outcome. Biomarkers a pathologist can
+read were linked to outcome and explained about a quarter of its risk score. Its errors were
+more predictable than with shuffled risk scores, and its risk ranking was more accurate in
+kidney cancer than overall. This shows that, with enough data, a model can pass the audit
+and has the potential to be brought to the clinic.
