@@ -1,0 +1,540 @@
+\section{Check ``R'' in detail}
+\label{app:checkR}
+This section gives the methods and results of check ``R'' in both studies, for our model
+and ABMIL, and per-patient bounds on time to progression in Study 1. In Study 1,
+errors were predictable in breast cancer but not in bladder cancer, and the model's C-index
+rarely differed in the flagged groups. In Study 2, errors were predictable beyond a model with no skill at
+every cut-off with image features, and at two of four with clinical variables.
+
+\subsection{Methods}
+
+\subsubsection{Study 1}
+MED3pa~\cite{lefebvre2026med3pa} looks for groups of patients in whom a model's errors are
+consistently high or low. An error classifier predicts from a patient's clinical or pathomic
+(image) features whether the survival model's error for that patient is high. MED3pa turns
+the classifier into profiles, simple rules on these features that define groups of patients, labelled
+Trust or Caution zones. We ran it in four arms, bladder cancer (BLCA) and breast cancer
+(BRCA) each with clinical or pathomic features, at four error cut-offs, sixteen tests in
+all. To our knowledge, this is its first use in computational pathology. Adapting it to
+censored survival data required three choices that the original setting does not force,
+and each affects the result substantially.
+
+\paragraph{A patient's error must account for censoring}
+The error of patient $i$ is the share of discordant pairs among all comparable pairs that
+include $i$. A pair $(i,j)$ is comparable when we know which of the two progressed first
+despite censoring, that is, when the patient with the shorter time had an event. The pair is
+concordant when that patient also has the higher risk score, and a tie in risk counts as one
+half. Patient $i$ is charged for a pair whether $i$ had the earlier event or is the later
+member, so censored patients get real pair counts. This error is the C-index that the paper
+reports, broken down patient by patient. Censored patients still have fewer pairs, so their
+error is noisier. Patients with an event have a median of
+$332$ comparable pairs (IQR $268$--$343$) in bladder cancer and $593$ ($405$--$883$) in
+breast cancer, and censored patients have $121$ ($98$--$154$) and $67$ ($40$--$107$). Every
+patient with fewer than ten pairs is censored ($22$ in bladder cancer, $75$ in breast
+cancer). The $6$ bladder cancer and $37$ breast cancer patients with no pairs have no error
+and are counted as low-error. Appendix~\ref{app:reliabdetails} explains why we did not
+count only the pairs in which $i$ had the earlier event.
+
+\paragraph{The error cut-off sets the baseline to beat}
+Each patient is labelled high-error when their error lies above a cut-off. A cut-off at a
+top quantile fixes the share $p$ of high-error patients in advance. A classifier that always
+predicts the larger group, the majority class, then reaches an accuracy of $\max(p, 1-p)$
+without learning anything, $0.80$ at the 80th percentile. We therefore used the median as
+the main cut-off, giving a high-error prevalence of $0.496$ in bladder cancer and $0.483$ in
+breast cancer ($0.497$ and $0.483$ in the evaluation set), with the 70th, 80th and 90th
+percentiles as a sensitivity analysis. The error classifier is judged by the area under
+the receiver operating characteristic curve (AUROC), whose chance value is $0.50$ whatever
+the prevalence. It is tested against chance by $2{,}000$ label permutations, with a
+Hanley--McNeil $95\%$ interval. We also report balanced accuracy, average precision against its prevalence baseline, and
+plain accuracy beside the majority-class accuracy. Plain accuracy alone
+would mislead, because at every cut-off above the median every arm's plain accuracy falls
+below its majority-class baseline, whether or not the classifier carries signal
+(Appendix~\ref{app:reliabresults}).
+
+\paragraph{Separate patients for discovery and evaluation}
+For each error cut-off, patients were split once, $60\%$ to discover profiles and $40\%$ held
+out to evaluate them. The split, stratified on the high-error label at that cut-off with a
+fixed seed, gave $228$ discovery and $151$ evaluation patients in bladder cancer,
+and $636$ and $424$ in breast cancer. The split was drawn separately in each arm, so the
+clinical and pathomic arms were evaluated on largely different patients. At the median
+cut-off, the two arms share $65$ of the $151$ evaluation patients in bladder cancer and
+$156$ of the $424$ in breast cancer. Profiles are found on the discovery set only, and every
+reported quantity is computed on the evaluation set (Appendix~\ref{app:reliabdetails}).
+
+For each profile we report the number of evaluation patients it covers, the high-error
+prevalence inside it, and the survival model's C-index inside it, with a bootstrap $95\%$
+confidence interval. The C-index separates two questions that are easily confused, whether
+the error label can be predicted in a group of patients and whether the survival model
+measurably performs differently there.
+
+Appendix~\ref{app:conformal} reports a separate check on whether a stated confidence holds
+within groups of patients, with per-patient conformal lower bounds on the progression-free
+interval (PFI).
+
+\paragraph{Further details}
+\label{app:reliabdetails}
+Counting only the pairs in which $i$ had the earlier event would give no comparable pairs,
+and hence zero error, to every censored patient. With a cut-off at a top quantile, only
+patients who had an event could then be labelled high-error, so the label would partly
+encode the outcome. As a secondary measure, we report a Brier score at the median follow-up
+time, weighted by the inverse probability of censoring.
+
+Profiles are found in $200$ MED3pa runs on the discovery set. In each run, a random forest,
+the error classifier, predicts the high-error label, and decision-tree rules define
+candidate groups. A candidate is kept as a profile only if the same rule is found in at
+least $5\%$ of the runs. In the pathomic arms, the top-$K$ features are also selected within
+the discovery set, and the selected columns are applied unchanged to the evaluation set.
+Appendix~\ref{app:thresholds} explains how to read the thresholds in the resulting rules.
+
+\paragraph{Comparable pairs}
+The counts are similar among each arm's evaluation patients, with pairs still counted over
+the whole cohort. Depending on the arm, censored evaluation patients have a median of $120$
+to $121$ pairs in bladder cancer and $63$ to $77$ in breast cancer. Every evaluation patient
+with fewer than ten pairs is censored, $7$ to $11$ patients in bladder cancer and $26$ to
+$34$ in breast cancer. A profile's C-index uses only the pairs among its own evaluation
+patients, and these are far fewer. In the breast cancer clinical arm, a censored evaluation
+patient has a median of $34$ pairs with the arm's other evaluation patients (IQR
+$19$--$48$), and $23$ such patients have none. A profile keeps only some of these pairs,
+which is one reason why the C-index intervals inside profiles are wide.
+
+\paragraph{Reading the profile thresholds}
+\label{app:thresholds}
+The clinical table uses two kinds of coding, and the profile rules inherit both. Ordinal and
+binary variables (pathological stage, T, N and M category, receptor status, lymphovascular
+invasion and histological type) are coded as integers in the source table. Stage takes the values $1$ to $4$ for stages I to IV, and nodal category $0$ to $3$ for N0 to N3.
+A decision-tree threshold on such a variable always falls between two adjacent integers. A
+rule reading ``stage $\leq 3.5$'' therefore separates stages I to III from stage IV, and
+``T $\leq 1.5$'' in breast cancer separates T1 from T2 to T4. These thresholds are splits
+between clinical categories rather than arbitrary cut-points.
+
+The continuous variables are age at diagnosis, height, weight and the lymph node counts.
+They arrive already standardised in the source table, and the constants cannot be
+recovered from it, so their thresholds stay in standard deviations from the cohort mean
+rather than years or kilograms. A rule reading ``age $> 0.07$'' therefore means an age slightly above the
+cohort mean.
+
+\subsection{Results of Study 1}
+\label{app:resR1}
+
+\subsubsection{Summary}
+\label{sec:res_reliab}
+Check ``R'' asks whether the model's errors can be predicted, and whether the model performs
+differently in the groups that MED3pa flags. Figure~\ref{fig:zoom_reliab}
+summarises the check and its result.
+
+\paragraph{Errors were predictable in breast cancer, and no signal was detected in bladder cancer}
+In breast cancer, the error classifier with pathomic features predicted which held-out
+patients had high error with an AUROC of $0.671$ ($95\%$ CI $0.620$--$0.722$) at the main,
+median cut-off. Its AUROC was higher than with clinical features at every cut-off, and it
+remained significant after Bonferroni correction across all sixteen tests at all four
+cut-offs. In bladder cancer, no test reached $p < 0.05$ at any cut-off. Table~\ref{tab:auroc}
+gives all sixteen tests (Appendix~\ref{app:reliabresults}).
+
+\paragraph{The model rarely performed differently in the flagged groups}
+Across all sixteen tests, we computed the survival model's C-index on the evaluation
+patients inside each of the $159$ profiles that recurred in at least $5\%$ of MED3pa runs.
+Only three
+profiles, all in breast cancer, had a $95\%$ confidence interval that excluded the
+cohort-wide C-index ($0.62$ in bladder cancer, $0.61$ in breast cancer). Two are the same
+rule found at two cut-offs, breast cancer patients with stage I disease, where the C-index
+was lower ($0.37$ and $0.33$). The third, a breast cancer age band, had a higher C-index
+($0.72$). These intervals are not corrected for the $159$ comparisons, so the three profiles
+are leads to confirm rather than findings. Predicted error and C-index need not agree. Of
+the two breast cancer pathomic profiles at the median cut-off, the one with the higher
+high-error prevalence ($0.534$ against $0.373$) had the higher C-index ($0.628$ against $0.570$, with
+overlapping intervals; Table~\ref{tab:profiles}, Appendix~\ref{app:reliabresults}).
+
+\subsubsection{All tests, confound checks and profiles}
+\label{app:reliabresults}
+\paragraph{All sixteen tests}
+Of the sixteen tests in Table~\ref{tab:auroc}, seven reached $p < 0.05$ against the chance
+value of $0.50$, and three bladder cancer tests fell below $0.50$. After Bonferroni
+correction across all sixteen tests ($\alpha = 0.0031$), five remained significant, and a
+Benjamini-Hochberg procedure at a false discovery rate of $0.05$ retained six. In breast
+cancer, the pathomic arm reached $0.693$ at the 90th percentile, with average precision
+$0.189$ against a prevalence baseline of $0.097$.
+
+\begin{table}[H]
+\centering
+\caption{How well the error classifier separates high-error from low-error patients among
+the held-out evaluation patients, for the four arms (two cohorts, clinical or pathomic
+features) at four error cut-offs (Thr., q50 to q90, median to 90th percentile). Prev.,
+high-error prevalence. Maj.\ base, majority-class accuracy. Bal.\ acc., balanced accuracy.
+AUROC is tested against $0.50$ by $2{,}000$ label permutations, whose smallest attainable
+$p$ is $0.0005$, and brackets give its Hanley--McNeil $95\%$ interval. Bonf.\ marks tests
+that remain significant after Bonferroni correction across all sixteen tests
+($\alpha = 0.0031$). Accuracy must be read against the majority-class accuracy beside it.}
+\label{tab:auroc}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llcccccc}
+\hline
+\textbf{Arm} & \textbf{Thr.} & \textbf{Prev.} & \textbf{Acc.} &
+\textbf{Maj.\ base} & \textbf{Bal.\ acc.} & \textbf{AUROC [95\% CI]} & \textbf{Bonf.} \\
+\hline
+BLCA clinical & q50 & 0.497 & 0.589 & 0.503 & 0.589 & 0.588 [0.497, 0.678] & \\
+BLCA clinical & q70 & 0.296 & 0.579 & 0.704 & 0.495 & 0.523 [0.421, 0.624] & \\
+BLCA clinical & q80 & 0.197 & 0.658 & 0.803 & 0.460 & 0.455 [0.342, 0.568] & \\
+BLCA clinical & q90 & 0.099 & 0.815 & 0.901 & 0.482 & 0.580 [0.422, 0.738] & \\
+\hline
+BLCA pathomic & q50 & 0.497 & 0.510 & 0.503 & 0.510 & 0.547 [0.455, 0.639] & \\
+BLCA pathomic & q70 & 0.296 & 0.539 & 0.704 & 0.448 & 0.439 [0.340, 0.537] & \\
+BLCA pathomic & q80 & 0.197 & 0.711 & 0.803 & 0.543 & 0.561 [0.443, 0.678] & \\
+BLCA pathomic & q90 & 0.099 & 0.801 & 0.901 & 0.445 & 0.476 [0.324, 0.628] & \\
+\hline
+BRCA clinical & q50 & 0.483 & 0.552 & 0.517 & 0.551 & 0.579 [0.525, 0.634] & \\
+BRCA clinical & q70 & 0.290 & 0.646 & 0.710 & 0.571 & 0.612 [0.551, 0.673] & $\checkmark$ \\
+BRCA clinical & q80 & 0.193 & 0.726 & 0.807 & 0.562 & 0.580 [0.509, 0.651] & \\
+BRCA clinical & q90 & 0.097 & 0.825 & 0.903 & 0.500 & 0.520 [0.426, 0.614] & \\
+\hline
+BRCA pathomic & q50 & 0.483 & 0.618 & 0.517 & 0.618 & 0.671 [0.620, 0.722] & $\checkmark$ \\
+BRCA pathomic & q70 & 0.290 & 0.660 & 0.710 & 0.588 & 0.651 [0.591, 0.710] & $\checkmark$ \\
+BRCA pathomic & q80 & 0.193 & 0.736 & 0.807 & 0.577 & 0.643 [0.573, 0.713] & $\checkmark$ \\
+BRCA pathomic & q90 & 0.097 & 0.854 & 0.903 & 0.581 & 0.693 [0.600, 0.786] & $\checkmark$ \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Confound checks}
+We checked two confounders. A censored patient's comparable pairs, and so the error label,
+depend on follow-up, and the site that supplied the tissue leaves a technical signature. In
+breast cancer, follow-up time, event status and the number of comparable pairs barely
+predicted the median-cut-off label (AUROC $0.50$, $0.52$ and $0.51$; $0.55$ for the three
+together in cross-validation), and neither did site ($0.48$). In bladder cancer, the number
+of pairs also barely predicted it ($0.55$), but event status predicted it weakly ($0.59$;
+$0.60$ for the three together). In a simplified check, a random forest on the $30$ pathomic
+features most associated with the label, the breast cancer AUROC changed little when
+features were centred within site ($0.62$ to $0.60$), so the signal in the pathomic
+features is not a difference between sites.
+
+\paragraph{Why accuracy was the wrong metric}
+Two arms show the problem from opposite sides. At the 90th percentile, the bladder cancer
+clinical arm reached a plain accuracy of $0.815$ with no detectable signal (AUROC $0.580$,
+$p = 0.31$). At the same cut-off, the breast cancer pathomic arm reached $0.854$ and had the
+highest AUROC in the study ($p < 0.001$). Both accuracies are \emph{below} their
+majority-class baselines of $0.901$ and $0.903$. Read against $0.50$, both look strong and
+nearly equal.
+
+\begin{table}[H]
+\centering
+\caption{Representative profiles at the median cut-off, evaluated on the held-out patients.
+\textbf{Prev.}, high-error prevalence inside the profile, against
+$0.497$ in bladder cancer and $0.483$ in breast cancer overall. \textbf{C-index}, the
+survival model's C-index inside the profile, with a bootstrap $95\%$ CI. The cohort-wide
+values are $0.62$ in bladder cancer and $0.61$ in breast cancer. Every interval shown
+overlaps its cohort value, so none of these profiles marks a group in which the survival
+model measurably performs differently. Clinical thresholds are read as in
+Appendix~\ref{app:thresholds}, and the pathomic rule is in units of 8-bit stain
+intensity. The bladder cancer pathomic arm is absent because it
+produced no profile found in at least $5\%$ of runs at this cut-off. A profile describes a
+group's average error and does not mean that every patient who meets the rule is
+high-error.}
+\label{tab:profiles}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrl}
+\hline
+\textbf{Arm} & \textbf{Profile rule} & \textbf{N} & \textbf{Cov.\ (\%)} &
+\textbf{Prev.} & \textbf{c-index [95\% CI]} \\
+\hline
+BLCA clinical & age at diagnosis $>$ 0.0701 & 74 & 49.0 & 0.541 & $0.595$ [0.485, 0.711] \\
+BLCA clinical & age at diagnosis $\leq$ 0.0701 & 77 & 51.0 & 0.455 & $0.649$ [0.544, 0.743] \\
+\hline
+BRCA clinical & lymph node examined count $>$ -0.4194 & 264 & 62.3 & 0.477 & $0.632$ [0.545, 0.718] \\
+BRCA clinical & lymph node examined count $\leq$ -0.4194 & 160 & 37.7 & 0.494 & $0.627$ [0.448, 0.778] \\
+\hline
+BRCA pathomic & adipose E-MAD std $>$ 11.0406 & 134 & 31.6 & 0.373 & $0.570$ [0.421, 0.699] \\
+BRCA pathomic & adipose E-MAD std $\leq$ 11.0406 & 290 & 68.4 & 0.534 & $0.628$ [0.522, 0.729] \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Results of Study 2}
+\label{app:resR2}
+For Study 2, each setting of check ``R'' (three sets of predictors, four cut-offs) was
+also run on $20$ risk scores shuffled within cancer type, and the real AUROC had to beat the
+95th percentile of these (Table~\ref{tab:auroc17}). With clinical variables, the shuffled
+scores often passed the predictability test themselves, up to $18$ of $20$ times at the
+median cut-off, because a patient's error depends on how many patients of the same type
+they can be compared with, and the cancer type is among the predictors. With the biomarkers
+(tissue arrangement and HistoAtlas), they passed far less often. The HistoAtlas setting
+leaves out the two kidney types. Table~\ref{tab:groups17} lists every recurring group whose
+C-index interval excluded the C-index over all evaluation patients. These intervals are not
+corrected for the number of groups. The image-feature predictors were added after the
+clinical results had been seen, with the same rules.
+
+\begin{table}[H]
+\centering
+\caption{\small Study 2, check ``R'' for the main model. Evaluation patients and high-error prevalence; AUROC of the error classifier;
+95th percentile of the AUROC for risk scores shuffled within cancer type, and how many of $20$ shuffles passed the
+predictability test; recurring groups whose C-index interval excludes the value for all evaluation patients.}
+\label{tab:auroc17}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrrrr}
+\hline
+\textbf{Predictors} & \textbf{Cut-off} & \textbf{Patients} & \textbf{Prev.} & \textbf{AUROC} &
+\textbf{No skill, p95} & \textbf{Shuffles passing} & \textbf{Groups differing} \\
+\hline
+Clinical variables & median & $2{,}682$ & $0.49$ & $0.612$ & $0.578$ & $18$ & $8$ of $20$ \\
+ & 70th & $2{,}682$ & $0.29$ & $0.610$ & $0.572$ & $17$ & $4$ of $20$ \\
+ & 80th & $2{,}682$ & $0.20$ & $0.566$ & $0.588$ & $15$ & $0$ of $20$ \\
+ & 90th & $2{,}682$ & $0.10$ & $0.570$ & $0.602$ & $12$ & $10$ of $20$ \\
+Tissue arrangement & median & $2{,}682$ & $0.49$ & $0.610$ & $0.538$ & $2$ & $0$ of $13$ \\
+ & 70th & $2{,}682$ & $0.29$ & $0.613$ & $0.543$ & $4$ & $1$ of $20$ \\
+ & 80th & $2{,}682$ & $0.20$ & $0.611$ & $0.547$ & $4$ & $2$ of $20$ \\
+ & 90th & $2{,}682$ & $0.10$ & $0.639$ & $0.558$ & $2$ & $1$ of $20$ \\
+HistoAtlas & median & $2{,}122$ & $0.48$ & $0.587$ & $0.558$ & $10$ & $0$ of $7$ \\
+ & 70th & $2{,}123$ & $0.29$ & $0.594$ & $0.550$ & $6$ & $0$ of $18$ \\
+ & 80th & $2{,}123$ & $0.20$ & $0.639$ & $0.555$ & $5$ & $0$ of $20$ \\
+ & 90th & $2{,}122$ & $0.10$ & $0.643$ & $0.583$ & $4$ & $1$ of $20$ \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+\begin{scriptsize}
+\begin{xltabular}{\linewidth}{>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}Xrcc}
+\caption{\small Study 2, recurring groups whose C-index (within cancer type, $95\%$ interval) excludes the
+value for all evaluation patients (last column). Rules are on standardised variables, as MED3pa reports them.
+\texttt{type\_X} $> 0.5$ means cancer type X.}
+\label{tab:groups17}\\
+\hline
+\textbf{Setting} & \textbf{Rule} & \textbf{$n$} & \textbf{C-index} & \textbf{All} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Setting} & \textbf{Rule} & \textbf{$n$} & \textbf{C-index} & \textbf{All} \\
+\hline
+\endhead
+Clinical variables, median & type\_KIRP $>$ 0.5 [0.5, 0.5] & 125 & $0.766$ [$0.660$, $0.860$] & $0.649$ \\
+Clinical variables, median & type\_KIRC $>$ 0.5 [0.5, 0.5] AND type\_KIRP $\le$ 0.5 [0.5, 0.5] & 195 & $0.777$ [$0.710$, $0.838$] & $0.649$ \\
+Clinical variables, median & type\_KIRC $>$ 0.5 [0.5, 0.5] & 195 & $0.777$ [$0.710$, $0.838$] & $0.649$ \\
+Clinical variables, median & age $\le$ 0.1323 [-0.7183, 1.6256] AND type\_KIRC $>$ 0.5 [0.5, 0.5] AND type\_KIRP $\le$ 0.5 [0.5, 0.5] & 125 & $0.749$ [$0.664$, $0.824$] & $0.649$ \\
+Clinical variables, median & age $>$ -0.0378 [-1.8524, 0.8317] AND type\_KIRC $>$ 0.5 [0.5, 0.5] AND type\_KIRP $\le$ 0.5 [0.5, 0.5] & 83 & $0.840$ [$0.751$, $0.917$] & $0.649$ \\
+Clinical variables, median & stage $>$ 1.5 [1.5, 3.5] AND type\_KIRC $>$ 0.5 [0.5, 0.5] AND type\_KIRP $\le$ 0.5 [0.5, 0.5] & 88 & $0.736$ [$0.653$, $0.813$] & $0.649$ \\
+Clinical variables, median & type\_KIRC $\le$ 0.5 [0.5, 0.5] AND type\_KIRP $>$ 0.5 [0.5, 0.5] & 125 & $0.766$ [$0.660$, $0.860$] & $0.649$ \\
+Clinical variables, median & stage $>$ 1.5 [1.5, 2.5] AND type\_KIRC $>$ 0.5 [0.5, 0.5] & 88 & $0.736$ [$0.653$, $0.813$] & $0.649$ \\
+Clinical variables, 70th & type\_KIRC $>$ 0.5 [0.5, 0.5] & 197 & $0.735$ [$0.662$, $0.800$] & $0.634$ \\
+Clinical variables, 70th & age $>$ -0.0756 [-1.7768, 1.1341] AND type\_KIRC $>$ 0.5 [0.5, 0.5] & 97 & $0.740$ [$0.650$, $0.820$] & $0.634$ \\
+Clinical variables, 70th & stage $\le$ 0.5 [0.5, 2.5] AND type\_KIRC $\le$ 0.5 [0.5, 0.5] AND type\_KIRP $\le$ 0.5 [0.5, 0.5] & 217 & $0.754$ [$0.642$, $0.852$] & $0.634$ \\
+Clinical variables, 70th & age $>$ -0.0189 [-2.1926, 0.6049] AND stage $\le$ 0.5 [0.5, 2.5] AND type\_KIRC $\le$ 0.5 [0.5, 0.5] & 110 & $0.828$ [$0.728$, $0.910$] & $0.634$ \\
+Clinical variables, 90th & type\_KIRC $>$ 0.5 [0.5, 0.5] & 195 & $0.783$ [$0.714$, $0.846$] & $0.639$ \\
+Clinical variables, 90th & type\_KIRC $\le$ 0.5 [0.5, 0.5] AND type\_KIRP $>$ 0.5 [0.5, 0.5] & 83 & $0.814$ [$0.707$, $0.910$] & $0.639$ \\
+Clinical variables, 90th & age $>$ -0.0378 [-0.8695, 0.9829] AND type\_KIRC $>$ 0.5 [0.5, 0.5] & 90 & $0.778$ [$0.651$, $0.883$] & $0.639$ \\
+Clinical variables, 90th & age $\le$ -0.0189 [-0.8317, 0.9829] AND type\_KIRC $>$ 0.5 [0.5, 0.5] & 105 & $0.784$ [$0.710$, $0.857$] & $0.639$ \\
+Clinical variables, 90th & age $>$ -0.4158 [-2.1548, 0.7561] AND type\_KIRC $\le$ 0.5 [0.5, 0.5] AND type\_KIRP $>$ 0.5 [0.5, 0.5] & 60 & $0.818$ [$0.696$, $0.924$] & $0.639$ \\
+Clinical variables, 90th & male $>$ 0.5 [0.5, 0.5] AND type\_KIRC $>$ 0.5 [0.5, 0.5] & 130 & $0.799$ [$0.726$, $0.870$] & $0.639$ \\
+Clinical variables, 90th & age $\le$ -0.189 [-1.6256, 0.7561] AND type\_KIRC $\le$ 0.5 [0.5, 0.5] AND type\_KIRP $>$ 0.5 [0.5, 0.5] & 32 & $0.844$ [$0.706$, $0.972$] & $0.639$ \\
+Clinical variables, 90th & stage $>$ 2.0 [1.5, 3.5] AND type\_KIRC $>$ 0.5 [0.5, 0.5] & 74 & $0.735$ [$0.645$, $0.811$] & $0.639$ \\
+Clinical variables, 90th & type\_KIRP $>$ 0.5 [0.5, 0.5] & 83 & $0.814$ [$0.707$, $0.910$] & $0.639$ \\
+Clinical variables, 90th & grade $>$ 2.5 [0.5, 3.5] AND type\_KIRC $>$ 0.5 [0.5, 0.5] & 114 & $0.737$ [$0.656$, $0.816$] & $0.639$ \\
+Tissue arrangement, 70th & regions\_tissue $\le$ 0.4683 [-0.2935, 1.3398] AND share\_normal\_epithelium $>$ -0.2626 [-0.4491, 0.8906] AND stroma\_to\_tumour $>$ -0.4399 [-0.8641, -0.0545] & 345 & $0.523$ [$0.418$, $0.626$] & $0.634$ \\
+Tissue arrangement, 80th & stroma\_to\_tumour $\le$ -0.745 [-0.9451, -0.5841] & 546 & $0.538$ [$0.456$, $0.623$] & $0.637$ \\
+Tissue arrangement, 80th & share\_normal\_epithelium $\le$ 0.0739 [-0.3572, 4.2925] AND share\_normal\_epithelium $>$ -0.3032 [-0.45, 0.1582] AND stroma\_to\_tumour $>$ -0.5832 [-0.7509, -0.0181] & 373 & $0.730$ [$0.650$, $0.804$] & $0.637$ \\
+Tissue arrangement, 90th & share\_normal\_epithelium $\le$ -0.2917 [-0.4328, 0.1924] AND stroma\_to\_tumour $>$ -0.3232 [-0.8756, 0.0914] & 934 & $0.593$ [$0.550$, $0.632$] & $0.639$ \\
+HistoAtlas, 90th & intratumoral\_lymphocyte\_density $>$ 0.0576 [-0.473, 0.5702] & 588 & $0.591$ [$0.533$, $0.645$] & $0.646$ \\
+\hline
+\end{xltabular}
+\end{scriptsize}
+
+\subsection{ABMIL}
+
+\subsubsection{Study 1}
+\label{sec:res_abmil_er}
+To test whether these conclusions depend on our model, we ran checks ``E'' and ``R'' on
+ABMIL, the attention-based model of Section~\ref{sec:res_interp}. Its held-out risk scores
+replaced our model's, and nothing else changed (Appendix~\ref{app:abmiler}).
+
+The surrogate of check ``E'' ranked the clinical variables almost identically for the two
+models, with a rank correlation of
+$\rho = 0.92$ in bladder cancer and $0.95$ in breast cancer. For the pathomic features, the
+two models agreed in breast cancer, where adipose tissue ranked first for both
+($\rho = 0.71$), but not in bladder cancer ($\rho = -0.31$). There, adipose tissue ranked
+first for our model, and muscularis ranked narrowly first for ABMIL, with $15\%$ of the
+importance against $12.5\%$ if all eight tissue types counted equally. Two models with a
+similar C-index can therefore receive different pathomic explanations, as one expects if
+the surrogate describes each model rather than the disease.
+
+Check ``R'' gave nearly the same answer for both models. In breast cancer, pathomic
+features predicted which patients had high error at all four cut-offs for our model and at
+three of four for ABMIL, after Bonferroni correction across the sixteen tests. In bladder
+cancer, no test did so for either model. As with our model, few of ABMIL's recurring
+profiles had a C-index interval that excluded the cohort value ($7$ of $170$, against $3$
+of $159$). Five of the seven were closely related rules found at the 90th-percentile
+cut-off in breast cancer. In breast cancer, the two models' pathomic AUROCs differ by up to
+$0.08$, close to the variation between two runs of ABMIL itself
+(Appendix~\ref{app:abmiler}).
+
+\paragraph{Settings and comparison}
+\label{app:abmiler}
+ABMIL was retrained in ten rounds per cohort, with the settings used for its check ``I''
+(Section~\ref{sec:res_interp}). Each patient's risk score is the average over the rounds in
+which that patient was held out. It is taken at the final training epoch, as for our
+model, so that the epoch is not chosen on the same patients whose errors are measured.
+Patients never held out, one in bladder cancer and five in breast cancer, have no score and
+are left out. At the epoch selected during training, ABMIL's held-out risk scores reach a
+C-index of $0.625$ in bladder cancer and $0.627$ in breast cancer, higher than at the final
+epoch (Table~\ref{tab:abmiler}). In breast cancer, an earlier ABMIL
+run with eight instead of ten rounds gave pathomic AUROCs up to $0.06$ away from those
+reported here, so differences of that size between the two models should not be over-read.
+
+\begin{table}[H]
+\centering
+\caption{Explainability and reliability (checks ``E'' and ``R'') for our model and ABMIL,
+run with the same settings. The first row is the C-index of the held-out risk scores that
+both checks use. Fidelity is the Spearman correlation between the surrogate's prediction
+and the risk score, computed out-of-bag (each patient is predicted only by surrogate trees
+not trained on that patient). Shares are of the summed surrogate
+importance. Explainability values are at the median error cut-off. $\rho$ is the Spearman
+correlation between the two models' importance rankings of the clinical features ($21$ in
+bladder cancer, $25$ in breast cancer) or of the eight tissue types with pathomic features.
+AUROC ranges cover the four error cut-offs. Reliability counts cover the eight tests in each
+cohort (two feature sets, four cut-offs), with Bonferroni correction across all sixteen
+($\alpha = 0.0031$). A profile differs from the cohort when the $95\%$ interval of its
+C-index excludes the cohort value.}
+\label{tab:abmiler}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\hline
+ & \multicolumn{2}{c}{\textbf{BLCA}} & \multicolumn{2}{c}{\textbf{BRCA}} \\
+ & \textbf{Ours} & \textbf{ABMIL} & \textbf{Ours} & \textbf{ABMIL} \\
+\hline
+Concordance of the held-out risk scores & $0.622$ & $0.605$ & $0.607$ & $0.586$ \\
+\hline
+\multicolumn{5}{l}{\textit{Explainability, clinical features}} \\
+Surrogate fidelity & $0.291$ & $0.208$ & $0.319$ & $0.272$ \\
+Rank agreement between the models, $\rho$ & \multicolumn{2}{c}{$0.92$} & \multicolumn{2}{c}{$0.95$} \\
+\hline
+\multicolumn{5}{l}{\textit{Explainability, pathomic features}} \\
+Leading compartment (share) & Adipose ($17\%$) & Muscularis ($15\%$) & Adipose ($21\%$) & Adipose ($17\%$) \\
+Surrogate fidelity & $0.365$ & $0.302$ & $0.460$ & $0.442$ \\
+Rank agreement between the models, $\rho$ & \multicolumn{2}{c}{$-0.31$ ($p = 0.46$)} & \multicolumn{2}{c}{$0.71$ ($p = 0.047$)} \\
+\hline
+\multicolumn{5}{l}{\textit{Reliability}} \\
+AUROC range, clinical features & $0.46$--$0.59$ & $0.49$--$0.56$ & $0.52$--$0.61$ & $0.53$--$0.59$ \\
+AUROC range, pathomic features & $0.44$--$0.56$ & $0.39$--$0.52$ & $0.64$--$0.69$ & $0.61$--$0.65$ \\
+Tests passing Bonferroni (of $8$) & $0$ & $0$ & $5$ & $4$ \\
+Recurring profiles ($\geq 5\%$ of runs) & $34$ & $32$ & $125$ & $138$ \\
+Profiles that differ from the cohort & $0$ & $1$ & $3$ & $6$ \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\subsubsection{Study 2}
+ABMIL, trained the same way, reached a C-index of $0.644$ within cancer types. Check
+``R'' gave it a picture close to our model's (Table~\ref{tab:auroc17abmil}). Check ``I''
+was not run for ABMIL in Study 2, because ABMIL has no tissue-type weights. Check ``E''
+does not depend on the model, except for the surrogate's $R^2$, which was computed for our
+model.
+
+\begin{table}[H]
+\centering
+\caption{\small Study 2, check ``R'' for ABMIL. Evaluation patients and high-error prevalence; AUROC of the error classifier;
+95th percentile of the AUROC for risk scores shuffled within cancer type, and how many of $20$ shuffles passed the
+predictability test; recurring groups whose C-index interval excludes the value for all evaluation patients.}
+\label{tab:auroc17abmil}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrrrr}
+\hline
+\textbf{Predictors} & \textbf{Cut-off} & \textbf{Patients} & \textbf{Prev.} & \textbf{AUROC} &
+\textbf{No skill, p95} & \textbf{Shuffles passing} & \textbf{Groups differing} \\
+\hline
+Clinical variables & median & $2{,}682$ & $0.49$ & $0.602$ & $0.579$ & $19$ & $1$ of $20$ \\
+ & 70th & $2{,}682$ & $0.29$ & $0.588$ & $0.581$ & $17$ & $2$ of $20$ \\
+ & 80th & $2{,}682$ & $0.20$ & $0.574$ & $0.607$ & $19$ & $5$ of $20$ \\
+ & 90th & $2{,}682$ & $0.10$ & $0.576$ & $0.602$ & $17$ & $2$ of $20$ \\
+Tissue arrangement & median & $2{,}682$ & $0.49$ & $0.618$ & $0.538$ & $4$ & $0$ of $12$ \\
+ & 70th & $2{,}682$ & $0.29$ & $0.617$ & $0.554$ & $6$ & $2$ of $20$ \\
+ & 80th & $2{,}682$ & $0.20$ & $0.631$ & $0.541$ & $1$ & $0$ of $20$ \\
+ & 90th & $2{,}682$ & $0.10$ & $0.645$ & $0.552$ & $1$ & $2$ of $20$ \\
+HistoAtlas & median & $2{,}122$ & $0.48$ & $0.597$ & $0.564$ & $8$ & $0$ of $8$ \\
+ & 70th & $2{,}122$ & $0.29$ & $0.609$ & $0.549$ & $3$ & $1$ of $20$ \\
+ & 80th & $2{,}123$ & $0.20$ & $0.622$ & $0.558$ & $4$ & $1$ of $20$ \\
+ & 90th & $2{,}122$ & $0.10$ & $0.648$ & $0.574$ & $3$ & $0$ of $19$ \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\subsection{Conformal lower bounds on PFI time (Study 1)}
+\label{app:conformal}
+\paragraph{Method}
+MED3pa asks where errors are predictable. A complementary check asks whether the risk score
+supports a per-patient statement with a stated confidence, and for whom it holds. We used fixed-cutoff conformalized survival
+analysis~\cite{candes2023conformalized}. It gives each patient a lower bound on PFI time
+such that, on average over patients, at least $90\%$ progress no earlier than their bound,
+a share called the coverage. TCGA does not record the censoring time of a patient who
+progressed, so we used the general right-censoring form of Sesia and
+Svetnik~\cite{sesia2025doubly}. It imputes that time from a censoring model and calibrates
+the bounds on a separate calibration part (weighted split conformal). The only input is the
+out-of-bag risk score, the single covariate of a Cox model whose predicted quantile of PFI
+time is the uncalibrated bound. Patients were split into
+training, calibration and test parts ($50$, $25$ and $25\%$) $200$ times, at three time
+cut-offs set at the 25th, 50th and 75th percentiles of observed follow-up. Patients with
+zero recorded follow-up were excluded ($1$ in bladder cancer and $13$ in breast cancer, none
+with an event), leaving $378$ and $1{,}047$.
+
+The true progression time of a censored test patient is unknown, so coverage was estimated
+by inverse probability of censoring weighting under a Cox censoring model on the risk score,
+with a marginal Kaplan-Meier censoring model as a sensitivity analysis. Coverage was then
+broken down by stage (I--II against III--IV), nodal category, T category in breast cancer,
+and the model's own risk tertile, with tertile cut-points set on the training part. Each
+subgroup, and the difference between the two ends of each grouping, has a $95\%$
+patient-level bootstrap interval over $1{,}000$ resamples, with the censoring model refitted
+on each resample and the bounds held fixed. Two comparators show what calibration adds, a
+flat bound (the same Kaplan-Meier quantile for every patient) and the uncalibrated Cox
+quantile. The guarantee holds on average over the whole cohort and says nothing about any
+particular subgroup. The breakdown measures how far it holds within them.
+Hong~\cite{hong2026multicohort} applied the same construction to pathology survival models
+on five other TCGA cohorts. We use it as one check within the audit, not as a
+methodological contribution.
+
+\paragraph{Results}
+Across the three cut-offs, the conformal bounds covered $0.904$ to $0.915$ of patients in
+bladder cancer and $0.911$ to $0.954$ in breast cancer, against the target of $0.90$. The
+Kaplan-Meier censoring model agreed within $0.022$. The bounds vary with the risk score.
+Their rank correlation with it was $-0.67$ to $-0.87$ in bladder cancer, and $-0.53$ and
+$-0.74$ at the two longer breast cancer cut-offs. In bladder cancer, the median bound, $143$
+to $151$ days, is close to the flat bound of $144$ days, so the model adds an ordering of
+patients rather than a longer bound. The highest risk tertile
+received median bounds of $104$ to $111$ days, and the lowest $176$ to $187$ days. In breast
+cancer, the two shorter cut-offs are uninformative, because few patients progress that early
+and nearly every bound equals the cut-off. At the longest cut-off, $1{,}606$ days, the
+conformal bounds covered $0.911$ [$0.886$, $0.934$] and the flat bound $0.890$ [$0.865$,
+$0.911$]. At this sample size, calibration therefore does not measurably improve on a single
+bound for everyone.
+
+Coverage did not hold equally across subgroups, and the intervals show which gaps are clear.
+In breast cancer, the shortfall is clear. At the two longer cut-offs, coverage was $0.79$
+[$0.69$, $0.88$] and $0.78$ [$0.70$, $0.88$] for stage III--IV, against $0.95$ to $0.96$ for
+stage I--II. In the highest risk tertile it was $0.83$ [$0.77$, $0.90$] and $0.85$ [$0.79$,
+$0.90$]. The difference between the stage groups excluded zero at every cut-off, as did the
+differences between the highest and lowest risk tertiles and between T2--T4 and T1. In
+bladder cancer, the gaps are smaller. Coverage was $0.84$ to $0.85$ for node-positive
+patients against $0.94$ to $0.95$ for node-negative patients, a difference whose interval
+excluded zero at every cut-off. The difference between the stage groups narrowly
+excluded zero at two of the three cut-offs. However, no bladder cancer subgroup has an
+interval wholly below $0.90$, and the difference between risk tertiles was not
+distinguishable from zero. A single calibration shift applied to every patient cannot
+correct errors that differ between groups. Some subgroup estimates exceed $1$, which
+inverse-probability weighting permits in small groups. Estimates by source site were too
+unstable to interpret. The direction differs from Hong~\cite{hong2026multicohort}, who found
+the shortfall concentrated in low-risk tertiles.
+
+\paragraph{What the bounds add}
+The bounds give reliability a measurable target, whether a stated confidence holds for a
+group of patients, and here the answer is clearer than for the MED3pa profiles. The promise held on average, but it was too optimistic for advanced breast
+cancer, the patients for whom a bound would matter most. The two results do not conflict.
+The C-index measures how well the model ranks patients, whereas a bound depends on predicted
+time. A model can therefore rank the patients of a subgroup as well as elsewhere while
+over-promising how long they will remain progression-free. As
+Hong~\cite{hong2026multicohort} also found, coverage on average did not imply coverage
+within subgroups.
+

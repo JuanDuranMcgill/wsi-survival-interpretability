@@ -1,0 +1,753 @@
+\section{Check ``I'' in detail}
+\label{app:checkI}
+This appendix gives the methods and full results of check ``I'', which asks whether the
+weights match what the model uses (the first question) and whether what the model uses
+matches each tissue type's link with outcome (the second question). In Study 1 the first
+question passed in both cancers and the second only in bladder cancer, and Shapley values
+found a planted signal more often than the weights. In Study 2 both questions passed, with
+tumour and stroma first on every measure.
+
+\subsection{Methods}
+
+\subsubsection{Study 1}
+Check ``I'' uses both versions of the Study 1 model (Appendix~\ref{app:twoversions}). The
+weights are summarised for the main model, and the comparisons with Shapley values use the
+retrained models and their own weights, which rank the tissue types almost as the main
+model does. The main model is trained over independent bootstrap
+rounds~\cite{kohavi1995study}, run as parallel jobs with non-overlapping random seeds. Each
+round trains on a bootstrap sample of patients and is evaluated on the patients left out of
+it, its out-of-bag patients. Rounds that stopped before their planned number of epochs
+(passes over the training data) are excluded, because their weights are still close to
+their equal starting values. This leaves all $102$ bladder cancer (BLCA) rounds and $100$ of
+$106$ breast cancer (BRCA) rounds (Appendix~\ref{app:training}). Each round records the
+weights $\{w_r\}$ and the attention matrices between tissue types. The weights are averaged
+over rounds as $\bar{w}_r \pm \sigma_r$. Because they sum to one, they are read against the
+equal share $1/R$ for $R$ tissue types, not as an absolute measure of importance.
+
+\paragraph{Exact Shapley values over tissue types}
+Removing one tissue type at a time (Appendix~\ref{app:ablation}) measures only what it adds
+on its own. To also count what tissue types share, we computed exact Shapley
+values~\cite{shapley1953value}, which share out a quantity, the payoff $v$, among the tissue
+types. For the link with outcome, the payoff is the C-index on the out-of-bag patients. A
+coalition $S$ is the subset of tissue types kept. To score it, each tissue type outside $S$
+is removed as in the single-removal test. Its embedding, the model's internal description of
+it, is set to zero before the attention step between tissue types and again after the layer
+normalisation, and the remaining weights are not rescaled to sum to one. With $R = 8$ or
+$9$, all $2^R$ coalitions are scored ($256$ in bladder and $512$ in breast cancer), so the
+values are exact rather than sampled. The empty coalition gives every patient the same risk
+and has a C-index of $0.5$. The Shapley value of tissue type $r$ is
+\begin{equation}
+\phi_r = \sum_{S \subseteq N \setminus \{r\}}
+\frac{|S|!\,(R-|S|-1)!}{R!}\,\bigl[v(S \cup \{r\}) - v(S)\bigr],
+\end{equation}
+where $N$ is the set of all tissue types, and the values sum to the full model's C-index
+minus $0.5$. A tissue type's Shapley value is thus the C-index the model loses without it,
+averaged over every combination of the others. We call it the tissue type's link with
+outcome, or its outcome-based Shapley value. Shapley values and changes in C-index are in
+percentage points (pp), where $1$ pp is a change of $0.01$ in C-index.
+
+Because this payoff uses the outcome, we also computed exact Shapley values for every
+patient with that patient's risk score as the payoff, which uses no outcome. A tissue type's
+mean share of these absolute values measures how much the model's output depends on it, and
+we call it what the model uses. The first question correlates the weights with what the
+model uses, and the second correlates what the model uses with the link with outcome. We
+also computed the pairwise Shapley interaction index~\cite{grabisch1999axiomatic}, which is
+negative when two tissue types can stand in for each other and positive when the pair is
+worth more together than apart.
+
+In the main model, a tissue type missing from a slide enters as a zero embedding, in
+training and evaluation, and still takes part in the attention step as a key and value.
+Our removal also zeroes it after the layer normalisation, so removal only approximates a
+slide that truly lacks the tissue type. A further run therefore retrained the model with
+absent tissue types masked out of the attention step and the weighted sum, and removed
+tissue types the same way, so that removal is exactly absence. In both runs the model was
+retrained over $20$ bootstrap rounds per cohort, with the weights, single removals and
+Shapley values recorded on the same models. Appendix~\ref{app:auditdetails} gives the
+intervals, the numerical checks and a rerun with the graph diffusion.
+
+\paragraph{Two controls on the weights}
+To test whether the order of the weights is learned from the outcome at all, we shuffled
+outcomes across patients, keeping each patient's time and event together and drawing a new
+shuffle each round. We retrained for $10$ rounds per cohort and compared the mean weights
+with those on the real outcome. Second, because the Shapley runs choose each round's epoch
+on the out-of-bag patients, the same $20$ rounds were also audited at the last epoch, which
+involves no such choice.
+
+\paragraph{Retraining on subsets of tissue types}
+Deletion and Shapley values remove a tissue type from a model that was trained with it. The
+stricter test retrains without it~\cite{hooker2019benchmark}. We retrained the same
+architecture on chosen sets of tissue types over $10$ bootstrap rounds per set. Each round
+shared its out-of-bag patients with a full model trained in the same round, so every set is
+compared with the full model on the same patients. The sets were chosen in three ways.
+First, four sets were fixed before these runs from the weight and deletion results on the
+same patients (Section~\ref{sec:res_interp}; Appendix~\ref{app:ablation}). They kept tumour, necrosis and
+adipose, every tissue type except necrosis, every tissue type except adipose, and, as a
+control, the three ranked lowest by Shapley value. Second, some sets were each cohort's top
+one to three tissue types by Shapley value (Table~\ref{tab:shapley}). That ranking was
+computed on the same patients, so these sets are chosen optimistically. Third, a nested
+version removes this optimism. Inside each round, tissue types are ranked by exact Shapley
+value on a held-out $30\%$ of the bootstrap sample, and the top one to three are trained on
+the whole sample, so the round's out-of-bag patients play no part in the choice. The C-index
+is compared at the last training epoch, which involves no choice of epoch.
+
+\paragraph{Held-out hospitals}
+A tissue type could appear important because it carries a technical signature of the
+hospital that sent the slide. We therefore repeated the Shapley analysis over $20$ rounds
+per cohort with whole source sites held out. In each round, sites were drawn at random until
+the held-out patients made up at least $20\%$ of the cohort with at least $20$ events, a
+median of $86$ patients in bladder and $252$ in breast cancer. The model was trained on
+every patient of the other sites, and Shapley values were computed on the held-out sites
+only.
+
+\paragraph{A standard attention model}
+To test whether the findings depend on our architecture, we applied the same checks to
+gated attention-based multiple-instance learning (ABMIL)~\cite{ilse2018attention}. ABMIL was
+trained on the same UNI-2 tile features, patients and out-of-bag splits for $10$ rounds per
+cohort, with the Cox partial likelihood for $20$ epochs. During training only, each slide's
+set of tiles (its bag) was subsampled to at most $4{,}096$ tiles. ABMIL has no weight per
+tissue type. In its place we take each tissue type's share of a slide's attention, averaged
+over patients, because that share is what an attention heatmap displays. A summed share
+grows with the tissue type's area, so a second run also recorded attention per unit of
+tissue. This is the attention share divided by the share of the slide's tiles, renormalised
+per patient and averaged over the patients who have that tissue type. Removing a tissue type
+means dropping its tiles from the bag (Appendix~\ref{app:auditdetails}). Checks ``E'' and
+``R'' use ABMIL's held-out risk scores from the final training epoch, as for our model
+(Appendix~\ref{app:abmiler}).
+
+\paragraph{Outcomes with a known signal in one tissue type}
+On real outcomes the tissue type a model should rely on is unknown, so when two measures
+disagree we cannot tell which is right. We therefore replaced the outcome with a
+semi-synthetic one driven by a single chosen tissue type. Slides, tissue types and patients
+are unchanged, and only the outcomes are artificial (Appendix~\ref{app:planted}). We planted
+necrosis, which the weights rank highest, and one tissue type they rank low, lamina propria
+in bladder and fibrous stroma in breast cancer. Both models were trained on each outcome for
+$10$ rounds, and we recorded where each measure ranked the planted tissue type. The
+experiment was run twice. The second run also recorded two gradient-based attributions,
+gradient times input~\cite{shrikumar2017learning} and integrated
+gradients~\cite{sundararajan2017axiomatic} (Appendix~\ref{app:auditdetails}).
+
+\paragraph{Shapley, ABMIL and planted-outcome details}
+\label{app:auditdetails}
+\paragraph{Shapley values}
+Results are averaged over rounds, with $95\%$ intervals of the mean $\pm 1.96$ standard
+errors over rounds. These intervals show how reproducible the average is across retrained
+models on these patients, not the uncertainty for new patients, and they narrow as rounds
+are added, so we read them as statements of reproducibility. The agreement between
+weights and Shapley values over the eight or nine tissue types is tested with exact
+permutation $p$-values, and its stability by resampling rounds. On every round, the values
+summed to the full model's C-index minus $0.5$ to within $10^{-16}$, and risk scores
+computed from stored tissue-type embeddings matched the full model to within
+$4 \times 10^{-6}$. A second run of $20$ rounds per cohort repeated the analysis with the
+graph diffusion in training and evaluation, at batch size $8$ to fit in memory.
+
+\paragraph{Patient-level bootstrap}
+To see how the correlations would vary with a different sample of patients, we resampled
+patients with replacement $1{,}000$ times per cohort. In each replicate, every round kept
+the resampled patients who were out-of-bag in it, counted as often as they were drawn. The
+C-index of every coalition, the exact Shapley values and the per-patient shares were
+recomputed from the stored risk scores, without retraining, and averaged over rounds as
+before. The weights are model parameters and do not change. With every patient counted
+once, the procedure reproduces the reported values exactly. Table~\ref{tab:patboot} gives
+the results. Resampling adds noise to each tissue type's mean Shapley value, which pulls the
+medians of the correlations involving Shapley values toward zero.
+
+\begin{table}[H]
+\centering
+\caption{Patient-level bootstrap of the correlations across tissue types ($1{,}000$
+replicates per cohort). For each correlation the table gives the value reported in the
+text, the median over replicates and the $95\%$ percentile interval.}
+\label{tab:patboot}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llccc}
+\hline
+\textbf{Cohort} & \textbf{Correlation} & \textbf{Reported} & \textbf{Median} & \textbf{95\% interval} \\
+\hline
+BLCA & Weight vs outcome-based Shapley & $+0.81$ & $+0.64$ & $+0.17$ to $+0.90$ \\
+ & Model use vs outcome-based Shapley & $+0.88$ & $+0.69$ & $+0.12$ to $+0.95$ \\
+ & Weight vs model use & $+0.95$ & $+0.95$ & $+0.90$ to $+0.98$ \\
+\hline
+BRCA & Weight vs outcome-based Shapley & $-0.60$ & $-0.40$ & $-0.78$ to $+0.20$ \\
+ & Model use vs outcome-based Shapley & $-0.27$ & $-0.13$ & $-0.67$ to $+0.48$ \\
+ & Weight vs model use & $+0.73$ & $+0.73$ & $+0.60$ to $+0.82$ \\
+\hline
+\multicolumn{2}{l}{BLCA $-$ BRCA, model use vs outcome-based Shapley} & $+1.15$ & $+0.79$ & $+0.02$ to $+1.45$ \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{ABMIL}
+Each tile's raw attention score depends only on that tile, so the pooled embedding of any
+coalition follows from sums over each tissue type. All $2^R$ coalitions are therefore scored
+exactly, and the full coalition reproduced the trained model to within $4 \times 10^{-6}$.
+Besides the cohort-level Shapley value, with the out-of-bag C-index as the payoff, we compute
+a per-patient Shapley value with the patient's own risk score as the payoff. We then compare
+each patient's attention shares with that patient's share of the absolute attribution.
+
+\paragraph{Planted outcomes}
+For our model the two gradient-based attributions are taken at the tissue-type embeddings,
+with the cohort-average embedding as the integrated-gradients baseline, because the layer
+normalisation that follows makes a zero baseline degenerate. For ABMIL they are taken at the
+tile features and summed over each tissue type.
+
+\paragraph{Semi-synthetic outcomes}
+\label{app:planted}
+For the planted tissue type $c$, let $m_i$ be the mean UNI-2 embedding of patient $i$'s
+tiles in $c$, and $u$ a fixed random unit vector (seed $7$, the same in both runs). The
+score $z_i$ is the projection $m_i^\top u$, standardised over the patients who have $c$,
+and $z_i = 0$ for those who do not. Event times are $T_i = \varepsilon_i \exp(-\beta z_i)$
+with $\varepsilon_i$ standard exponential, which gives a constant baseline hazard. Censoring
+times are $C_i = U_i\, c_{\max}$ with $U_i$ uniform on $[0, 1]$, and $c_{\max}$ is found by
+bisection so that the censored fraction equals the real cohort's. The effect size $\beta$ is
+found by bisection so that $\beta z$ reaches a C-index of $0.75$ on the resulting outcome,
+and times are rescaled so that the median observed time matches the real cohort's. The
+random draws $\varepsilon$ and $U$ are fixed for a given seed, so the outcome is the same
+across rounds. The two runs differ because they assigned the draws to patients in different
+orders.
+
+\subsection{Results of Study 1}
+\label{app:results}
+
+\subsubsection{The weights}
+\label{sec:res_interp}
+The weights below come from the main model (Table~\ref{tab:weights},
+Appendix~\ref{app:weights}). Figure~\ref{fig:zoom_interp} summarises how the check works and
+what it found.
+
+The weights are close to equal in both cohorts. The gap between the highest and lowest mean
+weight, which we call the spread, is $1.61$ percentage points around the equal share of
+$1/8$ ($12.5\%$) in bladder cancer and $2.15$ around $1/9$ ($11.1\%$) in breast cancer, and
+no tissue type is more than $1.34$ points from the equal share. Necrosis carries the highest
+weight in both (Figure~\ref{fig:wsi_highlights}). Across every round and epoch, the learned
+values $a_r$ behind the weights stayed between $0.82$ and $1.14$ in bladder and between
+$0.76$ and $1.23$ in breast cancer. This is a tight band around their starting value, far
+above the small constant $\varepsilon$ that keeps each weight above zero, and none was
+negative. Normalising the weights to sum to one compresses the band further.
+
+The order of the weights is reproducible. As a null, we shuffled the tissue-type labels
+independently within each round, which keeps each round's spread but removes any
+consistency across rounds. Over $20{,}000$ permutations the null spread was $0.24$ (bladder)
+and $0.25$ (breast) percentage points ($95$th percentiles $0.36$ and $0.37$), far below the
+observed spreads ($p < 10^{-4}$ in both). Bootstrap confidence intervals on the mean weight
+exclude $1/R$ for seven of eight bladder and eight of nine breast tissue types. Necrosis is
+among the two highest weights in $77$ of $102$ bladder and $91$ of $100$ breast rounds,
+while fibrous desmoplastic stroma never enters the top two in any breast round. The spread
+depends on which epoch represents each round. With the epoch of highest out-of-bag C-index
+instead of the final one, the spreads are $1.14$ (bladder) and $1.32$ (breast) points, with
+the same order and necrosis highest under both choices. In the attention between tissue
+types, necrosis receives the most attention from every tissue type in bladder cancer (row
+maxima of $0.154$ to $0.183$), and DCIS and necrosis receive the most in breast cancer.
+
+\paragraph{The weights over all rounds}
+\label{app:weights}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Figures/combined_panel}
+\caption{Representative slides from TCGA-BLCA (top) and TCGA-BRCA (bottom). Coloured
+overlays show where the two highest-weighted tissue types lie on each slide. Red marks
+necrosis, and blue marks invasive urothelial carcinoma (UC; BLCA) or DCIS (BRCA). The
+weights are the same for every patient, so the overlays are not an attribution for that
+patient. Under bootstrap evaluation necrosis contributes little in either cohort
+(Section~\ref{sec:res_interp}), so the highest weight does not mark the largest link with
+outcome.}
+\label{fig:wsi_highlights}
+\end{figure}
+
+Table~\ref{tab:weights} gives the weights over all completed rounds, the run on which the
+permutation test of Section~\ref{sec:res_interp} is based.
+
+\begin{table}[H]
+\centering
+\caption{Weights for TCGA-BLCA (left) and TCGA-BRCA (right), as each tissue type's
+percentage contribution to the patient embedding (mean $\pm$ SD across bootstrap rounds;
+values sum to 100\%). Each round is represented by its final epoch, over $102$ BLCA and
+$100$ BRCA completed rounds. $^{\dagger}$~marks the one tissue type per cohort whose
+bootstrap $95\%$ confidence interval on the mean includes the equal share $1/R$. All others
+exclude it. The standard error of each mean is about $0.05$ percentage points.}
+\label{tab:weights}
+\small
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\textbf{TCGA-BLCA}\\[4pt]
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lc}
+\hline
+\textbf{Region} & \textbf{Weight (\%)} \\
+\hline
+Necrosis                  & $13.44 \pm 0.55$ \\
+Invasive UC (tumour)      & $13.28 \pm 0.48$ \\
+Inflammatory infiltrates  & $12.66 \pm 0.61$ \\
+Perivesical adipose       & $12.40 \pm 0.57^{\dagger}$ \\
+Normal urothelium         & $12.36 \pm 0.55$ \\
+Muscularis propria        & $12.06 \pm 0.55$ \\
+Lamina propria            & $11.96 \pm 0.63$ \\
+Blood vessels             & $11.83 \pm 0.60$ \\
+\hline
+\end{tabular}%
+}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\textbf{TCGA-BRCA}\\[4pt]
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lc}
+\hline
+\textbf{Region} & \textbf{Weight (\%)} \\
+\hline
+Necrosis / haemorrhage    & $12.45 \pm 0.56$ \\
+DCIS                      & $11.65 \pm 0.42$ \\
+TILs                      & $11.43 \pm 0.50$ \\
+Muscle tissue             & $11.02 \pm 0.57^{\dagger}$ \\
+Invasive BC (tumour)      & $11.00 \pm 0.53$ \\
+Normal glands (TDLU)      & $10.92 \pm 0.56$ \\
+Adipose tissue            & $10.66 \pm 0.52$ \\
+Blood vessels             & $10.56 \pm 0.51$ \\
+Fibrous stroma            & $10.31 \pm 0.51$ \\
+\hline
+\end{tabular}%
+}
+\end{minipage}
+\end{table}
+
+\subsubsection{Exact Shapley values}
+Table~\ref{tab:shapley} and Figure~\ref{fig:weight_vs_shapley} give the exact Shapley
+values, computed as described in Appendix~\ref{app:checkI}.
+
+The weights match what the model uses, at Spearman $\rho = +0.95$ ($p = 0.001$) in
+bladder and $+0.73$ ($p = 0.031$) in breast cancer, and at $+0.60$ to
+$+0.92$ with the graph diffusion, with masked removal and on held-out hospitals.
+
+What the model uses matches the link with outcome in bladder cancer, at $\rho = +0.88$
+($p = 0.007$), but not in breast cancer, at $-0.27$ ($p = 0.49$). In those three runs the
+agreement is $+0.50$ to $+0.74$ in bladder against $-0.18$ to $-0.12$ in breast
+cancer. With patients resampled, the $95\%$ interval stays above zero in bladder and spans
+zero in breast cancer, and the difference between the cohorts, $+1.15$, only just excludes
+zero (Table~\ref{tab:patboot}). In breast cancer the model's output depends most on DCIS
+($18.2\%$ of the attribution) and necrosis ($12.6\%$), the two highest-weighted tissue
+types, while adipose and muscle, which carry the most C-index, receive $9.7\%$ and $10.5\%$
+(Table~\ref{tab:shapley}).
+
+Compared directly, the weights and the link with outcome agree at $\rho = +0.81$ in
+bladder cancer (exact permutation $p = 0.022$; $95\%$ interval from
+resampling rounds $0.38$ to $0.91$). Invasive urothelial carcinoma, highest-weighted in these
+rounds, also has the largest Shapley value, followed by perivesical adipose. In breast
+cancer $\rho = -0.60$ ($p = 0.10$ across the nine tissue types; interval over resampled
+rounds $-0.68$ to $-0.07$). The difference between the cohorts is $+1.41$ (interval $+0.65$
+to $+1.48$, resampling rounds within each cohort). Resampling patients instead gives wider
+intervals, and the breast cancer correlation can then not be told from zero
+(Appendix~\ref{app:auditdetails}, Table~\ref{tab:patboot}). In breast cancer the two largest
+Shapley values belong to adipose and muscle, which tie for sixth by weight. Under these
+bootstrap splits, necrosis is the clearest mismatch in both cohorts. It is second by weight
+in bladder and first in breast cancer, yet ranks fifth of eight and eighth of nine by
+Shapley value (Table~\ref{tab:shapley}). This changes on held-out hospitals (below). Shapley
+values and the C-index lost when a tissue type alone is removed agree closely in both
+cohorts ($\rho = +1.00$ and $+0.87$). Appendix~\ref{app:robust} repeats the weight--Shapley
+comparison in three further runs.
+
+In breast cancer the weights also track how rare a tissue type is. The weight and the
+fraction of slides with at least ten tiles of that tissue type correlate at $\rho = -0.71$
+($p = 0.03$), so the rarest tissue types, necrosis among them, carry the highest weights. In
+bladder cancer this correlation is weak ($-0.35$, $p = 0.39$).
+
+Tissue types can stand in for one another. No pairwise Shapley interaction is positive with
+an interval excluding zero, while $26$ of $28$ bladder and $32$ of $36$ breast pairs are
+negative with one. The strongest are adipose with invasive carcinoma in bladder ($-1.44$ pp)
+and adipose with muscle in breast cancer ($-1.72$ pp). A single tissue type on its own
+recovers $2.7$ to $8.6$ of the $10.3$ C-index points that the full model gains over chance
+in bladder cancer, and $3.1$ to $9.7$ of $11.3$ in breast cancer.
+
+On shuffled outcomes the model reaches a C-index of $0.53$ in
+bladder and $0.52$ in breast cancer. In breast cancer it still orders its weights much as on
+the real outcome ($\rho = +0.80$, $p = 0.010$), with a spread of $1.26$ percentage points
+against $1.03$ in the Shapley run on the real outcome. In bladder cancer the shuffled order
+agrees less ($\rho = +0.55$, $p = 0.16$) and is flatter (spread $0.71$ against $0.87$).
+
+In breast cancer, then, the weights barely move, follow rarity
+and keep much the same order on shuffled outcomes. This suggests that they mostly reflect
+how many slides contain each tissue type, not anything the model learned from the outcome.
+In bladder cancer the weights also stay near their starting values, but the link with rarity
+is weak and the shuffled order agrees less, so this explanation fits less well.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Figures/fig_weight_vs_shapley}
+\caption{Weight against exact Shapley value, one point per tissue type, for \textbf{(a)}
+TCGA-BLCA and \textbf{(b)} TCGA-BRCA, from the same $20$ retrained models per cohort.
+Vertical bars give the $95\%$ interval over rounds, and filled markers show tissue types
+whose interval excludes zero. The dashed vertical line marks the equal weight $1/R$. If the
+weights tracked the link with outcome, points would rise from left to right. They do in
+BLCA (Spearman $\rho = +0.81$) but not in BRCA ($\rho = -0.60$), where the two
+highest-weighted tissue types, necrosis and DCIS, are among those contributing least.}
+\label{fig:weight_vs_shapley}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Weight, exact Shapley value, single removal and model use for each tissue type,
+from the same $20$ retrained models per cohort. The Shapley value uses the out-of-bag
+C-index as the payoff, and the values sum to the baseline C-index minus $0.5$. Deletion is
+the change in C-index when the tissue type alone is removed, negative when it matters.
+Shapley and deletion values are in percentage points, with $95\%$ intervals over rounds.
+Model use is each tissue type's mean share, in percent, of the absolute per-patient Shapley
+attribution of the risk score, a payoff that uses no outcome. Rows are ordered by weight.
+Because these models are retrained, weights and baselines differ slightly from
+Table~\ref{tab:weights} and from the deletion run of Appendix~\ref{app:ablation}. UC,
+urothelial carcinoma; BC, breast carcinoma.}
+\label{tab:shapley}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\hline
+\textbf{Region} & \textbf{Weight (\%)} & \textbf{Shapley (pp)} &
+\textbf{Deletion (pp)} & \textbf{Model use (\%)} \\
+\hline
+\multicolumn{5}{l}{\textbf{TCGA-BLCA} (baseline concordance $0.603$)} \\
+\hline
+Invasive UC (tumour) & $12.98$ & $+2.99$ [$+2.4$, $+3.6$] & $-1.32$ [$-1.7$, $-0.9$] & $14.7$ [$13.3$, $16.0$] \\
+Necrosis & $12.81$ & $+0.94$ [$+0.1$, $+1.7$] & $-0.21$ [$-0.7$, $+0.3$] & $13.5$ [$11.7$, $15.4$] \\
+Inflammatory infiltrates & $12.62$ & $+1.55$ [$+1.0$, $+2.1$] & $-0.51$ [$-0.9$, $-0.1$] & $13.9$ [$12.2$, $15.5$] \\
+Perivesical adipose & $12.55$ & $+2.12$ [$+1.4$, $+2.8$] & $-0.75$ [$-1.2$, $-0.3$] & $12.8$ [$12.0$, $13.7$] \\
+Normal urothelium & $12.33$ & $+1.38$ [$+0.7$, $+2.1$] & $-0.26$ [$-0.6$, $+0.1$] & $12.5$ [$11.0$, $14.0$] \\
+Muscularis propria & $12.32$ & $+0.53$ [$0.0$, $+1.1$] & $+0.09$ [$-0.2$, $+0.4$] & $10.6$ [$9.4$, $11.8$] \\
+Lamina propria & $12.28$ & $+0.82$ [$+0.4$, $+1.3$] & $-0.10$ [$-0.4$, $+0.2$] & $11.8$ [$10.6$, $12.9$] \\
+Blood vessels & $12.11$ & $-0.06$ [$-0.6$, $+0.5$] & $+0.35$ [$+0.1$, $+0.6$] & $10.2$ [$8.7$, $11.8$] \\
+\hline
+\multicolumn{5}{l}{\textbf{TCGA-BRCA} (baseline concordance $0.613$)} \\
+\hline
+Necrosis / haemorrhage & $11.74$ & $+0.66$ [$-0.1$, $+1.4$] & $-0.28$ [$-0.7$, $+0.1$] & $12.6$ [$11.5$, $13.7$] \\
+DCIS & $11.48$ & $+0.69$ [$-0.3$, $+1.6$] & $-0.02$ [$-0.6$, $+0.5$] & $18.2$ [$14.9$, $21.5$] \\
+TILs & $11.31$ & $+1.59$ [$+0.9$, $+2.3$] & $-0.32$ [$-0.7$, $+0.1$] & $10.4$ [$9.0$, $11.9$] \\
+Normal glands (TDLU) & $11.11$ & $-0.12$ [$-0.6$, $+0.3$] & $+0.36$ [$+0.1$, $+0.6$] & $9.9$ [$8.6$, $11.2$] \\
+Invasive BC (tumour) & $11.00$ & $+1.15$ [$+0.7$, $+1.6$] & $-0.15$ [$-0.4$, $+0.1$] & $9.5$ [$8.5$, $10.6$] \\
+Muscle tissue & $10.93$ & $+2.20$ [$+1.6$, $+2.8$] & $-0.56$ [$-0.9$, $-0.3$] & $10.5$ [$8.5$, $12.5$] \\
+Adipose tissue & $10.93$ & $+2.44$ [$+1.9$, $+3.0$] & $-0.72$ [$-1.0$, $-0.4$] & $9.7$ [$8.6$, $10.7$] \\
+Fibrous stroma & $10.78$ & $+1.01$ [$+0.4$, $+1.6$] & $-0.15$ [$-0.4$, $+0.1$] & $9.4$ [$8.0$, $10.9$] \\
+Blood vessels & $10.72$ & $+1.66$ [$+1.1$, $+2.2$] & $-0.29$ [$-0.5$, $-0.1$] & $9.8$ [$7.9$, $11.7$] \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\subsubsection{The weight--Shapley comparison in three further runs}
+\label{app:robust}
+Three further runs leave the comparison of weights with outcome-based Shapley values
+(Section~\ref{sec:res_interp}) unchanged in direction. First, with the graph diffusion in
+training and evaluation, the Shapley ranking is the same as without it in bladder cancer
+(Spearman $\rho = +1.00$) and close in breast cancer ($\rho = +0.87$). Weights and
+outcome-based Shapley values agree at $+0.74$ ($p = 0.046$) in bladder and $-0.60$
+($p = 0.10$) in breast cancer, and necrosis again carries the highest weight in both while
+contributing little ($+0.73$ pp and $+0.01$ pp). Second, with absent and removed tissue
+types masked out of the attention step, the agreement is $+0.81$ ($p = 0.022$) in bladder
+and $-0.37$ ($p = 0.33$) in breast cancer. Necrosis again ranks second by weight in bladder
+and first in breast cancer, but fifth of eight and seventh of nine by Shapley value. Third,
+at the last epoch, with no choice of epoch, the agreement is $+0.64$ ($p = 0.10$) and
+$-0.35$ ($p = 0.36$), weaker but in the same directions.
+
+\subsubsection{Removing one tissue type at a time}
+\label{app:ablation}
+The weights alone cannot say whether differences of this size matter to the model, so we
+removed each tissue type directly. Over $20$ bootstrap rounds per cohort, the embedding of
+tissue type $r$ is set to zero after the model has processed it and \emph{before} the
+attention step between tissue types, and the change in out-of-bag C-index is recorded. This
+is a deletion test, not the stricter retraining test~\cite{hooker2019benchmark} of
+Appendix~\ref{app:subsets}.
+Evaluating a model on an input it never saw in training would, if anything, inflate the
+changes. Results are the same whether or not the remaining weights are rescaled to sum to
+one.
+
+The changes are small but not uniform, and three tissue types in each cohort have a $95\%$
+confidence interval excluding zero. In bladder cancer these are perivesical adipose
+($-0.98$ pp), invasive urothelial carcinoma ($-0.96$ pp) and inflammatory infiltrates
+($-0.44$ pp), against a baseline C-index of $0.605$. In breast cancer they are adipose
+($-0.94$ pp), muscle ($-0.67$ pp) and DCIS ($-0.58$ pp), against $0.619$. The others cannot
+be told from zero, and blood vessels in bladder and necrosis in breast cancer have positive
+point estimates, so removing them slightly improved the C-index. These intervals are not
+corrected for testing $17$ tissue types. In the retrained models of Table~\ref{tab:shapley},
+invasive carcinoma, adipose and inflammatory infiltrates in bladder cancer, and adipose and
+muscle in breast cancer, again lose C-index when removed, but DCIS does not ($-0.02$ pp).
+
+How far this order matches the weights differs between the cohorts
+(Figure~\ref{fig:weight_vs_ablation}). If the weights tracked the link with outcome, tissue
+types with higher weight would lose more C-index when removed, and the rank correlation
+between weight and change would be negative. In bladder cancer it is, at Spearman
+$\rho = -0.69$, though not significantly ($p = 0.06$). In breast cancer there is no association ($\rho = +0.03$,
+$p = 0.93$).
+
+One tissue type departs from its weight in both cohorts, at least under these splits, which
+mix hospitals. Necrosis, the highest-weighted in both, changes the C-index by $-0.11$ pp in
+bladder and $+0.35$ pp in breast cancer when removed, and neither change can be told from
+zero. Adipose, fourth of eight by weight in bladder and seventh of nine in breast cancer, has
+the largest effect in both, although in bladder cancer it is effectively tied with invasive
+urothelial carcinoma. Adipose also comes first in the importance of the check ``E''
+surrogate, by impurity and by permutation.
+
+Two limits of this comparison motivate the Shapley analysis of Section~\ref{sec:res_interp}.
+The weights come from the main bootstrap run and the deletions from a separate one, and
+removing one tissue type at a time ignores how tissue types stand in for one another.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Figures/fig_weight_vs_ablation}
+\caption{Weight against the change in out-of-bag C-index when that tissue type is removed,
+one point per tissue type, for \textbf{(a)} TCGA-BLCA and \textbf{(b)} TCGA-BRCA. Vertical
+bars give the bootstrap $95\%$ confidence interval of the change over 20 rounds. Filled
+markers show tissue types whose interval excludes zero, and hollow markers those whose
+interval does not. The dashed vertical line marks the equal weight $1/R$, and the horizontal
+line marks no change. If the weight tracked the link with outcome, points would fall from
+upper left to lower right. In BLCA they broadly do, with necrosis the clear exception.
+Necrosis carries the highest weight in both cohorts, while the change on removing it cannot
+be told from zero. In BRCA there is no trend, and adipose, ranked low by weight, has the
+largest effect.}
+\label{fig:weight_vs_ablation}
+\end{figure}
+
+Information duplicated across tissue types would be invisible to removal. We tested this by averaging the tile embeddings of
+each tissue type and asking how well the others predict it, after removing differences
+between sites. Necrosis is the least redundant of the eight bladder tissue types
+(out-of-fold $R^2 = 0.54$, the share of variance predicted on patients left out of the fit)
+and the second least of the nine breast tissue types ($0.52$), yet removing it costs nothing
+measurable. Adipose is far more redundant ($0.81$ and $0.85$), so removal understates its
+contribution, and it still has one of the two largest effects in both cohorts. Where
+duplication operates, it therefore works against the gap between weight and removal effect
+rather than producing it. A null with patient identities permuted sits at $0.00$ for every
+tissue type in both cohorts. These figures use the $362$ and $673$ patients in whom every
+tissue type has at least ten tiles, so the breast cancer subset is limited to patients with
+necrosis.
+
+\subsubsection{Retraining on subsets of tissue types}
+\label{app:subsets}
+Within the resolution of these runs, most tissue types are not needed. A model kept to
+tumour, necrosis and adipose comes within $0.32$ points of the full model in bladder and $0.09$ in
+breast cancer. The three tissue types ranked lowest by Shapley value lose $2.45$ and $1.35$
+points, both with intervals excluding zero.
+
+How the tissue types are chosen matters. Taken from the cohort's own Shapley ranking, the
+optimistic choice, a single tissue type appears to match the full
+model in bladder cancer and to beat it by $2.36$ points in breast cancer. Chosen inside each
+round by the nested version, one tissue type is clearly worse in bladder cancer ($-3.74$
+points) and probably worse in breast cancer ($-1.99$, interval $-4.13$ to $+0.15$), two lose
+$1.17$ and $0.60$ points, and three come within one point in both cohorts ($-0.79$ and
+$-0.33$, intervals including zero). The nested ranking changes from round to round, as an
+inner hold-out of about $25$ events would make it. The first-ranked tissue type was invasive
+carcinoma or inflammatory infiltrates in three bladder rounds each, and muscle or DCIS in
+three breast rounds each.
+
+Three tissue types therefore showed no detectable loss against the full tissue map, with
+losses of up to about two points not excluded, and no single tissue type did. The signal is
+also spread out. Even the three lowest-ranked tissue types keep most of the full model's
+gain over chance, which points to a slide-level component that many tissue types can carry.
+Retraining without necrosis and retraining without adipose give effects that cannot be told
+apart ($-0.33$ points in bladder cancer, interval $-1.19$ to $+0.53$; $+0.26$ in breast
+cancer, $-1.03$ to $+1.55$).
+
+\begin{table}[H]
+\centering
+\caption{Change in out-of-bag C-index, in percentage points, when the model is retrained on
+a subset of tissue types, against a full model trained in the same rounds on the same
+patients. The full model reaches $0.605$ in BLCA and $0.588$ in BRCA for the fixed sets, and
+$0.606$ and $0.588$ for the nested runs. The BRCA value is lower than elsewhere in the paper
+because no epoch is selected and the schedule is shorter, $15$ epochs without the diffusion
+step. Values are means over rounds at the last training epoch, with $95\%$ intervals over
+rounds. Negative values mean the subset is worse. In BLCA the top one to three by Shapley
+value are invasive carcinoma, adipose and inflammatory infiltrates, and in BRCA adipose,
+muscle and blood vessels. Nested sets are chosen inside each round from an inner hold-out of
+the training patients, so they differ between rounds.}
+\label{tab:subsets}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcc}
+\hline
+\textbf{Compartments kept} & \textbf{BLCA} & \textbf{BRCA} \\
+\hline
+\multicolumn{3}{l}{\textit{Fixed before these runs, informed by earlier results}} \\
+Tumour, necrosis and adipose & $-0.32$ [$-1.18$, $+0.54$] & $+0.09$ [$-1.89$, $+2.07$] \\
+Three lowest-ranked compartments & $-2.45$ [$-3.05$, $-1.86$] & $-1.35$ [$-2.62$, $-0.07$] \\
+All except necrosis & $-0.80$ [$-1.70$, $+0.11$] & $-0.39$ [$-1.02$, $+0.24$] \\
+All except adipose & $-0.41$ [$-0.76$, $-0.06$] & $-0.51$ [$-1.40$, $+0.38$] \\
+\multicolumn{3}{l}{\textit{Chosen inside each round, without the evaluation patients}} \\
+Top one & $-3.74$ [$-5.22$, $-2.25$] & $-1.99$ [$-4.13$, $+0.15$] \\
+Top two & $-1.17$ [$-1.75$, $-0.59$] & $-0.60$ [$-1.65$, $+0.46$] \\
+Top three & $-0.79$ [$-1.88$, $+0.29$] & $-0.33$ [$-1.98$, $+1.32$] \\
+\multicolumn{3}{l}{\textit{Chosen from the cohort's own Shapley ranking (optimistic)}} \\
+Top one & $-1.34$ [$-3.12$, $+0.44$] & $+2.36$ [$+0.89$, $+3.83$] \\
+Top two & $-0.10$ [$-1.28$, $+1.09$] & $+1.31$ [$-0.70$, $+3.32$] \\
+Top three & $-0.38$ [$-1.28$, $+0.53$] & $+0.87$ [$-1.00$, $+2.73$] \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\subsubsection{Hospitals the model never saw}
+With whole source sites held out, the leading tissue types are largely the same. Invasive
+carcinoma ranks first in bladder cancer ($+3.26$ pp), and adipose and muscle first and
+second in breast cancer ($+3.78$ and $+2.73$ pp). The agreement between weights and Shapley
+values again depends on the cohort, at $+0.76$ (exact $p = 0.037$) in bladder and $+0.03$
+($p = 0.95$) in breast cancer, a difference of $+0.73$ (interval $+0.09$ to $+0.96$). The
+C-index on the held-out hospitals is $0.626$ in bladder and $0.621$ in breast cancer, no
+lower than under bootstrap splits, in which each model sees fewer distinct patients. One
+tissue type moves. Necrosis, which contributes little when evaluation patients come from the
+training hospitals, ranks second in bladder ($+2.74$ pp, interval $+2.0$ to $+3.5$) and third
+in breast cancer ($+2.08$ pp, $+1.3$ to $+2.8$) on hospitals the model never saw. The
+Shapley ranking on held-out hospitals agrees with the bootstrap ranking at
+$\rho = +0.57$ in bladder and $+0.73$ in breast cancer.
+
+\subsubsection{A standard attention model}
+ABMIL reaches a C-index of $0.608$ in bladder and $0.626$ in breast cancer, close to our
+model. Its outcome-based Shapley values put the same two tissue types first, invasive
+carcinoma ($+3.11$ pp) and adipose ($+1.47$ pp) in bladder cancer, and adipose ($+2.79$ pp)
+and muscle ($+2.20$ pp) in breast cancer. Its attention picks out the leading tissue type in
+bladder cancer, only narrowly in breast cancer, and does not pick out the ones below it. In
+bladder cancer, invasive carcinoma receives $47\%$ of the attention and has the largest
+Shapley value. Adipose, however, receives $6\%$ while ranking second, and blood vessels
+receive $14\%$ although removing them slightly improves the C-index ($+0.27$ pp, interval
+$+0.1$ to $+0.5$). In breast cancer, normal glands receive $21\%$ of the attention, as much
+as adipose ($22\%$), yet rank seventh of nine by Shapley value. Across tissue types,
+attention share agrees with Shapley value at $\rho = +0.73$ ($p = 0.025$) in breast and
+$+0.48$ ($p = 0.23$) in bladder cancer. Per patient, which is what a single heatmap shows,
+attention agrees with that patient's own Shapley attribution
+(Appendix~\ref{app:auditdetails}) at an average $\rho = 0.41$ in bladder and $0.38$ in
+breast cancer. Correcting attention for the area of each tissue type does not bring it
+closer to the Shapley values. Attention per unit of tissue agrees with them at
+$\rho = +0.38$ ($p = 0.35$) in bladder and $-0.40$ ($p = 0.29$) in breast cancer.
+
+\subsubsection{When the driving tissue type is known}
+Table~\ref{tab:planted} shows where each measure ranked the planted tissue type. Our model
+reached a C-index of $0.58$ to $0.67$ on these outcomes and ABMIL $0.56$ to $0.68$, below
+that of the true risk.
+
+Averaged across plantings, Shapley values found the planted tissue type most reliably. Over
+both runs and all four plantings, they ranked it first in $51\%$ of rounds for our model
+(mean rank $2.3$), against $41\%$ ($2.5$) for deletion and $36\%$ ($3.1$) for the weights.
+The gradient methods, recorded in the second run, did worse, with $18\%$ ($4.2$) for
+gradient times input and $32\%$ ($3.3$) for integrated gradients. The weights' hits are
+concentrated in the necrosis plantings, the tissue type they also rank first on the real
+outcome. Where the planted tissue type is one the weights rank low, they found it in $20\%$
+of rounds, against $65\%$ for Shapley values.
+
+For ABMIL no measure did well, and attention did worst. It never ranked the planted tissue
+type first in $80$ rounds (mean rank $5.9$), against $18\%$ ($4.0$) for Shapley values, and
+ABMIL's gradient attributions never ranked it first either. When necrosis was planted,
+summed attention ranked it last or nearly last. In a third run of both models on the same
+four outcomes, attention per unit of tissue ranked the planted tissue type first in $15\%$
+of rounds (mean rank $4.2$), against $0\%$ ($5.8$) for the summed share and $18\%$ ($3.8$)
+for Shapley values on the same models.
+
+Compared round by round on the same models, the Shapley value ranked the planted tissue type
+better than every other measure. For our model it beat the weights, deletion, gradient times
+input and integrated gradients (Wilcoxon $p = 0.007$, $0.009$, $0.0002$ and $0.04$), and for
+ABMIL it beat attention, deletion and both gradient methods ($p = 3 \times 10^{-9}$, $0.03$,
+$0.0001$ and $0.00004$). Appendix~\ref{app:plantedlimits} sets out the limits of this
+comparison.
+
+\begin{table}[H]
+\centering
+\caption{Rank of the planted tissue type under each measure on semi-synthetic outcomes
+($1$ = ranked first, of eight tissue types in BLCA and nine in BRCA). Each cell gives the
+mean over $10$ rounds, with the percentage of rounds in which it was ranked first in
+parentheses. Runs $1$ and $2$ use independently generated outcomes, and the
+gradient attributions were recorded in run $2$ only. For ABMIL the weight column is the
+attention share. A third run, recording attention per unit of tissue, is summarised in the
+text.}
+\label{tab:planted}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llccccc}
+\hline
+\textbf{Planted} & \textbf{Run} & \textbf{Weight} & \textbf{Deletion} &
+\textbf{Shapley} & \textbf{Grad.\,$\times$\,input} & \textbf{Int.\ grad.} \\
+\hline
+\multicolumn{7}{l}{\textit{Region-fusion model}} \\
+BLCA, lamina propria & 1 & $2.5$ (30) & $1.5$ (60) & $1.1$ (90) & -- & -- \\
+BLCA, lamina propria & 2 & $2.3$ (30) & $1.9$ (80) & $1.7$ (80) & $4.0$ (10) & $3.2$ (40) \\
+BLCA, necrosis & 1 & $3.2$ (40) & $3.7$ (10) & $3.4$ (30) & -- & -- \\
+BLCA, necrosis & 2 & $2.8$ (40) & $3.9$ (30) & $3.8$ (20) & $3.5$ (20) & $2.6$ (50) \\
+BRCA, fibrous stroma & 1 & $5.3$ (0) & $2.2$ (50) & $1.9$ (60) & -- & -- \\
+BRCA, fibrous stroma & 2 & $4.5$ (20) & $3.7$ (20) & $2.6$ (30) & $5.4$ (20) & $5.5$ (0) \\
+BRCA, necrosis & 1 & $1.8$ (70) & $2.1$ (10) & $2.4$ (20) & -- & -- \\
+BRCA, necrosis & 2 & $2.4$ (60) & $1.3$ (70) & $1.2$ (80) & $3.7$ (20) & $1.7$ (40) \\
+\hline
+\multicolumn{7}{l}{\textit{ABMIL}} \\
+BLCA, lamina propria & 1 & $3.7$ (0) & $3.0$ (20) & $1.9$ (40) & -- & -- \\
+BLCA, lamina propria & 2 & $3.4$ (0) & $1.2$ (80) & $1.7$ (50) & $3.0$ (0) & $3.1$ (0) \\
+BLCA, necrosis & 1 & $6.8$ (0) & $5.2$ (0) & $5.1$ (0) & -- & -- \\
+BLCA, necrosis & 2 & $7.0$ (0) & $5.9$ (0) & $5.6$ (0) & $7.0$ (0) & $7.0$ (0) \\
+BRCA, fibrous stroma & 1 & $4.0$ (0) & $3.6$ (40) & $2.9$ (40) & -- & -- \\
+BRCA, fibrous stroma & 2 & $4.1$ (0) & $5.8$ (10) & $3.7$ (0) & $3.4$ (0) & $3.8$ (0) \\
+BRCA, necrosis & 1 & $9.0$ (0) & $5.4$ (0) & $6.9$ (0) & -- & -- \\
+BRCA, necrosis & 2 & $8.9$ (0) & $5.4$ (0) & $4.0$ (10) & $8.9$ (0) & $8.9$ (0) \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Planted outcomes: limits of the comparison}
+\label{app:plantedlimits}
+Three limits apply. First, the planted tissue type is the one that generated the outcomes,
+and it need not be the one a model uses, since tissue types are partly predictable from one
+another and no model recovered the full C-index available. Second, necrosis, sparse on many
+slides, was hard to recover in bladder cancer for every measure, with mean ranks of $2.6$ to
+$3.9$ of eight for our model and worse still for ABMIL. Third, hit rates moved between the
+two runs. The clearest case is necrosis in breast cancer, which Shapley values found in
+$20\%$ and then $80\%$ of rounds as the model learned the outcome better (C-index $0.58$ and
+then $0.62$). Single hit rates should therefore not be over-read, and ranks pooled over both
+runs are the more stable summary.
+
+\paragraph{Integrated-gradients completeness}
+Integrated gradients should sum to the change in risk from the baseline to the input.
+This completeness check held for our model, with a gap of at most $0.004$ risk
+standard deviations, but less tightly for ABMIL, whose integrated gradients should be read
+with that in mind.
+
+\subsection{Results of Study 2}
+\label{app:resI2}
+Table~\ref{tab:shapley17} gives, for each tissue type of the main Study 2 model, its weight,
+its Shapley value on the C-index, the C-index lost when it alone is removed, and its share
+of what the risk score uses, all from the same $20$ rounds. Tumour and stroma lead on every
+measure. Removing either one costs C-index, while removing any other tissue type costs none
+that can be told from zero. The first question of check ``I'' gives $\rho = 0.90$ (exact
+permutation $p = 0.042$; with five tissue types, $0.90$ is the lowest value that can pass),
+and the second gives $\rho = 0.70$ (bootstrap $95\%$ interval $0.50$ to $1.00$). With the
+weights learning at the slower Study 1 rate, the two values were the same, $0.90$ and $0.70$
+(interval $0.50$ to $0.90$).
+
+\begin{table}[H]
+\centering
+\caption{\small Study 2, check ``I'': weight (\%), Shapley value on the within-type
+C-index (percentage points), deletion (change in C-index when the tissue type alone is
+removed, percentage points) and share of what the risk score uses (\%), with $95\%$
+intervals over the $20$ rounds. Baseline C-index $0.625$ ($0.617$ to $0.633$).}
+\label{tab:shapley17}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccc}
+\hline
+\textbf{Tissue type} & \textbf{Weight (\%)} & \textbf{Shapley (pp)} & \textbf{Deletion (pp)} & \textbf{Model use (\%)} \\
+\hline
+Tumour & $30.8$ [$29.5$, $32.2$] & $+5.33$ [$+4.62$, $+6.05$] & $-2.52$ [$-3.15$, $-1.90$] & $40.2$ [$36.9$, $43.6$] \\
+Stroma & $23.4$ [$22.1$, $24.8$] & $+5.04$ [$+4.65$, $+5.42$] & $-1.84$ [$-2.16$, $-1.52$] & $27.1$ [$24.4$, $29.7$] \\
+Normal epithelium & $16.7$ [$15.4$, $18.1$] & $+0.43$ [$-0.08$, $+0.94$] & $+0.29$ [$+0.02$, $+0.57$] & $10.8$ [$9.2$, $12.3$] \\
+Immune & $15.7$ [$14.6$, $16.8$] & $+0.75$ [$+0.40$, $+1.10$] & $+0.02$ [$-0.18$, $+0.21$] & $12.7$ [$10.5$, $14.8$] \\
+Fat & $13.3$ [$11.9$, $14.6$] & $+0.96$ [$+0.66$, $+1.27$] & $+0.05$ [$-0.13$, $+0.24$] & $9.3$ [$7.9$, $10.7$] \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\paragraph{The planted signal in stroma}
+The planted test of Study 1 projects a tissue type's mean embedding on a random direction.
+In Study 2 that signal was shared with the other tissue types. The same projection of the
+other types correlated $0.58$ to $0.68$ with stroma's, and on a first run stroma ranked only
+fourth by weight. The final test therefore plants a signal specific to stroma, taken after
+removing the main directions of variation of each other tissue type, with a within-type
+C-index of $0.749$ for the true risk. Stroma explained it ($R^2 = 0.29$) and the other types
+did not ($R^2 = -0.16$). The model ranked stroma first by weight, by Shapley value and by
+what it uses. Check ``I'' still gave a mixed result. The second question passed
+($\rho = 0.70$, interval $0.10$ to $0.90$) and the first did not ($\rho = 0.30$,
+$p = 0.34$).
+
+\paragraph{Controls not repeated}
+The shuffled-outcome run, retraining without chosen tissue types, masked removal and the
+graph diffusion variant were run in Study 1 only. In Study 2 every risk score already comes
+from hospitals the model never saw, and the slower weight rate was checked as above.

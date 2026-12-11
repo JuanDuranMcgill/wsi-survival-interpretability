@@ -1,0 +1,96 @@
+\section{Other}
+\label{app:other}
+
+\subsection{Recommendations for reporting}
+The diagnostics that produced these findings are not specific to one model. We suggest five as a minimum
+for any interpretability or reliability claim about a whole-slide survival model.
+
+\begin{enumerate}
+\item Recalibrate an ensemble's scale before scoring its risk prediction.
+Averaging a Cox linear predictor across rounds gives a vector of arbitrary
+spread; here it implied hazard ratios in the tens of thousands and a Brier score
+worse than the marginal survival curve, which a calibration slope reversed.
+Concordance hides this because it reads only the ordering.
+\item Validate an architectural weight, attention mass or gating coefficient
+against two interventions before reporting it as an attribution: one that uses
+no outcome, to show that it is faithful to the model, and one that does, to show
+whether the tissue it points to is prognostic. Useful tools are deletion from
+the trained model, retraining without the region~\cite{hooker2019benchmark},
+exact Shapley values where the compartments are few, and a known signal added to one compartment to show
+whether a measure can find the right compartment at all. The check has to be
+run on each model.
+\item Name the importance estimator and report orderings rather than shares,
+since impurity and permutation importance agreed on the leading region here and
+disagreed on its share more than threefold.
+\item Test surrogate features against the observed outcome, with multiplicity
+control, before reading them as prognostic.
+\item Define patient-level error so that censored patients receive genuine
+comparable-pair counts, and report in-profile concordance with a confidence
+interval rather than the profiling classifier's accuracy.
+\item Compare check ``R'' with risk scores shuffled within the groups that the error depends on,
+here cancer type, since a model with no skill can pass the predictability test.
+\item For check ``E'', prefer features a pathologist can read, such as cell counts and tissue
+arrangement, and test them against outcome; texture statistics largely record staining and scanning.
+\end{enumerate}
+
+\subsection{Architecture directions}
+\label{app:future}
+Three changes to the architecture would make region-level attribution easier to
+read. The first is to
+make the fusion weights patient-specific, replacing the single global parameter
+vector with a gating network over region embeddings, which yields per-patient
+attributions instead of one cohort-level number per compartment. The case for
+this is concrete in BRCA: necrosis or haemorrhage, the highest-weighted
+compartment, clears a ten-tile minimum on only $692$ of $1{,}060$ slides and has
+a median of $93$ tiles where it is present. One cohort-level weight cannot
+represent a compartment that a third of patients barely have.
+
+The second, and the one the substitution between compartments argues for most
+directly, is to
+separate aggregation from interaction. In the present design, cross-region
+self-attention mixes information between compartments before the weighted sum,
+so the fusion weight applies to an already-mixed representation and cannot show
+how much of a compartment's signal the others could supply. A generalised additive formulation with
+pairwise interaction terms~\cite{lou2013accurate,yang2021gaminet}, in which each
+region contributes an explicit scalar and each region pair an explicit
+interaction scalar, would make both directly readable and unambiguously
+ablatable while retaining cross-region interaction. The patch-level precedent in
+pathology is additive multiple-instance
+learning~\cite{javed2022additive}, and component-wise relative-risk aggregation
+has been proposed for WSI survival~\cite{xing2025dpsurv}; a ten-round pilot of such a head did not bring its weights into agreement with
+their outcome-based ablation effects (Appendix~\ref{app:ga2m}).
+
+A third direction addresses duplication between compartments directly. Fusion
+schemes that penalise redundancy between inputs, through orthogonality
+constraints~\cite{braman2021deep} or explicit redundancy
+alleviation~\cite{yang2027raise}, push each input to carry information the
+others do not. Applied to tissue compartments, this would make a
+per-compartment ablation easier to read, since less of each region's signal
+would be available elsewhere.
+
+Beyond the architecture, higher-order pathomic features would strengthen the
+explainability check.
+
+\paragraph{An additive head: pilot}
+\label{app:ga2m}
+We implemented the additive head with pairwise interaction terms proposed in
+Appendix~\ref{app:future} and ran a ten-round pilot on both cohorts. Its own per-region
+contributions predicted its own ablation effects no better than chance (Spearman
+$0.38$ in BLCA and $-0.25$ in BRCA, neither significant), and out-of-bag concordance fell by about $0.02$ in both cohorts. We report this because it bears directly
+on the discussion of Study 1: the mismatch between weight and outcome-based contribution is not an
+artefact of one aggregation design that a purpose-built alternative removes. A
+larger run might yet separate the two, but the region-level test is intrinsically
+limited by there being only eight or nine compartments to correlate over, so a
+convincing answer needs either many more tissue classes or a different form of
+validation. The planted outcomes of Section~\ref{sec:res_interp} are one such
+form, and applying them to an additive head is a natural next step.
+
+\subsection{Future work}
+Four steps would test these conclusions most directly. The first is external
+validation on an independent cohort such as CPTAC-BRCA, with the analysis fixed
+in advance, which would also show whether the reliability profiles transfer.
+The others are, for Study 1 types, cohorts with several times more events, tissue labels checked
+against pathologist-labelled tiles, and stain-normalised patches. Changes to the architecture, such as
+patient-specific fusion weights, an additive head with explicit interactions
+between compartments, or penalties on redundancy between compartments, could
+also make region-level attribution easier to read (Appendix~\ref{app:future}).

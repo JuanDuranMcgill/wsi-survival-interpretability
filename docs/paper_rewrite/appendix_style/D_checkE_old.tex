@@ -1,0 +1,397 @@
+\section{Check ``E'' in detail}
+\label{app:checkE}
+
+\subsection{Methods}
+
+\subsubsection{Study 1}
+A bootstrap Random Forest regressor~\cite{breiman2001random} is trained
+\textit{post-hoc} against
+$\hat{s}$, independently of the backbone. The regression target is the
+model's own risk score and not observed survival, so this analysis
+measures how well the surrogate reproduces the backbone's predictions
+and cannot by itself show that the backbone captured prognostic
+biology. Importances are averaged over bootstrap resamples of the patients, each fitting
+its own forest, with confidence intervals from the spread across resamples
+(Appendix~\ref{app:explainsettings}).
+The surrogate is applied separately to
+clinical features (21 for BLCA, 25 for BRCA; standardised) and
+first-order pathomic features, intensity statistics of each region's
+haematoxylin and eosin channels~\cite{vanGriethuysen2017} (504 for BLCA,
+514 for BRCA). Out-of-bag (OOB) Spearman correlation provides
+a cross-validated estimate of surrogate fidelity.
+
+Three checks accompany the ranking: the correlation structure of the leading
+features, a held-out permutation importance, and a univariate Cox test of each
+pathomic feature against observed PFI with Benjamini-Hochberg control of the
+false discovery rate (Appendix~\ref{app:explainsettings}). The reliability
+profiling uses only the $30$ first-order features with the highest surrogate
+importance, selected within its discovery set. Because that selection is made
+within each error-label threshold's discovery set, the pathomic surrogate is
+refitted for each threshold, and ranges report the spread across thresholds.
+
+\paragraph{Explainability settings}
+\label{app:explainsettings}
+\paragraph{Forest sizes}
+Importances are averaged over bootstrap resamples of the patients, each
+resample fitting its own forest: $200$ resamples of $1{,}000$ trees for the
+clinical feature sets and $1{,}000$ resamples of $10{,}000$ trees for the
+pathomic sets, or $2 \times 10^{5}$ and $10^{7}$ trees in total. Confidence
+intervals on each importance are taken from the spread across resamples.
+
+Three checks accompany the importance ranking. First, because impurity
+importance divides credit among correlated predictors, we report the Spearman
+correlation structure of the highest-ranked features and the effective number of
+independent directions among them, computed as
+$(\sum\lambda_i)^2 / \sum\lambda_i^2$ from the eigenvalues of their correlation
+matrix. Second, the ranking is recomputed by permutation importance: a forest is
+fitted on $70\%$ of patients and each feature is shuffled in the held-out $30\%$
+over ten repeats, the importance being the resulting drop in $R^2$. Impurity
+importance is computed on training data and is biased toward correlated and
+high-cardinality predictors; permutation importance is held-out and does not
+share that bias, so agreement between them tests whether the reported ranking
+survives the choice of estimator. Third, because surrogate importance
+measures prediction of the model's risk score and not of outcome, each pathomic
+feature is additionally tested for association with observed PFI by a univariate
+Cox model, with Benjamini-Hochberg control of the false discovery rate across
+all features in the cohort. This outcome test covers the full radiomics table,
+including the co-occurrence texture features the importance analysis excludes.
+Features whose modal value covers more than half of patients, or which take
+fewer than twenty distinct values, are excluded from it: the table contains
+intensity features saturated at the 8-bit ceiling for almost every patient,
+on which a Cox fit is determined by a handful of outliers.
+
+Importance is reported over the full pathomic feature set, but the
+reliability profiling of Section~\ref{sec:reliability} operates on a reduced
+subset: the $30$ first-order features with the highest surrogate importance for
+the risk score, selected within the discovery set only. The pathomic surrogate
+is in fact fitted within the discovery set of each of the four threshold arms,
+so it is fitted four times on different patient subsets; the error threshold
+enters only through that stratified split, which is why its fidelity is given as
+a range and its ranking is reported at every threshold. Feeding all $504$ or $514$ features to a decision-tree
+profiler over a few hundred patients would produce rules that do not survive
+the evaluation set. The subset is therefore part of the reliability procedure
+rather than of the explainability analysis, and the selection never sees the
+evaluation patients.
+
+\subsection{Results of Study 1}
+\label{app:resE1}
+
+\subsubsection{The surrogate and the outcome test}
+\label{sec:res_explain}
+We ask what the surrogate's ranking says about the model, and whether its leading
+features also predict outcome. Figure~\ref{fig:zoom_explain} summarises the check
+and its result.
+
+
+
+ Figure~\ref{fig:clinical_importance}
+(Appendix~\ref{app:explaindetails}) reports the clinical associations with the
+risk score and Figure~\ref{fig:importance} the Random Forest importance of the
+pathomic features. The surrogate regresses the backbone's out-of-bag risk score,
+with out-of-bag Spearman fidelity of $0.291$ for BLCA clinical features and
+$0.319$ for BRCA, rising to $0.358$--$0.436$ and $0.450$--$0.472$ for the
+pathomic sets, and it accounts for about a quarter of the risk score's variance
+(Appendix~\ref{app:explaindetails}). In TCGA-BLCA, lymphovascular invasion, T stage and pathological
+stage lead, followed by nodal status; in TCGA-BRCA, T stage leads, with ER and PR
+status among the strongest. Among pathomic features, adipose tissue is the leading signal in
+both cohorts, taking the largest share of region-level importance and ranking
+first at every label threshold although all regions contribute a comparable
+number of features; TILs rank second in BRCA. Adipose haematoxylin-channel first-order intensity features carry the strongest
+correlations in BLCA and eosin-channel variability leads in BRCA. Two pathologists
+assessed whether the leading associations are plausible
+(Appendix~\ref{app:explaindetails}). G.S.-J. rated the direction of most of the
+leading associations between clinical variables and predicted risk, including
+stage, lymphovascular invasion and nodal status, as clinically sensible. M.S.
+found more atypical epithelial cells and tumour cells in the adipose patches of
+patients with higher predicted risk, in both cohorts.
+
+The leading features are strongly correlated, amounting to about three
+independent directions in BLCA and five in BRCA, and impurity importance
+concentrates on one block of near-duplicate adipose measurements
+(Appendix~\ref{app:explaindetails}).
+
+Tested against observed PFI, no individual pathomic feature remained
+significant after false-discovery-rate control (strongest $q = 0.064$ in BLCA and
+$0.149$ in BRCA). With $163$ BLCA and $139$ BRCA events and $851$ and $875$
+features tested, the test can detect only strong effects, so the cohorts are too
+small to confirm or rule out individual features.
+Under a null that keeps the correlation between features, the excess of
+nominally significant features is significant only within adipose in BLCA
+($p = 0.03$), and, in a single follow-up test outside the false-discovery-rate family, the
+leading BLCA adipose feature keeps its association with outcome after adjusting
+for T stage (hazard ratio $0.78$ per standard deviation,
+$p = 0.001$); counts and power are in Appendix~\ref{app:explaindetails}.
+
+Recomputing the ranking by permutation importance separates which parts of it
+survive. At the region level the two methods agree closely, Spearman
+$\rho = +0.76$ ($p = 0.028$) in both cohorts, and adipose ranks first under
+both. At the feature level they agree only weakly, $\rho = +0.28$ in BLCA and
+$+0.18$ in BRCA. The magnitudes differ: adipose's share of
+region-level importance moves from $17\%$ under impurity to $61\%$ under
+permutation in BLCA, and from $21\%$ to over $100\%$ in BRCA, the latter
+exceeding the total because the remaining regions carry negative aggregate
+permutation importance.
+
+Fusion weights and region-level pathomic importance show no detectable correlation (Spearman
+$\rho = +0.24$, $p = 0.57$ in BLCA; $\rho = +0.33$, $p = 0.42$ in BRCA). Adipose,
+the leading pathomic region at every threshold, ranks only fourth of eight BLCA
+regions by weight in the main run (Table~\ref{tab:weights}), and seventh of nine in BRCA (sixth of the eight with pathomic
+features; BRCA necrosis has none). By
+outcome-based Shapley value, adipose ranks first in BRCA and second in BLCA.
+
+
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Figures/fig_pathomic_importance}
+\caption{Top twelve pathomic features by bootstrap Random Forest importance, at
+the median error threshold, for \textbf{(a)} TCGA-BLCA and \textbf{(b)}
+TCGA-BRCA. Bar length is impurity importance as a percentage of the total across all
+features, of which only the ordering is robust to the choice of estimator
+(Section~\ref{sec:res_explain}); horizontal bars give the bootstrap $95\%$ confidence interval. Each
+label names the tissue region, the stain channel (H or E), the first-order
+statistic, and whether the feature is summarised by its per-slide mean or
+standard deviation. The suffix gives the direction of association with the
+\emph{model-derived risk score}: $+$risk means higher feature values accompany
+higher predicted risk. Because the surrogate regresses the model's risk score
+rather than observed survival, these are associations with the model's output
+and not evidence of prognostic effect. Adipose features occupy ten of the top
+twelve in BLCA and six of the top twelve in BRCA.}
+\label{fig:importance}
+\end{figure}
+
+\subsubsection{Explainability details}
+\label{app:explaindetails}
+\paragraph{Correlation among the leading features}
+The top thirty features are not thirty independent signals: their mean absolute
+pairwise Spearman correlation is $0.84$ within a region and $0.51$ between
+regions in BLCA, and $0.63$ and $0.23$ in BRCA, an effective $2.8$ and $5.4$
+independent directions. Because impurity importance divides credit among
+correlated predictors, a single block of near-duplicate adipose measurements
+accumulates a large share of the total.
+
+One reviewing pathologist (G.S.-J.) rated the direction of most leading clinical
+associations as clinically sensible, including stage, T stage, lymphovascular
+invasion and nodal status, was neutral on body weight and height and, as outside
+the reviewer's expertise, on receptor status and histological subtype, and
+disagreed with the direction found for the number of lymph nodes examined in
+BRCA. The other reviewer (M.S.) described adipose patches from patients with
+higher predicted risk as more cellular, with more epithelial cells showing atypia
+and a higher concentration of tumour cells, in both cohorts. These reviews were
+qualitative and address whether the findings are plausible; the tests below
+address whether individual features predict outcome.
+
+Tested against observed PFI across the whole radiomics table, texture features
+included, no individual feature survives false-discovery-rate control in either
+cohort: the strongest reaches $q = 0.064$ in BLCA and $q = 0.149$ in BRCA. With
+$163$ and $139$ events and roughly $875$ tests, a Bonferroni criterion sits at
+$p < 6 \times 10^{-5}$ while the strongest feature, in BLCA, attains $3.7 \times 10^{-4}$,
+so the analysis is underpowered for per-feature inference rather than empty of
+signal. In BLCA, $120$ of $851$ features are nominally significant at $p < 0.05$
+against $43$ expected by chance, $36$ against $8$ at $p < 0.01$, and $10$ against
+$1$ at $p < 0.001$; in BRCA, $132$ of $875$ against $44$, and $43$ against $9$;
+within adipose, $30$ of $104$ BLCA features against roughly five. Under a null
+that keeps the correlation between features, shuffling outcomes across patients,
+the overall excess is not significant ($p = 0.08$ in BLCA and $0.07$ in BRCA),
+while the excess within adipose is significant in BLCA ($29$ nominally
+significant features by the score test used for the permutation, against a null
+$95$th percentile of $24$, $p = 0.03$) and is not in BRCA ($p = 0.17$). The
+leading BLCA adipose feature keeps its association with outcome after adjusting
+for T stage (hazard ratio $0.78$ per standard deviation, $p = 0.001$); in BRCA
+the leading adipose feature is weaker once T stage is accounted for
+($p = 0.10$).
+
+Around half of all features carry negative permutation importance, $220$ of
+$504$ in BLCA and $269$ of $514$ in BRCA, so the forest is fitting noise in them,
+and the surrogate's held-out $R^2$ of $0.195$ and $0.257$ means these importances
+describe a model accounting for roughly a quarter of the risk score's variance.
+Adipose morphology is thus a reproducible correlate of \emph{this model's
+output}, and a plausible but individually unconfirmed correlate of outcome.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Figures/fig_clinical_importance}
+\caption{Clinical variables most strongly associated with the model-derived risk
+score, for \textbf{(a)} TCGA-BLCA and \textbf{(b)} TCGA-BRCA. Bars give the
+univariate Spearman correlation between each variable and the out-of-bag risk
+score, with bootstrap $95\%$ confidence intervals; positive values indicate that
+higher values of the variable accompany higher predicted risk. We report the
+univariate correlation rather than the surrogate's impurity importance for these
+features because impurity importance is biased toward high-cardinality
+predictors: it ranks age, weight and height highest, all continuous with
+hundreds of distinct values, ahead of the stage variables, which take between
+two and six levels. Missingness-indicator categories are excluded.}
+\label{fig:clinical_importance}
+\end{figure}
+
+\subsection{Results of Study 2}
+\label{app:resE2}
+The feature families were fixed before their results were seen. The tissue-arrangement
+features (Table~\ref{tab:e_tissue}) describe the share of each tissue type, how often one
+type sits next to another (for example \texttt{immune\_to\_stroma}, the share of immune
+tiles' eight neighbours that are stroma), the size and number of tumour pieces, and how
+spread out each type is. The cell features count nuclei by type in eight $512\,\mu$m windows
+per slide and summarise their density in tumour and stroma, their distance to cancer cells
+and the size of cancer nuclei (Tables~\ref{tab:e_hovernet} and~\ref{tab:e_histoplus}).
+HistoAtlas gives $37$ features per slide (Table~\ref{tab:e_histoatlas}); it has no kidney
+slides that match ours, so it leaves out the two kidney types. The pass threshold,
+$q < 0.025$, splits the usual $0.05$ between the two primary families, tissue arrangement
+and HoVer-Net. The tissue-arrangement test excludes the patients on whom the family was
+explored before it was fixed.
+
+\begin{table}[H]
+\centering
+\caption{\small Study 2, tissue arrangement (5{,}885 patients, 1{,}696 events). Hazard ratio per standard deviation and Benjamini-Hochberg $q$ against PFI, Cox model
+stratified by cancer type; $\checkmark$, $q < 0.025$. }
+\label{tab:e_tissue}
+\scriptsize
+\begin{tabular}{lccc}
+\hline
+\textbf{Feature} & \textbf{HR} & \textbf{$q$} & \\
+\hline
+\texttt{share\_immune} & $0.86$ & $0.00015$ & \checkmark \\
+\texttt{share\_normal\_epithelium} & $0.87$ & $0.00015$ & \checkmark \\
+\texttt{immune\_to\_immune} & $0.90$ & $0.00015$ & \checkmark \\
+\texttt{tumour\_to\_immune} & $0.87$ & $0.0002$ & \checkmark \\
+\texttt{immune\_to\_stroma} & $1.10$ & $0.00056$ & \checkmark \\
+\texttt{stroma\_to\_immune} & $0.90$ & $0.0014$ & \checkmark \\
+\texttt{regions\_tissue} & $0.92$ & $0.0031$ & \checkmark \\
+\texttt{stroma\_to\_tumour} & $1.08$ & $0.0076$ & \checkmark \\
+\texttt{largest\_tumour\_piece\_share} & $0.93$ & $0.023$ & \checkmark \\
+\texttt{tumour\_to\_stroma} & $1.09$ & $0.023$ & \checkmark \\
+\texttt{share\_other} & $1.06$ & $0.06$ &  \\
+\texttt{share\_tumour} & $1.05$ & $0.13$ &  \\
+\texttt{spread\_immune} & $1.05$ & $0.13$ &  \\
+\texttt{spread\_tumour} & $1.04$ & $0.25$ &  \\
+\texttt{stroma\_to\_stroma} & $0.97$ & $0.3$ &  \\
+\texttt{spread\_stroma} & $0.97$ & $0.36$ &  \\
+\texttt{regions\_tumour} & $1.02$ & $0.54$ &  \\
+\texttt{share\_stroma} & $0.98$ & $0.66$ &  \\
+\texttt{log\_tissue\_tiles} & $1.02$ & $0.66$ &  \\
+\texttt{share\_fat} & $0.98$ & $0.66$ &  \\
+\texttt{immune\_to\_tumour} & $1.01$ & $0.86$ &  \\
+\texttt{tumour\_to\_tumour} & $1.00$ & $0.99$ &  \\
+\texttt{tumour\_pieces\_per\_100} & $1.00$ & $0.99$ &  \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\small Study 2, cell counts from HoVer-Net (6{,}937 patients). Hazard ratio per standard deviation and Benjamini-Hochberg $q$ against PFI, Cox model
+stratified by cancer type; $\checkmark$, $q < 0.025$. }
+\label{tab:e_hovernet}
+\scriptsize
+\begin{tabular}{lccc}
+\hline
+\textbf{Feature} & \textbf{HR} & \textbf{$q$} & \\
+\hline
+\texttt{cancer\_nuclear\_area\_mean} & $1.11$ & $0.00015$ & \checkmark \\
+\texttt{cancer\_nuclear\_area\_cv} & $1.12$ & $0.00035$ & \checkmark \\
+\texttt{immune\_density\_stroma} & $0.90$ & $0.00035$ & \checkmark \\
+\texttt{immune\_to\_cancer\_median\_distance} & $1.04$ & $0.0004$ & \checkmark \\
+\texttt{immune\_density\_tumour} & $0.90$ & $0.0012$ & \checkmark \\
+\texttt{immune\_exclusion} & $1.05$ & $0.067$ &  \\
+\texttt{connective\_density\_stroma} & $0.96$ & $0.23$ &  \\
+\texttt{cancer\_density\_tumour} & $0.97$ & $0.33$ &  \\
+\texttt{dead\_per\_1000\_cancer} & $1.01$ & $0.37$ &  \\
+\texttt{immune\_near\_cancer\_share} & $0.98$ & $0.37$ &  \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\small Study 2, cell features from HistoPLUS (6{,}913 patients). Hazard ratio per standard deviation and Benjamini-Hochberg $q$ against PFI, Cox model
+stratified by cancer type; $\checkmark$, $q < 0.025$. }
+\label{tab:e_histoplus}
+\scriptsize
+\begin{tabular}{lccc}
+\hline
+\textbf{Feature} & \textbf{HR} & \textbf{$q$} & \\
+\hline
+\texttt{lymph\_density\_stroma} & $0.86$ & $8e-06$ & \checkmark \\
+\texttt{cancer\_nuclear\_area\_mean} & $1.12$ & $3.8e-05$ & \checkmark \\
+\texttt{cancer\_nuclear\_area\_cv} & $1.09$ & $0.0012$ & \checkmark \\
+\texttt{lymph\_density\_tumour} & $0.87$ & $0.0012$ & \checkmark \\
+\texttt{apoptotic\_per\_1000\_cancer} & $1.05$ & $0.0046$ & \checkmark \\
+\texttt{macrophage\_density\_tumour} & $0.92$ & $0.0046$ & \checkmark \\
+\texttt{plasmocyte\_density\_stroma} & $0.92$ & $0.0046$ & \checkmark \\
+\texttt{macrophage\_near\_cancer\_share} & $1.07$ & $0.011$ & \checkmark \\
+\texttt{macrophage\_density\_stroma} & $0.94$ & $0.043$ &  \\
+\texttt{mitotic\_per\_1000\_cancer} & $1.02$ & $0.088$ &  \\
+\texttt{fibroblast\_density\_stroma} & $0.95$ & $0.093$ &  \\
+\texttt{immune\_exclusion} & $1.04$ & $0.16$ &  \\
+\texttt{eosinophil\_density\_tissue} & $0.96$ & $0.18$ &  \\
+\texttt{neutrophil\_density\_tissue} & $0.97$ & $0.34$ &  \\
+\texttt{lymph\_to\_cancer\_median\_distance} & $0.97$ & $0.53$ &  \\
+\texttt{cancer\_density\_tumour} & $1.02$ & $0.57$ &  \\
+\texttt{lymph\_near\_cancer\_share} & $1.00$ & $0.95$ &  \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\small Study 2, HistoAtlas features (5{,}521 patients). Hazard ratio per standard deviation and Benjamini-Hochberg $q$ against PFI, Cox model
+stratified by cancer type; $\checkmark$, $q < 0.025$. Kidney types not included.}
+\label{tab:e_histoatlas}
+\scriptsize
+\begin{tabular}{lccc}
+\hline
+\textbf{Feature} & \textbf{HR} & \textbf{$q$} & \\
+\hline
+\texttt{tumor\_lymphocyte\_nn\_distance\_front} & $1.06$ & $2.3e-05$ & \checkmark \\
+\texttt{lymphocyte\_density\_heterogeneity\_tumor} & $0.86$ & $0.00021$ & \checkmark \\
+\texttt{stromal\_cellularity\_heterogeneity} & $0.88$ & $0.00022$ & \checkmark \\
+\texttt{intratumoral\_lymphocyte\_density} & $0.87$ & $0.00022$ & \checkmark \\
+\texttt{interface\_normalized\_immune\_pressure} & $0.84$ & $0.00022$ & \checkmark \\
+\texttt{lymphocyte\_infiltration\_ratio\_front} & $0.89$ & $0.00045$ & \checkmark \\
+\texttt{deep\_intratumoral\_lymphocyte\_fraction} & $0.89$ & $0.00045$ & \checkmark \\
+\texttt{peritumoral\_fibroblast\_enrichment} & $0.88$ & $0.00094$ & \checkmark \\
+\texttt{stromal\_lymphocyte\_density} & $0.91$ & $0.0034$ & \checkmark \\
+\texttt{tumor\_nuclear\_area\_median} & $1.09$ & $0.0072$ & \checkmark \\
+\texttt{myeloid\_infiltration\_ratio\_front} & $0.89$ & $0.0082$ & \checkmark \\
+\texttt{largest\_tumor\_component\_share} & $0.93$ & $0.034$ &  \\
+\texttt{tumor\_region\_solidity} & $1.06$ & $0.056$ &  \\
+\texttt{tumor\_cell\_density\_heterogeneity} & $0.94$ & $0.056$ &  \\
+\texttt{intratumoral\_eosinophil\_density} & $0.93$ & $0.068$ &  \\
+\texttt{mitotic\_index\_tumor} & $0.94$ & $0.088$ &  \\
+\texttt{tumor\_front\_fraction} & $1.06$ & $0.15$ &  \\
+\texttt{tumor\_nuclear\_eccentricity\_median} & $1.06$ & $0.2$ &  \\
+\texttt{intratumoral\_cancer\_cell\_density} & $1.05$ & $0.21$ &  \\
+\texttt{invasion\_depth\_p75} & $1.04$ & $0.32$ &  \\
+\texttt{tumor\_stroma\_interface\_density} & $0.96$ & $0.36$ &  \\
+\texttt{intratumoral\_myeloid\_lymphoid\_tilt} & $1.03$ & $0.37$ &  \\
+\texttt{tumor\_fibroblast\_coupling\_front} & $1.03$ & $0.4$ &  \\
+\texttt{fibroblast\_density\_stroma} & $0.97$ & $0.49$ &  \\
+\texttt{tumor\_pleomorphism\_index} & $1.02$ & $0.61$ &  \\
+\texttt{stroma\_area\_fraction} & $0.98$ & $0.61$ &  \\
+\texttt{peritumoral\_immune\_richness} & $0.98$ & $0.64$ &  \\
+\texttt{apoptosis\_mitosis\_ratio\_tumor} & $0.98$ & $0.64$ &  \\
+\texttt{tumor\_nuclear\_irregularity\_iqr} & $1.02$ & $0.65$ &  \\
+\texttt{fibroblast\_lymphocyte\_proximity\_stroma} & $1.01$ & $0.66$ &  \\
+\texttt{immune\_desert\_fraction} & $1.01$ & $0.66$ &  \\
+\texttt{tumor\_area\_fraction} & $0.98$ & $0.68$ &  \\
+\texttt{stromal\_inflammatory\_tilt} & $0.99$ & $0.73$ &  \\
+\texttt{apoptotic\_index\_tumor} & $0.99$ & $0.77$ &  \\
+\texttt{eosinophil\_neutrophil\_ratio\_peritumoral} & $0.99$ & $0.77$ &  \\
+\texttt{tumor\_nuclear\_irregularity\_median} & $0.99$ & $0.77$ &  \\
+\texttt{intratumoral\_neutrophil\_density} & $0.99$ & $0.77$ &  \\
+\hline
+\end{tabular}
+\end{table}
+
+
+\paragraph{Texture features}
+The texture features were computed during an early phase of Study 2, on the first
+$1{,}789$ patients with a held-out risk score ($508$ events), and
+were not computed on the full cohort. The rule that a feature must be
+present on $90\%$ of slides removed $504$ of the $840$ features, every immune, fat and
+normal-epithelium feature among them; of the $312$ kept, $10$ had $p < 0.05$ and none
+$p < 0.01$, where chance alone would give about $16$ and $3$, and the smallest $q$ was $0.97$.
+None of the removed features passed either, tested on the patients who have them. Within a
+cancer type, the hospital explained a median $42\%$ of their variation (interquartile range
+$37$ to $47\%$).
+

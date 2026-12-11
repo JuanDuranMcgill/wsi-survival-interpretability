@@ -1,0 +1,107 @@
+\section{Other}
+\label{app:other}
+This appendix gives our recommendations for reporting the explanations of a whole-slide
+survival model, three directions for its architecture with a pilot of one of them, and
+future work. The recommendations draw on both studies. In the pilot, on the bladder and
+breast cancer cohorts of Study 1, an additive head's own contribution per tissue type
+predicted the effect of removing that tissue type no better than chance.
+
+\subsection{Recommendations for reporting}
+The tests that produced these findings are not specific to one model. We suggest the
+steps below as a minimum for any claim about the interpretability or reliability of a
+whole-slide survival model. The first five come from Study 1, and the last two from
+Study 2.
+
+\begin{enumerate}
+\item Recalibrate the scale of an ensemble's risk score before scoring its predictions.
+Averaging the risk score of a Cox model (its linear predictor) across rounds gives scores
+with an arbitrary spread. Here the spread implied hazard ratios in the tens of thousands
+and a Brier score worse than that of the Kaplan-Meier curve for all patients, and fitting a
+calibration slope reversed this. The C-index hides the problem, because it reads only the
+order of the scores.
+\item Before reporting a weight in the architecture, an attention share or a gating
+coefficient as a tissue type's contribution, test it against two interventions. The first
+uses no outcome and shows whether the number reflects what the model actually uses. The
+second uses the outcome and shows whether the tissue it points to is prognostic. Useful
+tools are removing a tissue type from the trained model, retraining without
+it~\cite{hooker2019benchmark}, exact Shapley values where the tissue types are few, and a
+known signal added to one tissue type, which shows whether a measure can find the right
+tissue type at all. The test has to be run on each model.
+\item Name the method used to measure feature importance, and report the order of the
+tissue types rather than their shares. Here, impurity and permutation importance, two
+standard measures for a random forest, agreed on the leading tissue type but disagreed on
+its share more than threefold.
+\item Test the surrogate's features against the observed outcome, with correction for
+multiple testing, before reading them as prognostic.
+\item Define each patient's error so that censored patients take part in every pair the
+C-index can compare, and so get a real error. For each flagged group, report the model's
+C-index within the group with a confidence interval, rather than the accuracy of the
+classifier that found the group.
+\item Compare the results of check ``R'' with the same check run on risk scores shuffled
+within the groups that the error depends on, here cancer type, since a model with no skill
+can pass the test of whether error is predictable.
+\item For check ``E'', prefer features a pathologist can read, such as cell counts and how
+the tissue types are arranged, and test them against outcome. Texture statistics largely
+record how a slide was stained and scanned.
+\end{enumerate}
+
+\subsection{Architecture directions}
+\label{app:future}
+Three changes to the architecture would make each tissue type's contribution easier to
+read. The first is to give each patient their own weights. A small gating network would
+compute the weights from the description of each tissue type, in place of the single set
+of weights shared by all patients. Each patient would then get a contribution per tissue
+type, instead of one number per tissue type for the whole cohort. Breast cancer shows why
+this matters. Necrosis or haemorrhage, the tissue type with the highest weight, has at
+least ten tiles on only $692$ of $1{,}060$ slides, and a median of $93$ tiles where it is
+present. One weight for the whole cohort cannot represent a tissue type that a third of
+patients barely have.
+
+The second change is to separate the combining of tissue types from their interaction.
+Because the tissue types can largely stand in for one another, this is the change our
+results argue for most directly. In the present design, self-attention across tissue types
+mixes their information before the weighted sum. Each weight therefore applies to an
+already mixed description, and it cannot show how much of a tissue type's signal the
+others could supply. An additive model with pairwise interaction
+terms~\cite{lou2013accurate,yang2021gaminet} would give each tissue type an explicit
+contribution and each pair of tissue types an explicit interaction term. Both could then
+be read directly and tested cleanly by removal, while the model kept the interaction
+between tissue types. In pathology, additive multiple-instance
+learning~\cite{javed2022additive} does this for tiles, and combining the relative risks of
+separate components has been proposed for whole-slide survival
+models~\cite{xing2025dpsurv}. We piloted such a head (Appendix~\ref{app:ga2m}).
+
+The third change addresses the duplication between tissue types directly. Some ways of
+combining inputs penalise redundancy between them, through orthogonality
+constraints~\cite{braman2021deep} or explicit reduction of redundancy~\cite{yang2027raise},
+and so push each input to carry information the others do not. Applied to tissue types,
+such a penalty would make the effect of removing one tissue type easier to read, since
+less of its signal would be available from the others.
+
+Beyond the architecture, image features of a higher order than simple statistics of stain
+intensity would strengthen check ``E''.
+
+\paragraph{An additive head: pilot}
+\label{app:ga2m}
+We built the additive head with pairwise interaction terms proposed in
+Appendix~\ref{app:future} and ran a ten-round pilot on both cancers of Study 1. The head's
+own contributions per tissue type predicted the change in its C-index when each tissue type
+was removed no better than chance (Spearman $0.38$ in bladder cancer and $-0.25$ in breast
+cancer, neither significant). Its out-of-bag C-index, computed only on the patients left out
+of each round's training sample, fell by about $0.02$ in both cancers. We report the pilot
+because it bears directly on the discussion of Study 1. The mismatch between the weights
+and each tissue type's link with outcome is not an artefact of one design for combining
+tissue types that a purpose-built alternative removes. A larger run might yet separate the
+two. The test is limited, however, because there are only eight or nine tissue types to
+correlate over. A convincing answer therefore needs many more tissue types or a different
+form of validation. The planted outcomes of Section~\ref{sec:res_interp} are one such form,
+and applying them to an additive head is a natural next step.
+
+\subsection{Future work}
+Four steps would test these conclusions most directly. The first is validation on an
+independent cohort such as CPTAC-BRCA, with the analysis fixed in advance. It would also
+show whether the groups flagged by check ``R'' hold in new patients. The other three concern
+the cancer types of Study 1. They are cohorts with several times more events, tissue labels
+checked against tiles labelled by pathologists, and tiles with normalised staining. The
+changes to the architecture in Appendix~\ref{app:future} could also make each tissue type's
+contribution easier to read.

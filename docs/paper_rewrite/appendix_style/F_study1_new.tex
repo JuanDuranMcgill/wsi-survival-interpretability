@@ -1,0 +1,433 @@
+\section{Study 1 in full}
+\label{app:study1}
+This appendix follows one breast cancer patient through the audit, then discusses the
+checks and the limitations of Study 1, on bladder cancer (BLCA) and breast cancer (BRCA).
+In both cancers the weights matched what the model used, but in breast cancer what the
+model used was not linked to outcome. The surrogate's leading features were not linked to
+outcome after correction, and the groups that check ``R'' flagged almost never had a
+different C-index.
+
+\subsection{One patient of Study 1 through the audit}
+\label{app:case1}
+The three checks describe cohorts. To show what they mean for a single patient, we
+followed one breast cancer patient through the audit (Figure~\ref{fig:case1}). We chose
+her from the ten slides the pathologists reviewed, because the model ranked her correctly
+and because two of the check ``R'' runs held her out. She was 62, had stage IV invasive
+ductal carcinoma, and progressed 362 days after diagnosis. The model placed her at the
+98th percentile of risk, and it ordered her wrongly in only $5\%$ of her comparisons with
+other patients.
+
+In check ``I'', muscle and adipose carried the largest shares of her risk score ($14\%$
+and $13\%$, against $11\%$ if all nine tissue types counted equally), and both raised it.
+Across all patients, DCIS carries the largest share. Check ``I'' found that the weights
+match what the model uses, but that in breast cancer what the model uses
+is not linked to outcome (Section~\ref{sec:res_interp}). Her shares therefore describe
+the model's behaviour for her, not her biology. One pathologist also questioned several
+labels on her slide, muscle among them, so her largest share may rest on mislabelled
+tissue.
+
+In check ``E'', five of the surrogate's six leading features measure how much eosin
+staining varies across a slide's adipose tiles. She sits near the middle of the cohort on all five (the
+$39$th to $47$th percentile). On the sixth, an eosin feature of DCIS, she sits at the
+$91$st percentile. None of these features is linked to outcome after correction for
+multiple testing (Section~\ref{sec:res_explain}). They therefore describe what the
+model's score follows, and a report could not present them as prognostic.
+
+In check ``R'', she falls into $12$ groups that MED3pa flagged repeatedly across its
+runs, $10$ of them defined by eosin variation in adipose. In
+breast cancer, the patients with high error can be predicted. With high error defined at
+the 80th percentile, her groups contain more high-error patients than the cohort ($23$ to
+$25\%$, against $19\%$). At the 90th percentile they do not ($4$ to $15\%$, against
+$10\%$). Yet in none of the $12$ groups does the $95\%$ interval of the C-index within the
+group exclude the value for all patients ($0.607$; Section~\ref{sec:res_reliab}). She
+herself was ranked correctly. Being in a group flagged for high error therefore does not
+show that the model ranks her group worse, and a report of the model's output for her
+would carry no warning.
+
+After the audit, such a report could still give her risk score and the tissue types the
+model relied on, described as the model's behaviour. It would present no tissue type or
+feature as prognostic. In a larger cohort, some of these outputs might pass their checks,
+and a report could then present them as more than the model's behaviour.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/fig_case_study}
+\caption{One breast cancer patient (TCGA-B6-A0I9) through the audit. \textbf{Patient:}
+slide thumbnail, tissue map with only the muscle and adipose labels coloured, clinical
+facts, her risk percentile among $1{,}060$ patients, and the share of her comparisons with
+other patients that the model ordered wrongly. Her risk is out-of-bag, meaning that it
+was averaged only over the bootstrap rounds whose training sample left her out.
+\textbf{(I)} Each tissue type's share of the Shapley attribution of her risk score, taken
+in absolute value and averaged over the $10$ rounds in which she was out-of-bag, with the
+cohort average marked. Below is one tile labelled adipose, chosen from the twelve tiles on
+her slide that CONCH labelled adipose with the highest confidence. \textbf{(E)} Her
+percentile in the cohort on the six features with the highest surrogate importance at the
+median threshold. Each feature summarises the distribution of eosin intensity in a tile (a
+first-order statistic), taken as its standard deviation across the slide's tiles of that
+type, except the DCIS feature, taken as a mean (IQR, interquartile range; MAD, mean absolute deviation; RMS, root
+mean square). \textbf{(R)} C-index within each recurring group she falls into, with its
+$95\%$ bootstrap interval, at the two thresholds at which she was held out (E, eosin; H,
+haematoxylin). The dashed line is the value for all patients ($0.607$). Boxes give each
+check's verdict for the cohort, and the bottom strip states what a report of the model's
+output for her could show.}
+\label{fig:case1}
+\end{figure}
+
+\subsection{Discussion of Study 1}
+\label{app:discussion1}
+The main Discussion (Section~\ref{sec:discussion}) covers both studies in brief. This
+part discusses Study 1 at full length.
+
+\subsubsection{Principal findings}
+We hypothesised that the explanations a whole-slide survival model reports mean what they
+appear to mean. In Study 1 this held only in part (Table~\ref{tab:findings}). In both
+cancers the weights matched what the model's risk score depended on. On their own, however, the weights were not statements about
+prognosis. In breast cancer what the model used was not linked to outcome, and nothing in
+the weights showed in which of the two cancers this was the case. The surrogate's leading
+features described the model's risk score rather than survival. The groups in which error
+could be predicted almost never showed a different C-index. Each reading needed its own
+check, and no check could stand in for another.
+
+The audit is the part of this work meant for reuse. It ran unchanged on a second model,
+ABMIL, a standard attention model. There, checks ``E'' and ``R'' reached the same
+conclusions, except that the two models ranked the image features differently in bladder
+cancer. Whether these conclusions hold for a model that ranks patients better has not been
+tested (see the limitations below).
+
+In computational pathology, an attention map, a weight per tissue type or a ranked list of
+features is often read as a finding about which tissue drives risk. In this audit, nothing
+in the explanations themselves showed which of them held. Only the checks of
+Table~\ref{tab:audit} did. Until it has passed such checks, an explanation is a hypothesis
+about the tissue rather than evidence about it.
+
+Adding the risk score to a model of clinical variables barely changes its C-index
+(Section~\ref{sec:backbone}). The clinical model draws on stage, receptor status and nodal
+counts recorded across the patient's work-up, while the image model sees a single H\&E
+slide. The small gain suggests that what the slide carries about progression is modest, or
+largely shared with the clinical record. In bladder cancer the slide may add a small
+independent part, since the risk score's hazard ratio, adjusted for every clinical
+variable, has an interval that excludes one.
+
+\begingroup
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{xltabular}{\linewidth}{>{\raggedright\arraybackslash}p{1.8cm}
+  >{\raggedright\arraybackslash}X}
+\caption{What each check of the \textbf{IER} audit (Table~\ref{tab:audit}) found for our
+model in Study 1, with the section where each result is reported.}
+\label{tab:findings}\\
+\hline
+\textbf{Leg} & \textbf{What the check found} \\
+\hline
+\endfirsthead
+\multicolumn{2}{l}{\textit{Table~\ref{tab:findings}, continued}}\\
+\hline
+\textbf{Leg} & \textbf{What the check found} \\
+\hline
+\endhead
+Performance context &
+Adds $+0.007$ (BLCA) and $+0.002$ (BRCA) concordance to clinical variables.
+Unrescaled Brier is worse than Kaplan-Meier; rescaled, slightly better. Risk
+varies with source site more than outcome does. (\S\ref{sec:backbone},
+Appendix~\ref{app:calibration}) \\
+\hline
+Tissue compartments &
+Necrosis and adipose are among the most decisively assigned (median top-class
+probability $0.94$ to $0.99$). Ambiguity concentrates in stromal, immune and
+glandular compartments, confused with anatomical neighbours.
+(\S\ref{sec:backbone}, Appendix~\ref{app:labels}) \\
+\hline
+\textbf{(I)} Interpretability &
+Weights are reproducible ($p<10^{-4}$) and match what the model uses in both
+cohorts ($\rho=+0.95$ BLCA, $+0.73$ BRCA); what it uses carries outcome signal in
+BLCA ($\rho=+0.88$) but not BRCA ($-0.27$), a difference that only just holds
+when patients are resampled. In BRCA the weights most likely reflect how
+many slides contain each compartment: they track rarity and keep much the same
+order on shuffled outcomes. With a known signal in one compartment, Shapley values found
+it most often; summed attention never ranked it first. Signal is spread across
+compartments; no single one clearly suffices. (\S\ref{sec:res_interp}) \\
+\hline
+\textbf{(E)} Explainability &
+Adipose ranks first under both estimators, but its share moves from $17\%$ to
+$61\%$ (BLCA). No single feature survives false-discovery-rate control, and
+aggregate enrichment is suggestive only.
+(\S\ref{sec:res_explain}) \\
+\hline
+\textbf{(R)} Reliability &
+Error is predictable in BRCA (pathomic AUROC $0.671$, $95\%$ CI
+$0.620$--$0.722$, at the primary threshold) but not detectably in BLCA, yet only $3$ of
+$159$ profiles show a detectably different concordance. (\S\ref{sec:res_reliab}) \\
+\hline
+\end{xltabular}
+\endgroup
+
+\subsubsection{Interpretability \textbf{(I)}: what the weights do and do not show}
+One weight per tissue type, shared by all patients, is an appealing design because it
+gives one readable number per tissue. We built the model this way expecting each weight
+to show how much its tissue type contributes to the risk. The weights did carry a real and
+reproducible signal, but its effect was small, and on its own this does not support
+treating the tissue types with the highest weights as the main contributors. A weight that
+reflects what the model uses records how much the risk score depends on a tissue type.
+Nothing in training requires that dependence to follow the outcome.
+
+Two results show why it need not. First, the tissue types can largely stand in for one
+another, because most of what one tissue type carries is also available from the others.
+This is why removing a single tissue type changes the C-index little, and why even the
+three tissue types ranked lowest kept most of the full model's gain over chance. Second,
+in breast cancer the weights took nearly the same order when the outcomes were shuffled,
+and across tissue types they followed how rarely each is present more closely than what it
+contributes. On that view, bladder cancer, where what the model used also carried its
+C-index, is the less expected result. The mismatch in breast cancer held on bootstrap
+samples, on held-out hospitals, and when removed tissue types were also hidden from the
+attention layers. Whether a weight that reflects what the model uses also points to
+prognostic tissue is therefore an empirical question. A test that removes tissue types and
+measures the change in C-index has to answer it for each model, since the architecture
+does not guarantee it.
+
+We expect other architectures that summarise each tissue type into a single learned number
+to face the same gap. We have shown it for one such architecture, and for attention in
+ABMIL. ABMIL's outcome-based Shapley values, computed on the C-index so that they measure
+each tissue type's link with outcome, led with the same tissue types as our model's. Its
+attention found the leading tissue type, only narrowly in breast cancer, and missed those
+below it. A tissue type's summed attention grows with the area it covers, so tissue types
+that cover little of the slide are penalised. In breast cancer, the agreement between
+attention and the Shapley values appears to depend on how large each tissue type is. On
+the planted outcomes, correcting for area closed most of the gap between attention and the
+Shapley values, although no measure was a reliable guide for ABMIL.
+
+The outcome-based Shapley values found a known planted signal most often. The comparison
+is not like-for-like, however, since they use the outcomes and the weights, attention and
+gradient-based attributions do not. They are a tool for auditing a cohort whose outcomes
+are known, and they cannot explain the risk of a single new patient. Reporting a weight
+without the outcome-based check risks reading an accurate description of the model as a
+statement about tumour biology.
+
+Necrosis shows why the way the model is evaluated matters. On the bootstrap samples,
+necrosis is near the top of the weights and in the lower half of the Shapley ranking.
+Retraining the model without necrosis confirmed that its small effect on removal is not an
+artefact of removing a tissue type from a model trained with it. On hospitals the model
+never saw, however, necrosis is among the larger contributors in both cancers. The
+statement that necrosis contributes little therefore holds for the evaluation used in most
+of this paper, but not for transfer to new hospitals. A table of weights read on its own
+would reveal neither fact.
+
+In breast cancer, tiles labelled adipose contribute most. This agrees with an independent
+model on TCGA breast cancer that combines several data types, in which key features
+captured signals from adipose and stromal tissue interacting with each
+other~\cite{eijpe2026dimafx}. The models and attribution methods differ, and a pathologist
+checked the breast cancer tissue labels on only a few slides, so this is agreement in
+direction rather than replication.
+
+Differences between the hospitals that supplied the slides may explain part of the gap
+between what the model uses and what predicts outcome. After adjustment for case mix, the
+hospital still explains a further $15\%$ of the variation in the risk score in bladder
+cancer and $14\%$ in breast cancer, with no detectable effect on outcome
+(Section~\ref{sec:backbone}). A technical confounder such as staining, scanner or fixation
+would produce this pattern, and such hospital signatures are known to be detectable in
+TCGA slides and to bias survival prediction~\cite{howard2021impact}. A tissue type could
+therefore receive a consistent weight because it carries a hospital's technical signature
+rather than prognostic morphology. The rise of necrosis in the Shapley ranking on held-out
+hospitals, described above, fits, but does not prove, the idea that part of the signal the
+other tissue types carry within a hospital is technical. Settling the question needs training stratified by hospital, or an external cohort.
+
+\subsubsection{Explainability \textbf{(E)} and reliability \textbf{(R)}}
+\paragraph{The surrogate explains the model, not the biology.}
+The surrogate is a random forest trained to reproduce the model's own risk score, not the
+observed survival. The associations it finds are therefore properties of the risk score,
+including the prominence of the stain-intensity features of adipose. If the model partly
+responds to technical variation, so does the surrogate. The surrogate also reproduces the
+risk score only modestly on patients it was not trained on (its out-of-bag fidelity;
+Section~\ref{sec:res_explain}), which limits how much it can say.
+
+Tested against outcome, the adipose features that dominate the surrogate may be prognostic
+as a group. Nominally significant $p$-values are about three times more common than chance
+would give across all features, and six times more common among the adipose features in
+bladder cancer. Under a permutation test that keeps the correlation between features,
+however, only the excess among the adipose features in bladder cancer is significant. No
+single feature is established as prognostic. The leading features vary along only a few
+independent directions. The share of the leading tissue type also moved more than
+threefold between two standard measures of a random forest's feature importance, impurity
+and permutation importance. The order of the tissue types is therefore a stable statement,
+while a percentage per tissue type is not. A figure of feature importance should not be
+published as an explanation of biology unless its features have been tested against
+outcome, at the level the number of events supports.
+
+What the tiles labelled adipose capture is itself an open question. One of the
+pathologists (M.S.) reviewed the adipose tiles behind the leading image features in both
+cancers. M.S. described those from higher-risk patients as containing atypical epithelium
+and tumour cells. This suggests that the tissue type partly records the boundary between
+tumour and fat. In bladder cancer, invasion of the perivesical fat defines pT3. The leading
+adipose feature in bladder cancer kept its association with outcome after adjustment for T
+stage, so it is not simply a proxy for the depth of invasion. The fraction of adipose
+tiles that contain tumour has not been measured, however. We therefore read adipose as a
+tissue type that carries the models' outcome signal, and not as evidence about the biology
+of fat.
+
+\paragraph{What check ``R'' does and does not show.}
+MED3pa, adapted here to censored outcomes, produces output that invites two different
+claims, and the two need to be kept apart. The first claim is that error can be
+predicted, and it holds in breast cancer. There, a
+patient's prediction error is partly predictable from features available when the model is
+used, more so from the image features of the slide than from stage or receptor status. It
+is predictable at all four thresholds for high error, which is the strongest evidence
+available here without an independent cohort. No signal was detected in bladder cancer,
+which may reflect too little power. MED3pa's classifier is trained and evaluated on patients
+rather than events, and bladder cancer contributes $151$ evaluation patients against $424$
+in breast cancer. We therefore do not read the null result in bladder cancer as evidence
+that its errors cannot be predicted. The second claim is that the flagged groups are groups
+where the model performs differently, and it was rarely supported. Of $159$ flagged groups,
+only three had a C-index within the group whose interval excluded the value for the whole
+cohort.
+
+We think the gap between the two claims is built into the method. A flagged group is
+found by a classifier that learns to separate high-error from low-error patients, and
+nothing in that aim requires the survival model's C-index to differ between the groups it
+produces. The C-index is computed over pairs of patients, so restricting it to a group
+discards every pair with one patient inside the group and one outside. In a heavily
+censored cohort, the intervals that remain are wide enough to cover most plausible
+effects. A patient's error, by contrast, uses that patient's pairs with the whole cohort,
+so the two measures can point in opposite directions. The flagged groups are also not
+independent tests. They come in pairs that are each other's complement, they recur across
+thresholds, and they are compared with a cohort value that includes their own patients.
+The result is therefore a failure to detect a difference in performance, and not evidence
+that performance is the same. We report the flagged groups as groups that differ in
+\emph{error predictability}, not as groups where the model performs differently.
+
+This does not count against the method as originally published, which was developed on
+classification tasks with complete outcomes. Its step that predicts error transfers to
+survival data, while the step from a flagged group to a claim about the model's
+performance needs evidence of its own. The distinction reaches beyond MED3pa. Imaging
+models fail on subgroups that go unnoticed when performance is averaged over all
+patients~\cite{oakdenrayner2020hidden}, and methods now search for such subgroups
+automatically~\cite{eyuboglu2022domino}. A subgroup found this way should be confirmed by
+the model's own performance inside it, with a confidence interval, on patients the search
+did not see.
+
+\subsubsection{Clinical use and reporting}
+We do not propose the audited model for clinical use, since it has not been validated
+externally. The audit's clinical relevance lies in what it would catch in any model
+reported the same way. Four points apply to such reports.
+
+First, an explanation per tissue type, whether a weight or an attention heatmap, is at
+best a statement about what the model uses. It is not necessarily a statement about what
+predicts outcome, and it should come with a test that removes tissue types and measures
+the change in C-index. Here, a standard heatmap gave normal breast glands as much attention
+as adipose, although the glands contributed little.
+
+Second, a bound on an individual patient's time to progression should have its coverage
+checked by stage before use. Coverage is the share of patients who progress no earlier
+than their bound. It can hold on average and fail for the patients for whom it matters
+most, as it did for stage III--IV breast cancer (Appendix~\ref{app:conformal}).
+
+Third, the groups in which error can be predicted, which MED3pa labels as Trust or Caution
+zones, should not be used that way without evidence that the model performs differently
+there.
+
+Fourth, the signal was spread across the slide (Section~\ref{sec:res_interp}), so no
+single highlighted tissue type should be read as the basis of a prediction.
+
+The pathologist review informed our reading of the tissue types and of the image features.
+We designed it as a qualitative check. The questionnaires stated the direction of each
+association, so the ratings were not blinded. G.S.-J. gave neutral ratings on items
+outside the reviewer's expertise, such as receptor status. This paper does not address
+whether an audited explanation changes a pathologist's judgement, which a reader study
+could test.
+
+\subsection{Limitations of Study 1}
+The limitations below are ordered by how much they could change the main findings.
+
+The size of the data is the main limit on what the audit could establish. The number of
+events, not the number of patients, bounds every result. Breast cancer has $139$ events
+among $1{,}060$ patients ($86.9\%$ censored), and bladder cancer $163$ among $379$. This
+size is typical of the TCGA cohorts from which many whole-slide survival models and their
+explanations come~\cite{chen2022pancancer,duran2025beyond,eijpe2026dimafx}. Every model
+audited here ranks patients only modestly well, about ten C-index points above chance. In
+breast cancer, the weights most likely reflect how many slides contain each tissue type
+rather than anything learned from the outcome, as the shuffled outcomes and the link with
+rarity discussed under check ``I'' show. This puts the breast cancer result most at risk.
+With more events, or a model that ranks patients better, what the model uses might agree
+with each tissue type's link with outcome, as it does in bladder cancer.
+
+The result of check ``I'' rests on correlations over only eight tissue types in bladder
+cancer and nine in breast cancer, so one tissue type changing rank can shift a correlation
+substantially. This puts at risk the difference between the two cancers. What the model
+uses agrees with each tissue type's link with outcome in bladder cancer (Spearman
+$\rho = +0.88$) but not in breast cancer ($-0.27$). With patients resampled, the $95\%$
+interval for the difference, $+0.02$ to $+1.45$, barely excludes zero. The difference
+should be read as a pattern that more patients need to confirm.
+
+Validation is internal, and no independent cohort was available. Every estimate is
+out-of-bag, so the reported C-indices are not inflated by reusing training patients.
+Runs that choose their training epoch on the out-of-bag patients are slightly optimistic,
+however (Appendix~\ref{app:epoch}). Internal validation puts the groups flagged by check
+``R'' most at risk, since they were found and evaluated within the same cohorts. It puts
+the result of check ``I'' less at risk, since the weights and the Shapley values come from
+the same trained models, although the difference between the two cancers has not been
+tested on new patients. Holding out whole hospitals is a partial substitute.
+
+CONCH assigned the tissue labels without being trained for this task (zero-shot), from a
+single text prompt and without a confidence threshold. Pathologists reviewed the labels
+qualitatively on only five slides per cancer, two pathologists in bladder cancer and one in
+breast cancer, and the breast cancer slides drew more errors. This puts at risk any reading
+of a tissue type's name as tumour biology, such as adipose in breast cancer. It puts less
+at risk the comparisons on which the central claims rest. A tissue type's weight, its
+share of what the model uses and its link with outcome are all computed over the same
+tiles, whatever those tiles contain. If the tiles labelled necrosis are really a mixture,
+the finding that the weight of necrosis matches what the model uses, but not its link with
+outcome, still holds for that mixture. The same is true of the agreement between impurity
+and permutation importance. Label errors do not by themselves create such a mismatch,
+although mixed tissue types overlap more with one another and so can stand in for one
+another more. We therefore report associations with tissue types as properties of the
+model's behaviour rather than as biological findings. The pathologists' questionnaires
+(supplementary material) are not a substitute for a confusion matrix, a count of correct
+and incorrect labels against a reference.
+
+Tiles were cut at each slide's native resolution, and their staining was not normalised.
+Staining varies between hospitals, and the hospital effect on the risk score described
+under check ``I'' (Section~\ref{sec:backbone}) may partly reflect it. This puts at risk
+which tissue types appear to matter when the evaluation patients come from the training
+hospitals, as in most of this paper. Part of their signal may come from staining or other
+differences between hospitals rather than from tissue. Magnification is an unlikely cause,
+since nearly all slides share one pixel size and adjusting for it barely changes the
+hospital effect (Appendix~\ref{app:magnification}). We therefore did not rerun the pipeline
+at a common magnification.
+
+The analyses were not specified in advance. The weights, the surrogate and the groups
+flagged by MED3pa were analysed first. The Shapley analysis, the test of the leading
+features against outcome and the other checks were added afterwards, to test what those
+first results suggested. The $p$-values of these later checks do not account for choices
+made after seeing the data, and they may overstate the evidence. The conclusions therefore
+need confirming on an independent cohort, with the analysis fixed beforehand.
+
+Some checks have limited resolution. Retraining runs of ten rounds resolve differences of
+about one C-index point, and they could not separate the effects of necrosis and adipose
+from each other. The main model was trained with a graph diffusion step, which mixes each
+tile's description with those of similar tiles, and evaluated without it. The main model
+itself was not re-scored with tissue types removed. The retrained models used instead rank
+the weights almost as it does (Appendix~\ref{app:twoversions}).
+
+Several choices were not varied. The progression-free interval was the only endpoint. One
+tile classifier (CONCH) and one feature extractor (UNI-2) were used. The clinical table was
+standardised, and its missing values imputed, over the whole cohort before resampling. The
+adaptation of MED3pa to censored data is exploratory rather than established. These are
+the choices most likely to affect the results. The other choices, and further limits of
+individual checks, are listed in Appendix~\ref{app:choices}.
+
+\paragraph{Further limitations and choices not varied}
+\label{app:choices}
+The planted outcomes are built from a linear signal in the average tile description of one
+tissue type, and how often each measure found the planted tissue type varied between
+repeats. They therefore show which measures can find a tissue type carrying a known signal
+under favourable conditions, not how often they would in general. Duplication between
+tissue types was measured on the model's input, and the attention across tissue types could
+in principle create duplication that the input lacks.
+
+Besides those listed above, the following choices were not varied. Only two architectures
+were audited. Only first-order image features were used, that is, summaries of the
+distribution of stain intensity in a tile. Intensity features that reached the 8-bit
+ceiling were kept in the importance analysis but excluded from the test against outcome.
+MED3pa groups were kept if they recurred in at least $5\%$ of runs, and sex was analysed
+only in bladder cancer. The calibration slope used for the Brier score is fitted on the
+same patients it is evaluated on, so the index of prediction accuracy, which compares the
+Brier score with that of the Kaplan-Meier curve, is optimistic.
+

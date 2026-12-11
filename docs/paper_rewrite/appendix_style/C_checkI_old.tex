@@ -1,0 +1,811 @@
+\section{Check ``I'' in detail}
+\label{app:checkI}
+
+\subsection{Methods}
+
+\subsubsection{Study 1}
+This check uses both versions of the model (Appendix~\ref{app:twoversions}): the
+fusion weights are summarised for the main model, and the comparisons with
+Shapley values use the retrained models and their own weights.
+The main model is trained over independent bootstrap
+rounds~\cite{kohavi1995study}, distributed across parallel jobs with
+disjoint random seeds. Rounds that stopped before their configured epoch count are excluded, because
+their weights are still close to the uniform initialisation. This leaves all
+$102$ BLCA rounds and $100$ of $106$ BRCA rounds (Appendix~\ref{app:training}). At each round, region
+weights $\{w_r\}$ (one per compartment) and cross-region attention
+matrices are recorded. Weights are averaged across rounds to yield
+$\bar{w}_r \pm \sigma_r$, summarising which compartments receive
+higher fusion weight. Because the weights sum to one, they are
+interpreted relative to the uniform value $1/R$ rather than as an
+absolute measure of tissue importance.
+
+\paragraph{Exact Shapley values over compartments}
+Region ablation (Appendix~\ref{app:ablation}) removes one compartment at a time
+and so measures only its unique contribution. To account for contributions
+shared between compartments we computed exact Shapley
+values~\cite{shapley1953value}, treating each of the $R$ compartments as a player
+and out-of-bag concordance as the payoff $v$. To score a coalition $S$, the subset of compartments kept, every compartment
+outside $S$ is removed as in the ablation: its embedding is set to zero before
+cross-region attention and again after the layer normalisation, and the remaining
+fusion weights are not rescaled to sum to one. With $R = 8$ or $9$ all $2^R$ coalitions are
+evaluated, so the values are exact rather than sampled. The empty coalition gives
+every patient the same risk and has concordance $0.5$. The Shapley value of
+compartment $r$ is
+\begin{equation}
+\phi_r = \sum_{S \subseteq N \setminus \{r\}}
+\frac{|S|!\,(R-|S|-1)!}{R!}\,\bigl[v(S \cup \{r\}) - v(S)\bigr],
+\end{equation}
+where $N$ is the set of all compartments, and the values sum to the full
+model's concordance minus $0.5$. In plain terms, a compartment's Shapley value is
+the concordance the model loses without it, averaged over every combination of
+the other compartments; it measures how much the model's discrimination depends
+on that compartment, which we call its outcome-based contribution. Because this
+payoff uses the outcome, we also computed, for every patient, exact Shapley values
+with that patient's risk score as the payoff, which uses no outcome; a
+compartment's mean share of the absolute per-patient attribution measures how
+much the model's output depends on it, which we call what the model uses.
+Comparing the weights with this share tests whether they are faithful to the
+model; comparing the share with the outcome-based value tests whether what the
+model uses carries outcome signal. We further computed the pairwise Shapley
+interaction index~\cite{grabisch1999axiomatic}, which is negative when two
+compartments substitute for each other and positive when they complement each
+other. In the main model, a compartment missing from a slide enters as a zero
+embedding, in training and in evaluation, and still takes part in cross-region
+attention as a key and value. Our removal additionally zeroes it after the layer
+normalisation, so removal only approximates how the model sees a slide that truly
+lacks the compartment. A further run therefore retrained the model with absent compartments masked out of cross-region attention and left out of the fusion sum, and removed compartments the same way, so that removal is exactly absence. In both runs the model was retrained over $20$ bootstrap rounds per cohort, with fusion
+weights, single-region deletions and Shapley values recorded on the same models;
+intervals, numerical checks and a rerun with the graph diffusion are described in
+Appendix~\ref{app:auditdetails}.
+
+\paragraph{Two controls on the fusion weights}
+To test whether the weight ordering is learned from the outcome at all, we
+shuffled outcomes across patients (keeping each patient's time and event
+together, with a new shuffle each round), retrained for $10$ rounds per cohort,
+and compared the mean weight vector with that of the real-outcome run. Because the Shapley runs select
+each round's epoch on the out-of-bag patients, the same $20$ rounds were also
+audited at the last epoch, which involves no selection.
+
+\paragraph{Retraining on subsets of compartments}
+Deletion and Shapley values remove a compartment from a model that was trained
+with it. The stricter test retrains without it~\cite{hooker2019benchmark}. We
+retrained the same architecture on chosen sets of compartments over $10$
+bootstrap rounds per set, with each round's out-of-bag patients shared with a
+full model trained in the same round, so every set is compared with the full
+model on the same patients. The sets were chosen in three ways. Some were fixed
+before these runs on the basis of the weight and ablation results
+(Section~\ref{sec:res_interp}; Appendix~\ref{app:ablation}):
+tumour, necrosis and adipose; every compartment except necrosis, and every
+compartment except adipose; and, as a control, the three compartments ranked
+lowest by Shapley value. Others were the top one to three compartments of each cohort's Shapley ranking
+(Table~\ref{tab:shapley}); because that ranking was computed on the same
+patients, these sets are optimistically chosen. A nested
+version removes this optimism: inside each round, compartments are ranked by exact
+Shapley value on a held-out $30\%$ of that round's in-bag patients, and the top
+one to three are then trained on the whole in-bag set, so the round's
+out-of-bag patients play no part in the choice. Concordance is compared at the
+last training epoch, which involves no epoch selection.
+
+\paragraph{Held-out hospitals}
+A compartment could appear important because it carries a site-specific
+technical signature. We repeated the Shapley analysis
+over $20$ rounds per cohort in which whole source sites were held out. In each
+round, sites were drawn at random until the held-out patients made up at least
+$20\%$ of the cohort with at least $20$ events, a median of $86$ patients in
+BLCA and $252$ in BRCA; the model was trained on every patient of the remaining
+sites and Shapley values were computed on the held-out sites only.
+
+\paragraph{A standard attention model}
+To test whether the findings depend on our architecture, we applied the same
+checks to gated attention-based multiple-instance learning
+(ABMIL)~\cite{ilse2018attention}, trained on the same UNI-2 tile features,
+patients and out-of-bag splits for $10$ rounds per cohort, with the Cox partial
+likelihood for $20$ epochs and each bag subsampled to at most $4{,}096$ tiles
+during training only. ABMIL has no compartment weight. What it offers instead
+is attention, and we take each compartment's share of a slide's attention,
+averaged over patients, as the analogue of the fusion weight, since it is what an attention heatmap displays.
+Because a share summed over a compartment grows with its area, a second run also
+recorded attention per unit of tissue: each compartment's attention share divided
+by its share of the slide's tiles, renormalised per patient and averaged over the
+patients who have the compartment. Removing a compartment means dropping its tiles from the bag, and every
+coalition is scored exactly (Appendix~\ref{app:auditdetails}).
+The explainability and reliability checks use ABMIL's held-out risk scores from
+the final training epoch, as for our model (Appendix~\ref{app:abmiler}).
+
+\paragraph{Outcomes with a known signal in one compartment}
+On real outcomes the compartment a model should rely on is unknown, so a
+disagreement between two measures does not say which is right. We therefore
+replaced the outcome with a semi-synthetic one driven by a single chosen
+compartment. For each patient the true risk is proportional to the projection
+of the mean UNI-2 embedding of that compartment's tiles onto a fixed random
+direction, standardised over patients and set to zero where the compartment is
+absent. Event times are exponential in that risk, censoring times are uniform
+with the censored fraction matched to the real cohort, and the effect size is
+set so that the true risk reaches a concordance of $0.75$
+(Appendix~\ref{app:planted}). Slides, compartments
+and patients are unchanged; only the labels are synthetic. We planted necrosis,
+the compartment the weights rank highest, and one they rank low, lamina propria
+in BLCA and fibrous stroma in BRCA, trained both models on each outcome for $10$
+rounds, and recorded where each measure ranked the planted compartment. The experiment was run twice, with the same random draws assigned to patients in
+different orders (Appendix~\ref{app:planted}), the second
+time also recording two gradient-based attributions, gradient times
+input~\cite{shrikumar2017learning} and integrated
+gradients~\cite{sundararajan2017axiomatic} (Appendix~\ref{app:auditdetails}).
+
+\paragraph{Shapley, ABMIL and planted-outcome details}
+\label{app:auditdetails}
+\paragraph{Shapley values}
+The model was retrained over $20$
+bootstrap rounds per cohort, and fusion
+weights, single-region deletions and Shapley values were all recorded on the
+same models, averaged over rounds with $95\%$ intervals of mean $\pm 1.96$
+standard errors over rounds. Such intervals describe how reproducible the
+average is across retrained models on these patients, not uncertainty for new
+patients, and they narrow as rounds are added; we therefore read them as
+reproducibility statements. The agreement between weights and Shapley values
+over the eight or nine compartments is tested with exact permutation $p$-values,
+and its stability by resampling rounds.
+Two checks held on every round: the values summed to the full-model concordance
+minus $0.5$ to within $10^{-16}$, and risk scores computed from cached region
+embeddings matched the full model to within $4 \times 10^{-6}$. A second run of
+$20$ rounds per cohort repeated the analysis with the graph diffusion applied in training and evaluation, at batch size $8$ for memory.
+
+\paragraph{Patient-level bootstrap}
+To see how the correlations would vary with a different sample of patients, we
+resampled patients with replacement $1{,}000$ times per cohort. In each
+replicate, every round kept the resampled patients who were out-of-bag in it,
+counted as often as they were drawn; the concordance of every coalition, the
+exact Shapley values and the per-patient shares were recomputed from the stored
+risk scores, without retraining, and averaged over rounds as before. The fusion
+weights are model parameters and do not change. With every patient counted once,
+the procedure reproduces the reported values exactly. Table~\ref{tab:patboot}
+gives the results. Resampling adds noise to each compartment's mean Shapley
+value, which pulls the medians of correlations with Shapley values toward zero.
+
+\begin{table}[H]
+\centering
+\caption{Patient-level bootstrap of the correlations across compartments
+($1{,}000$ replicates per cohort): the value reported in the text, the median over
+replicates and the $95\%$ percentile interval.}
+\label{tab:patboot}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llccc}
+\hline
+\textbf{Cohort} & \textbf{Correlation} & \textbf{Reported} & \textbf{Median} & \textbf{95\% interval} \\
+\hline
+BLCA & Weight vs outcome-based Shapley & $+0.81$ & $+0.64$ & $+0.17$ to $+0.90$ \\
+ & Model use vs outcome-based Shapley & $+0.88$ & $+0.69$ & $+0.12$ to $+0.95$ \\
+ & Weight vs model use & $+0.95$ & $+0.95$ & $+0.90$ to $+0.98$ \\
+\hline
+BRCA & Weight vs outcome-based Shapley & $-0.60$ & $-0.40$ & $-0.78$ to $+0.20$ \\
+ & Model use vs outcome-based Shapley & $-0.27$ & $-0.13$ & $-0.67$ to $+0.48$ \\
+ & Weight vs model use & $+0.73$ & $+0.73$ & $+0.60$ to $+0.82$ \\
+\hline
+\multicolumn{2}{l}{BLCA $-$ BRCA, model use vs outcome-based Shapley} & $+1.15$ & $+0.79$ & $+0.02$ to $+1.45$ \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{ABMIL}
+Removing a compartment means dropping its tiles
+from the bag. Because each tile's attention logit depends only on that tile,
+the pooled embedding of any coalition follows from per-compartment sums, so all
+$2^R$ coalitions are scored exactly, and the full coalition reproduced the
+trained model to within $4 \times 10^{-6}$. Besides the cohort-level Shapley value,
+with out-of-bag concordance as the payoff, we compute a per-patient Shapley value
+with the patient's own risk score as the payoff, and compare each patient's
+attention shares with that patient's share of the absolute attribution.
+
+\paragraph{Planted outcomes}
+The
+experiment was run twice, with the same random draws assigned to patients in
+different orders (Appendix~\ref{app:planted}). The second run
+also recorded two gradient-based attributions per compartment, gradient times
+input~\cite{shrikumar2017learning} and integrated
+gradients~\cite{sundararajan2017axiomatic}: for our model at the compartment
+embeddings, with the cohort-average embedding as the integrated-gradients
+baseline because the layer normalisation that follows makes a zero baseline
+degenerate, and for ABMIL at the tile features, summed over each compartment.
+
+\paragraph{Semi-synthetic outcomes}
+\label{app:planted}
+For the planted compartment $c$, let $m_i$ be the mean UNI-2 embedding of patient
+$i$'s tiles in $c$, and $u$ a fixed random unit vector (seed $7$, the same in
+both runs). The score $z_i$ is the projection $m_i^\top u$, standardised over the
+patients who have $c$, and $z_i = 0$ for those who do not. Event times are
+$T_i = \varepsilon_i \exp(-\beta z_i)$ with $\varepsilon_i$ standard exponential,
+a constant baseline hazard. Censoring times are $C_i = U_i\, c_{\max}$ with $U_i$
+uniform on $[0, 1]$, and $c_{\max}$ is found by bisection so that the censored
+fraction equals the real cohort's. The effect size $\beta$ is found by bisection
+so that $\beta z$ reaches a concordance of $0.75$ on the resulting outcome, and
+times are rescaled so that the median observed time matches the real cohort's.
+The random draws $\varepsilon$ and $U$ are fixed for a given seed, so the outcome
+is the same across rounds; the two runs differ because they assigned the draws
+to patients in different orders.
+
+\subsection{Results of Study 1}
+\label{app:results}
+
+\subsubsection{The weights}
+\label{sec:res_interp}
+We ask whether the learned weight of a compartment says how much the model relies
+on it, and whether that tissue carries outcome signal.
+The weight summaries below describe the main model; the Shapley comparisons use
+the retrained models and their own weights, which rank the compartments almost as
+the main model does (Appendix~\ref{app:twoversions}).
+Figure~\ref{fig:zoom_interp} summarises how the check works and what it found.
+
+
+
+ Table~\ref{tab:weights} (Appendix~\ref{app:weights}) reports the weights. They are close to uniform in
+both cohorts: they span $1.61$ percentage points around $1/8$ ($12.5\%$) in BLCA
+and $2.15$ around $1/9$ ($11.1\%$) in BRCA, and no region is more than $1.34$
+points from uniform. Necrosis carries the highest weight in both
+(Fig.~\ref{fig:wsi_highlights}, Appendix~\ref{app:weights}). Across every round and epoch the learned logits $a_r$ stayed between $0.82$ and
+$1.14$ in BLCA and between $0.76$ and $1.23$ in BRCA, a tight band around their
+initialisation far above the $\varepsilon$ floor, and none was negative; the
+sum-to-one normalisation compresses that band further.
+
+The ordering is reproducible. As a null, we shuffled region labels independently within each round, which keeps
+each round's spread but removes any consistency across rounds. Over $20{,}000$
+permutations the null spread of the mean weight vector was $0.24$ (BLCA) and
+$0.25$ (BRCA) percentage points ($95$th percentiles $0.36$ and $0.37$), against the observed
+$1.61$ and $2.15$ ($p < 10^{-4}$ in both). Bootstrap
+confidence intervals on the mean weight exclude $1/R$ for seven of eight BLCA
+regions and eight of nine BRCA regions. Necrosis is among the two
+highest-weighted compartments in $77$ of $102$ BLCA rounds and $91$ of $100$ BRCA
+rounds, while fibrous desmoplastic stroma never enters the top two in any BRCA
+round. The spread depends on the checkpoint: averaging the epoch
+with the highest out-of-bag concordance instead of the final one gives spreads of
+$1.14$ (BLCA) and $1.32$ (BRCA) points, with the same ordering and necrosis highest under both.
+In the cross-region attention matrix, necrosis receives the highest attention
+from all source compartments in BLCA (row maxima $0.154$--$0.183$); in BRCA, DCIS and necrosis receive the highest.
+
+\paragraph{Fusion weights over all rounds}
+\label{app:weights}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{Figures/combined_panel}
+\caption{Representative slides from TCGA-BLCA (top) and TCGA-BRCA (bottom).
+Coloured overlays show where the two highest-weighted compartments fall on each
+slide: red, necrosis; blue, invasive urothelial carcinoma (UC; BLCA) or DCIS
+(BRCA). Because the fusion weights are global, the overlays are not a
+patient-specific attribution, and under bootstrap evaluation necrosis contributes
+little in either cohort (Section~\ref{sec:res_interp}), so the highest weight is
+not the largest outcome-based contribution.}
+\label{fig:wsi_highlights}
+\end{figure}
+
+Table~\ref{tab:weights} gives the fusion weights over all completed rounds, the
+run on which the permutation test of Section~\ref{sec:res_interp} is based.
+
+\begin{table}[H]
+\centering
+\caption{Region-fusion weights for TCGA-BLCA (left) and TCGA-BRCA
+(right), expressed as percentage contribution to the patient embedding
+(mean $\pm$ SD across bootstrap rounds; values sum to 100\%). Each round is
+represented by its final epoch, over $102$ BLCA and $100$ BRCA completed
+rounds. $^{\dagger}$~marks the one region per cohort whose bootstrap $95\%$
+confidence interval on the mean includes the uniform value $1/R$; all others
+exclude it. The standard error of each mean is about $0.05$ percentage points.}
+\label{tab:weights}
+\small
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\textbf{TCGA-BLCA}\\[4pt]
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lc}
+\hline
+\textbf{Region} & \textbf{Weight (\%)} \\
+\hline
+Necrosis                  & $13.44 \pm 0.55$ \\
+Invasive UC (tumour)      & $13.28 \pm 0.48$ \\
+Inflammatory infiltrates  & $12.66 \pm 0.61$ \\
+Perivesical adipose       & $12.40 \pm 0.57^{\dagger}$ \\
+Normal urothelium         & $12.36 \pm 0.55$ \\
+Muscularis propria        & $12.06 \pm 0.55$ \\
+Lamina propria            & $11.96 \pm 0.63$ \\
+Blood vessels             & $11.83 \pm 0.60$ \\
+\hline
+\end{tabular}%
+}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\textbf{TCGA-BRCA}\\[4pt]
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lc}
+\hline
+\textbf{Region} & \textbf{Weight (\%)} \\
+\hline
+Necrosis / haemorrhage    & $12.45 \pm 0.56$ \\
+DCIS                      & $11.65 \pm 0.42$ \\
+TILs                      & $11.43 \pm 0.50$ \\
+Muscle tissue             & $11.02 \pm 0.57^{\dagger}$ \\
+Invasive BC (tumour)      & $11.00 \pm 0.53$ \\
+Normal glands (TDLU)      & $10.92 \pm 0.56$ \\
+Adipose tissue            & $10.66 \pm 0.52$ \\
+Blood vessels             & $10.56 \pm 0.51$ \\
+Fibrous stroma            & $10.31 \pm 0.51$ \\
+\hline
+\end{tabular}%
+}
+\end{minipage}
+\end{table}
+
+\subsubsection{Exact Shapley values}
+With eight or nine compartments every coalition can be evaluated, $256$ in BLCA
+and $512$ in BRCA, so each compartment's Shapley value can be computed exactly
+(Appendix~\ref{app:checkI}). Deleting one compartment at a time from a
+trained model gives small effects (Appendix~\ref{app:ablation}; $1$ pp, a
+percentage point, is a change of $0.01$ in concordance). Unlike such deletion, the Shapley value averages
+a compartment's contribution over every combination of the others, and here the
+fusion weights, deletions and Shapley values all come from the same $20$
+retrained models per cohort. Table~\ref{tab:shapley} and Fig.~\ref{fig:weight_vs_shapley} give the result.
+
+In BLCA the weight ranking agrees with the outcome-based Shapley ranking,
+Spearman $\rho = +0.81$ (exact permutation $p = 0.022$; $95\%$ interval from
+resampling rounds $0.38$ to $0.91$). Invasive urothelial carcinoma, highest-weighted in these rounds, also has the
+largest Shapley value, followed by perivesical adipose. In BRCA it does not: $\rho = -0.60$ ($p = 0.10$ across the nine
+compartments; interval over resampled rounds $-0.68$ to $-0.07$). The difference
+in $\rho$ between the cohorts is $+1.41$ (interval $+0.65$ to $+1.48$, resampling
+rounds within each cohort). Resampling patients instead of rounds
+(Appendix~\ref{app:auditdetails}) gives wider intervals in each cohort, $+0.17$
+to $+0.90$ in BLCA and $-0.78$ to $+0.20$ in BRCA, so the BRCA correlation
+cannot be told from zero. In BRCA the two largest Shapley values belong to adipose and muscle, which tie for sixth
+by weight. Under these bootstrap splits, necrosis is the clearest mismatch in both cohorts:
+it is second-highest by weight in BLCA and highest in BRCA, yet ranks fifth of
+eight by Shapley value in BLCA and eighth of nine in BRCA
+(Table~\ref{tab:shapley}); on held-out hospitals this changes (below). Shapley values and the concordance lost on deletion agree closely in both cohorts ($\rho = +1.00$ and $+0.87$). In BRCA the weights also track rarity. Across compartments, weight
+and the fraction of slides with at least ten tiles of the compartment correlate
+at $\rho = -0.71$ ($p = 0.03$): the rarest compartments, necrosis among them, carry
+the highest weights. In BLCA the
+same correlation is weak ($-0.35$, $p = 0.39$).
+
+The weights agree with what the model uses (each compartment's share of the
+per-patient attribution of the risk score, a payoff that involves no outcome) at $\rho = +0.95$ ($p = 0.001$) in BLCA and $+0.73$
+($p = 0.031$) in BRCA, and between $+0.60$ and $+0.92$ with the diffusion, with
+masked removal and on held-out hospitals. What the model uses agrees with the
+outcome-based Shapley value at $\rho = +0.88$ ($p = 0.007$) in
+BLCA and $-0.27$ ($p = 0.49$) in BRCA, and between $+0.50$ and $+0.74$ in BLCA
+against $-0.18$ to $-0.12$ in BRCA in the other three runs. With patients
+resampled, the $95\%$ intervals are $+0.12$ to $+0.95$ in BLCA and $-0.67$ to
+$+0.48$ in BRCA, and the difference between the cohorts, $+1.15$, has an
+interval of $+0.02$ to $+1.45$, which only just excludes zero. In BRCA the model's
+output depends most on DCIS ($18.2\%$ of the attribution) and necrosis
+($12.6\%$), the two highest-weighted compartments, while adipose and muscle,
+which carry the most concordance, receive $9.7\%$ and $10.5\%$
+(Table~\ref{tab:shapley}).
+
+The retrained models also show which effects of the separate ablation run
+(Appendix~\ref{app:ablation}) reproduce. Invasive
+carcinoma, adipose and inflammatory infiltrates in BLCA, and adipose and muscle
+in BRCA, again lose concordance when deleted. DCIS in BRCA, which that run
+placed third ($-0.58$ pp), does not ($-0.02$ pp).
+
+Compartments substitute for one another. No pairwise Shapley interaction is
+positive with an interval excluding zero, while $26$ of $28$ BLCA pairs and $32$
+of $36$ BRCA pairs are negative with one. The strongest are adipose with
+invasive carcinoma in BLCA ($-1.44$ pp) and adipose with muscle in BRCA
+($-1.72$ pp). A single compartment on its own recovers between $2.7$ and $8.6$
+of the $10.3$ concordance points the full BLCA model gains over chance, and
+between $3.1$ and $9.7$ of $11.3$ in BRCA.
+
+With the graph diffusion applied in training and evaluation, with removed
+compartments masked out of attention and at the last epoch, the agreement between
+weights and outcome-based Shapley values keeps its direction in both cohorts
+(Appendix~\ref{app:robust}). On shuffled outcomes the model reaches a concordance of $0.53$ (BLCA) and
+$0.52$ (BRCA). In BRCA it still orders its weights much as on the real outcome
+($\rho = +0.80$, $p = 0.010$), with a spread of $1.26$ percentage points against
+$1.03$ in the real-outcome Shapley run. In BLCA the shuffled ordering agrees less
+($\rho = +0.55$, $p = 0.16$) and is flatter (spread $0.71$ against $0.87$).
+
+In BRCA, three observations point the same way. The weights barely move from
+their starting values (logits between $0.76$ and $1.23$), they are highest for
+the rarest compartments, and they keep much the same order when the outcome is
+shuffled. Together, these suggest that the BRCA weights mostly reflect how many
+slides contain each compartment, not anything the model learned from outcome. In
+BLCA the weights also stay near their starting values, but the link with rarity
+is weak and the shuffled ordering agrees less, so this explanation fits less well.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Figures/fig_weight_vs_shapley}
+\caption{Region fusion weight against exact Shapley value, one point per tissue
+compartment, for \textbf{(a)} TCGA-BLCA and \textbf{(b)} TCGA-BRCA, from the same
+$20$ retrained models per cohort. Vertical bars give the $95\%$ interval over
+rounds; filled markers indicate compartments whose interval excludes zero. The
+dashed vertical line marks the uniform weight $1/R$. If the weights tracked
+outcome-based contribution, points would rise from left to right. They do in BLCA (Spearman $\rho = +0.81$), and not in BRCA ($\rho = -0.60$), where the two highest-weighted compartments, necrosis and DCIS, are
+among those contributing least.}
+\label{fig:weight_vs_shapley}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Fusion weight, exact Shapley value and single-region deletion for each
+compartment, from the same $20$ retrained models per cohort. The Shapley value
+uses out-of-bag concordance as the payoff and the values sum to the baseline
+concordance minus $0.5$; deletion is the change in concordance when the
+compartment alone is removed, negative when it matters. Values are in
+percentage points with $95\%$ intervals over rounds. Rows are ordered by
+weight. Because these models are retrained, weights and baselines differ
+slightly from Table~\ref{tab:weights} and from the ablation run of
+Appendix~\ref{app:ablation}. UC, urothelial carcinoma; BC, breast carcinoma. Model use is each compartment's mean share, in percent, of the absolute per-patient Shapley attribution of the risk score, a payoff that uses no outcome.}
+\label{tab:shapley}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\hline
+\textbf{Region} & \textbf{Weight (\%)} & \textbf{Shapley (pp)} &
+\textbf{Deletion (pp)} & \textbf{Model use (\%)} \\
+\hline
+\multicolumn{5}{l}{\textbf{TCGA-BLCA} (baseline concordance $0.603$)} \\
+\hline
+Invasive UC (tumour) & $12.98$ & $+2.99$ [$+2.4$, $+3.6$] & $-1.32$ [$-1.7$, $-0.9$] & $14.7$ [$13.3$, $16.0$] \\
+Necrosis & $12.81$ & $+0.94$ [$+0.1$, $+1.7$] & $-0.21$ [$-0.7$, $+0.3$] & $13.5$ [$11.7$, $15.4$] \\
+Inflammatory infiltrates & $12.62$ & $+1.55$ [$+1.0$, $+2.1$] & $-0.51$ [$-0.9$, $-0.1$] & $13.9$ [$12.2$, $15.5$] \\
+Perivesical adipose & $12.55$ & $+2.12$ [$+1.4$, $+2.8$] & $-0.75$ [$-1.2$, $-0.3$] & $12.8$ [$12.0$, $13.7$] \\
+Normal urothelium & $12.33$ & $+1.38$ [$+0.7$, $+2.1$] & $-0.26$ [$-0.6$, $+0.1$] & $12.5$ [$11.0$, $14.0$] \\
+Muscularis propria & $12.32$ & $+0.53$ [$0.0$, $+1.1$] & $+0.09$ [$-0.2$, $+0.4$] & $10.6$ [$9.4$, $11.8$] \\
+Lamina propria & $12.28$ & $+0.82$ [$+0.4$, $+1.3$] & $-0.10$ [$-0.4$, $+0.2$] & $11.8$ [$10.6$, $12.9$] \\
+Blood vessels & $12.11$ & $-0.06$ [$-0.6$, $+0.5$] & $+0.35$ [$+0.1$, $+0.6$] & $10.2$ [$8.7$, $11.8$] \\
+\hline
+\multicolumn{5}{l}{\textbf{TCGA-BRCA} (baseline concordance $0.613$)} \\
+\hline
+Necrosis / haemorrhage & $11.74$ & $+0.66$ [$-0.1$, $+1.4$] & $-0.28$ [$-0.7$, $+0.1$] & $12.6$ [$11.5$, $13.7$] \\
+DCIS & $11.48$ & $+0.69$ [$-0.3$, $+1.6$] & $-0.02$ [$-0.6$, $+0.5$] & $18.2$ [$14.9$, $21.5$] \\
+TILs & $11.31$ & $+1.59$ [$+0.9$, $+2.3$] & $-0.32$ [$-0.7$, $+0.1$] & $10.4$ [$9.0$, $11.9$] \\
+Normal glands (TDLU) & $11.11$ & $-0.12$ [$-0.6$, $+0.3$] & $+0.36$ [$+0.1$, $+0.6$] & $9.9$ [$8.6$, $11.2$] \\
+Invasive BC (tumour) & $11.00$ & $+1.15$ [$+0.7$, $+1.6$] & $-0.15$ [$-0.4$, $+0.1$] & $9.5$ [$8.5$, $10.6$] \\
+Muscle tissue & $10.93$ & $+2.20$ [$+1.6$, $+2.8$] & $-0.56$ [$-0.9$, $-0.3$] & $10.5$ [$8.5$, $12.5$] \\
+Adipose tissue & $10.93$ & $+2.44$ [$+1.9$, $+3.0$] & $-0.72$ [$-1.0$, $-0.4$] & $9.7$ [$8.6$, $10.7$] \\
+Fibrous stroma & $10.78$ & $+1.01$ [$+0.4$, $+1.6$] & $-0.15$ [$-0.4$, $+0.1$] & $9.4$ [$8.0$, $10.9$] \\
+Blood vessels & $10.72$ & $+1.66$ [$+1.1$, $+2.2$] & $-0.29$ [$-0.5$, $-0.1$] & $9.8$ [$7.9$, $11.7$] \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\subsubsection{Robustness of the weight--Shapley comparison}
+\label{app:robust}
+Three robustness checks leave the comparison of Section~\ref{sec:res_interp}
+unchanged in direction; all $p$-values are exact permutation values. With the graph diffusion
+applied in training and evaluation, the Shapley ranking of compartments is the same in BLCA
+(Spearman $\rho = +1.00$ with the run without it) and close in BRCA
+($\rho = +0.87$). The agreement between weights and outcome-based Shapley values is $+0.74$
+($p = 0.046$) in BLCA and $-0.60$ ($p = 0.10$) in BRCA, against $+0.81$ and
+$-0.60$ without the diffusion, and necrosis again carries the highest weight in
+both cohorts while contributing little: $+0.73$ pp in BLCA and $+0.01$ pp in BRCA. With absent and removed
+compartments masked out of cross-region attention, the agreement between weights
+and outcome-based Shapley values is $+0.81$ ($p = 0.022$) in BLCA and $-0.37$ ($p = 0.33$) in
+BRCA, and necrosis again ranks second and first by weight but fifth of eight and
+seventh of nine by Shapley value. Audited at the last epoch, with no epoch
+selection, the agreement is $+0.64$ ($p = 0.10$) and $-0.35$ ($p = 0.36$), weaker
+but in the same directions.
+
+\subsubsection{Single-region ablation}
+\label{app:ablation}
+Whether differences of this size are functionally meaningful is a question the
+weights cannot answer about themselves, so we ablated each region directly. Over
+20 bootstrap rounds per cohort, region $r$'s embedding is zeroed after
+per-region processing and \emph{before} cross-region self-attention, and the
+change in out-of-bag concordance is recorded. The region is removed from a model
+trained with it, a deletion test rather than the stricter remove-and-retrain
+test~\cite{hooker2019benchmark} of Appendix~\ref{app:subsets}; evaluating a model on an input it
+never saw in training would, if anything, inflate the deltas. Results are
+unchanged whether the remaining fusion weights are renormalised or left as they
+are.
+
+Ablation deltas are small but not uniformly so, and three regions in each cohort
+have a $95\%$ confidence interval excluding zero. In BLCA these are perivesical
+adipose ($-0.98$ percentage points, pp), invasive urothelial carcinoma
+($-0.96$ pp) and
+inflammatory infiltrates ($-0.44$ pp), against a baseline concordance of
+$0.605$. In BRCA they are adipose ($-0.94$ pp), muscle ($-0.67$ pp) and DCIS
+($-0.58$ pp), against a baseline of $0.619$. The remaining regions are
+indistinguishable from zero, and blood vessels in BLCA and necrosis in BRCA
+have positive point estimates, meaning removal slightly improved concordance.
+These intervals are not corrected across the $17$ compartments, and the DCIS
+effect, which did not reproduce in the retrained models of Table~\ref{tab:shapley}, is a reminder of
+that.
+
+How far this ordering matches the fusion weights differs between the cohorts.
+Fig.~\ref{fig:weight_vs_ablation} plots the two against each other. If the
+weights tracked outcome-based contribution, regions with higher weight would lose more
+concordance when removed, giving a decreasing trend and a negative rank
+correlation between weight and ablation change. In BLCA the point estimate is in
+that direction, Spearman $\rho = -0.69$, though not significant ($p = 0.06$): the
+regions weighted more heavily mostly cost more to remove. In BRCA there is no association, $\rho = +0.03$
+($p = 0.93$).
+
+One region departs from its weight in both cohorts, at least under these
+mixed-hospital splits. Necrosis carries the highest fusion weight in both,
+reproducibly so, yet ablating it changes
+concordance by $-0.11$ pp in BLCA and $+0.35$ pp in BRCA, neither
+distinguishable from zero. Adipose, fourth of eight by weight in BLCA and
+seventh of nine in BRCA, produces the largest ablation effect in both, although
+in BLCA it is effectively tied with invasive urothelial carcinoma. Adipose also
+leads the surrogate importance under impurity and under permutation.
+
+Two limits of this comparison motivate the Shapley analysis of Section~\ref{sec:res_interp}. The weights
+come from the main bootstrap run and the ablation from a separate one, and
+deleting one region at a time ignores how compartments substitute for one
+another.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Figures/fig_weight_vs_ablation}
+\caption{Region fusion weight against the change in out-of-bag concordance when
+that region is ablated, one point per tissue compartment, for \textbf{(a)}
+TCGA-BLCA and \textbf{(b)} TCGA-BRCA. Vertical bars give the bootstrap $95\%$
+confidence interval of the ablation effect over 20 rounds. Filled markers
+indicate regions whose interval excludes zero; hollow markers those whose does
+not. The dashed vertical line marks the uniform weight $1/R$ and the horizontal
+line marks no ablation effect. If the fusion weight tracked outcome-based
+contribution, points would fall on a decreasing trend from upper left to lower
+right. In BLCA they broadly do, with necrosis the clear exception: it carries
+the highest weight in both cohorts while its ablation effect is
+indistinguishable from zero. In BRCA there is no trend, and adipose, low-ranked
+by weight, produces the largest effect.}
+\label{fig:weight_vs_ablation}
+\end{figure}
+
+Ablation measures each region's unique contribution, so information duplicated
+across compartments would be invisible to it. We tested this by mean-pooling the
+tile embeddings of each compartment and asking how much of one compartment is
+predictable from the others, after removing between-site differences. Necrosis
+is the least redundant of the eight BLCA compartments (out-of-fold
+$R^2 = 0.54$) and the second least of the nine in BRCA ($0.52$), yet removing it
+costs nothing measurable; adipose is far more redundant ($0.81$ and $0.85$), so
+the ablation understates its contribution, and it is still among the two largest
+effects in both cohorts. Where duplication operates it therefore works against
+the gap we report rather than producing it. A permutation null over patient
+identity sits at $0.00$ for every compartment in both cohorts. These figures use
+the $362$ and $673$ patients for whom every compartment clears a ten-tile
+minimum, so the BRCA subset is conditioned on necrosis being present.
+
+\subsubsection{Retraining on subsets of compartments}
+\label{app:subsets}
+Within the resolution of these runs most compartments are not needed. A model
+kept to tumour, necrosis and adipose, a set fixed before these runs but informed
+by earlier results on the same patients, comes within $0.32$ points of the full
+model in BLCA and $0.09$ in BRCA, while the three compartments ranked lowest by
+Shapley value lose $2.45$ and $1.35$ points, both with intervals excluding zero.
+How the compartments are chosen matters. Taken from the cohort's own Shapley
+ranking, which was computed on the evaluation patients, a single compartment
+appears to match the full model in BLCA and to beat it by $2.36$ points in BRCA.
+Chosen inside each round without them, one compartment is clearly worse in BLCA
+($-3.74$ points) and probably worse in BRCA ($-1.99$, interval $-4.13$ to
+$+0.15$), two lose $1.17$ and $0.60$ points, and three come within one point in
+both cohorts ($-0.79$ and $-0.33$, intervals including zero). The nested ranking
+is unstable from round to round, as an inner hold-out of about $25$ events would
+make it: the first-ranked compartment was invasive carcinoma or inflammatory
+infiltrates in three BLCA rounds each, and muscle or DCIS in three BRCA rounds
+each. Three compartments therefore showed no detectable loss against the full
+tissue map, with losses of up to about two points not excluded, and no single
+compartment did. The signal is also spread out: even the three lowest-ranked
+compartments keep most of the full model's gain over chance, which points to a
+slide-level component that many compartments can carry. Retraining without
+necrosis and without adipose gives effects that cannot be told apart ($-0.33$
+points in BLCA, interval $-1.19$ to $+0.53$; $+0.26$ in BRCA, $-1.03$ to
+$+1.55$).
+
+\begin{table}[H]
+\centering
+\caption{Change in out-of-bag concordance, in percentage points, when the
+model is retrained on a subset of compartments, against a full model trained in
+the same rounds on the same patients (BLCA $0.605$, BRCA $0.588$ for the fixed
+sets; $0.606$ and $0.588$ for the nested runs, lower in BRCA than elsewhere in the paper
+because no epoch is selected and the schedule is shorter, $15$ epochs without
+the diffusion step). Values are means over rounds at
+the last training epoch with $95\%$ intervals over rounds; negative means the
+subset is worse. In BLCA the top one to three by Shapley value are invasive
+carcinoma, adipose and inflammatory infiltrates; in BRCA, adipose, muscle and
+blood vessels. Nested sets are chosen inside each round from an inner hold-out
+of the training patients, so they differ between rounds.}
+\label{tab:subsets}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcc}
+\hline
+\textbf{Compartments kept} & \textbf{BLCA} & \textbf{BRCA} \\
+\hline
+\multicolumn{3}{l}{\textit{Fixed before these runs, informed by earlier results}} \\
+Tumour, necrosis and adipose & $-0.32$ [$-1.18$, $+0.54$] & $+0.09$ [$-1.89$, $+2.07$] \\
+Three lowest-ranked compartments & $-2.45$ [$-3.05$, $-1.86$] & $-1.35$ [$-2.62$, $-0.07$] \\
+All except necrosis & $-0.80$ [$-1.70$, $+0.11$] & $-0.39$ [$-1.02$, $+0.24$] \\
+All except adipose & $-0.41$ [$-0.76$, $-0.06$] & $-0.51$ [$-1.40$, $+0.38$] \\
+\multicolumn{3}{l}{\textit{Chosen inside each round, without the evaluation patients}} \\
+Top one & $-3.74$ [$-5.22$, $-2.25$] & $-1.99$ [$-4.13$, $+0.15$] \\
+Top two & $-1.17$ [$-1.75$, $-0.59$] & $-0.60$ [$-1.65$, $+0.46$] \\
+Top three & $-0.79$ [$-1.88$, $+0.29$] & $-0.33$ [$-1.98$, $+1.32$] \\
+\multicolumn{3}{l}{\textit{Chosen from the cohort's own Shapley ranking (optimistic)}} \\
+Top one & $-1.34$ [$-3.12$, $+0.44$] & $+2.36$ [$+0.89$, $+3.83$] \\
+Top two & $-0.10$ [$-1.28$, $+1.09$] & $+1.31$ [$-0.70$, $+3.32$] \\
+Top three & $-0.38$ [$-1.28$, $+0.53$] & $+0.87$ [$-1.00$, $+2.73$] \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\subsubsection{Hospitals the model never saw}
+With whole source sites held out, the leading compartments are largely the
+same. Invasive carcinoma ranks first in BLCA ($+3.26$ pp), adipose and muscle
+first and second in BRCA ($+3.78$ and $+2.73$ pp), and the agreement between
+weights and Shapley values is again cohort-dependent: $+0.76$ (exact $p = 0.037$)
+in BLCA and $+0.03$ ($p = 0.95$) in BRCA, a difference of $+0.73$ (interval $+0.09$
+to $+0.96$). Concordance on the held-out hospitals is
+$0.626$ in BLCA and $0.621$ in BRCA, no lower than under bootstrap splits, in
+which each model sees fewer distinct patients. One compartment moves. Necrosis contributes little when evaluation patients come from the training
+hospitals, but on hospitals the model never saw it ranks second in BLCA
+($+2.74$ pp, interval $+2.0$ to $+3.5$) and third in BRCA ($+2.08$ pp, $+1.3$ to
+$+2.8$). Overall, the held-out-hospital Shapley ranking agrees with the bootstrap
+ranking at $\rho = +0.57$ (BLCA) and $+0.73$ (BRCA).
+
+\subsubsection{A standard attention model}
+ABMIL reaches a concordance of $0.608$ in BLCA and $0.626$ in BRCA, close to our
+model, and its outcome-based Shapley values put the same two compartments first:
+invasive carcinoma and
+adipose in BLCA ($+3.11$ and $+1.47$ pp) and adipose and muscle in BRCA
+($+2.79$ and $+2.20$ pp). Its attention identifies the leading compartment in BLCA, only narrowly in BRCA,
+and not the ones below it. In BLCA, invasive carcinoma receives $47\%$ of the
+attention and has the largest Shapley value, but adipose receives $6\%$ while
+ranking second, and blood vessels receive $14\%$ although removing them slightly
+improves concordance ($+0.27$ pp, interval $+0.1$ to $+0.5$). In BRCA, normal
+glands receive $21\%$ of the attention, as much as adipose ($22\%$), yet rank
+seventh of nine by Shapley value. Across compartments, attention share agrees
+with Shapley value at $\rho = +0.73$ ($p = 0.025$) in BRCA and $+0.48$
+($p = 0.23$) in BLCA. Per patient, which is what a single heatmap shows, the agreement between attention and that patient's own Shapley attribution,
+computed with the patient's risk score as the payoff
+(Appendix~\ref{app:auditdetails}), averages $\rho = 0.41$ in BLCA and $0.38$ in BRCA. Correcting attention for
+compartment area does not bring it closer to the Shapley values: attention per
+unit of tissue agrees with them at $\rho = +0.38$ ($p = 0.35$) in BLCA and $-0.40$
+($p = 0.29$) in BRCA.
+
+\subsubsection{When the driving compartment is known}
+Table~\ref{tab:planted} shows where each measure ranked the planted compartment.
+The true risk reached a concordance of $0.75$ by construction; our model
+reached between $0.58$ and $0.67$ on these outcomes and ABMIL between $0.56$ and
+$0.68$.
+
+On average across plantings, Shapley values found the planted compartment most
+reliably. Over both runs and
+all four plantings they ranked it first in $51\%$ of rounds for our model, with
+a mean rank of $2.3$, against $41\%$ and $2.5$ for deletion and $36\%$ and $3.1$
+for the fusion weights. The gradient methods, recorded in the second run, did
+worse: $18\%$ (mean rank $4.2$) for gradient times input and $32\%$ ($3.3$) for
+integrated gradients. The weights' hits are concentrated in the necrosis
+plantings, the compartment they rank first on the real outcome as well. Where
+the planted compartment is one the weights rank low, they found it in $20\%$ of
+rounds, against $65\%$ for Shapley values. For ABMIL no measure did well, but
+attention did worst: it never ranked the planted compartment first in $80$
+rounds (mean rank $5.9$), against $18\%$ ($4.0$) for Shapley values, and ABMIL's gradient attributions never ranked it first either. When necrosis was planted, summed attention ranked it last or nearly last. In a
+third run of both models on the same four planted outcomes, attention per unit of
+tissue ranked the planted compartment first in $15\%$ of rounds (mean rank
+$4.2$), against $0\%$ ($5.8$) for the summed share and $18\%$ ($3.8$) for
+Shapley values on the same models.
+
+Compared round by round on the same models, the Shapley value ranked the
+planted compartment better than every other measure: than the weights,
+deletion, gradient times input and integrated gradients for our model
+(Wilcoxon $p = 0.007$, $0.009$, $0.0002$ and $0.04$), and than attention,
+deletion and both gradient methods for ABMIL ($p = 3 \times 10^{-9}$, $0.03$,
+$0.0001$ and $0.00004$). The limits of this comparison are set out in
+Appendix~\ref{app:plantedlimits}.
+
+\begin{table}[H]
+\centering
+\caption{Rank of the planted compartment under each measure on semi-synthetic
+outcomes ($1$ = ranked first, of eight compartments in BLCA and nine in BRCA):
+mean over $10$ rounds, with the percentage of rounds in which it was ranked first
+in parentheses. Runs $1$ and $2$ use independently generated outcomes, and the
+gradient attributions were recorded in run $2$ only. For ABMIL the weight column is the attention share. A third run, recording
+attention per unit of tissue, is summarised in the text.}
+\label{tab:planted}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llccccc}
+\hline
+\textbf{Planted} & \textbf{Run} & \textbf{Weight} & \textbf{Deletion} &
+\textbf{Shapley} & \textbf{Grad.\,$\times$\,input} & \textbf{Int.\ grad.} \\
+\hline
+\multicolumn{7}{l}{\textit{Region-fusion model}} \\
+BLCA, lamina propria & 1 & $2.5$ (30) & $1.5$ (60) & $1.1$ (90) & -- & -- \\
+BLCA, lamina propria & 2 & $2.3$ (30) & $1.9$ (80) & $1.7$ (80) & $4.0$ (10) & $3.2$ (40) \\
+BLCA, necrosis & 1 & $3.2$ (40) & $3.7$ (10) & $3.4$ (30) & -- & -- \\
+BLCA, necrosis & 2 & $2.8$ (40) & $3.9$ (30) & $3.8$ (20) & $3.5$ (20) & $2.6$ (50) \\
+BRCA, fibrous stroma & 1 & $5.3$ (0) & $2.2$ (50) & $1.9$ (60) & -- & -- \\
+BRCA, fibrous stroma & 2 & $4.5$ (20) & $3.7$ (20) & $2.6$ (30) & $5.4$ (20) & $5.5$ (0) \\
+BRCA, necrosis & 1 & $1.8$ (70) & $2.1$ (10) & $2.4$ (20) & -- & -- \\
+BRCA, necrosis & 2 & $2.4$ (60) & $1.3$ (70) & $1.2$ (80) & $3.7$ (20) & $1.7$ (40) \\
+\hline
+\multicolumn{7}{l}{\textit{ABMIL}} \\
+BLCA, lamina propria & 1 & $3.7$ (0) & $3.0$ (20) & $1.9$ (40) & -- & -- \\
+BLCA, lamina propria & 2 & $3.4$ (0) & $1.2$ (80) & $1.7$ (50) & $3.0$ (0) & $3.1$ (0) \\
+BLCA, necrosis & 1 & $6.8$ (0) & $5.2$ (0) & $5.1$ (0) & -- & -- \\
+BLCA, necrosis & 2 & $7.0$ (0) & $5.9$ (0) & $5.6$ (0) & $7.0$ (0) & $7.0$ (0) \\
+BRCA, fibrous stroma & 1 & $4.0$ (0) & $3.6$ (40) & $2.9$ (40) & -- & -- \\
+BRCA, fibrous stroma & 2 & $4.1$ (0) & $5.8$ (10) & $3.7$ (0) & $3.4$ (0) & $3.8$ (0) \\
+BRCA, necrosis & 1 & $9.0$ (0) & $5.4$ (0) & $6.9$ (0) & -- & -- \\
+BRCA, necrosis & 2 & $8.9$ (0) & $5.4$ (0) & $4.0$ (10) & $8.9$ (0) & $8.9$ (0) \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Planted outcomes: limits of the comparison}
+\label{app:plantedlimits}
+\paragraph{Integrated-gradients completeness}
+The integrated-gradients
+completeness check held for our model, with a gap of at most $0.004$ risk
+standard deviations, but less tightly for ABMIL, whose integrated gradients
+should be read with that in mind.
+
+One point bounds this comparison: the planted compartment is the one that
+generated the labels, which need not be the one a model uses, since compartments
+are partly predictable from one another and no model recovered the full
+concordance available.
+
+Two limits apply. Necrosis, sparse on many slides, was hard to recover in BLCA
+for every measure, with mean ranks of $2.6$ to $3.9$ of eight for our model and
+lower still for ABMIL. And
+hit rates moved between the two runs. The clearest case is BRCA necrosis, which
+Shapley values found in $20\%$ and then $80\%$ of rounds as the model learned the
+outcome better (concordance $0.58$ and then $0.62$). Single hit rates should
+therefore not be over-read; ranks pooled over both runs are the more stable
+summary.
+
+\subsection{Results of Study 2}
+\label{app:resI2}
+Table~\ref{tab:shapley17} gives, for each tissue type of the main Study 2 model, its
+weight, its Shapley value on the C-index, the C-index lost when it alone is removed, and its
+share of what the risk score uses, all from the same $20$ rounds. Tumour and stroma lead on
+every measure, and removing either one costs C-index while removing any other costs none
+that can be told from zero. The first question of check ``I'' gives $\rho = 0.90$
+(exact permutation $p = 0.042$; with five tissue types, $0.90$ is the lowest value that can
+pass), and the second gives $\rho = 0.70$ (bootstrap $95\%$ interval $0.50$ to $1.00$). With the weights at the Study 1 rate the two values were the same,
+$0.90$ and $0.70$ (interval $0.50$ to $0.90$).
+
+\begin{table}[H]
+\centering
+\caption{\small Study 2, check ``I'': weight (\%), Shapley value on the within-type
+C-index (percentage points), deletion (change in C-index when the tissue type alone is
+removed, percentage points) and share of what the risk score uses (\%), with $95\%$
+intervals over the $20$ rounds. Baseline C-index $0.625$ ($0.617$ to $0.633$).}
+\label{tab:shapley17}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccc}
+\hline
+\textbf{Tissue type} & \textbf{Weight (\%)} & \textbf{Shapley (pp)} & \textbf{Deletion (pp)} & \textbf{Model use (\%)} \\
+\hline
+Tumour & $30.8$ [$29.5$, $32.2$] & $+5.33$ [$+4.62$, $+6.05$] & $-2.52$ [$-3.15$, $-1.90$] & $40.2$ [$36.9$, $43.6$] \\
+Stroma & $23.4$ [$22.1$, $24.8$] & $+5.04$ [$+4.65$, $+5.42$] & $-1.84$ [$-2.16$, $-1.52$] & $27.1$ [$24.4$, $29.7$] \\
+Normal epithelium & $16.7$ [$15.4$, $18.1$] & $+0.43$ [$-0.08$, $+0.94$] & $+0.29$ [$+0.02$, $+0.57$] & $10.8$ [$9.2$, $12.3$] \\
+Immune & $15.7$ [$14.6$, $16.8$] & $+0.75$ [$+0.40$, $+1.10$] & $+0.02$ [$-0.18$, $+0.21$] & $12.7$ [$10.5$, $14.8$] \\
+Fat & $13.3$ [$11.9$, $14.6$] & $+0.96$ [$+0.66$, $+1.27$] & $+0.05$ [$-0.13$, $+0.24$] & $9.3$ [$7.9$, $10.7$] \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\paragraph{The planted signal in stroma}
+The planted test of Study 1 projects a tissue type's mean embedding on a random direction.
+In Study 2 that signal was shared with the other tissue types: the same projection of the
+other types correlated $0.58$ to $0.68$ with stroma's, and on a first run stroma ranked only
+fourth by weight. The final test therefore plants a signal specific to stroma, taken after
+removing the main directions of variation of each other tissue type, with a within-type
+C-index of $0.749$ for the true risk. Stroma explained it ($R^2$ $0.29$) and the other types
+did not ($-0.16$). The model ranked stroma first by weight, by Shapley value and by what it
+uses. Check ``I'' still gave a mixed result. The second question passed ($\rho = 0.70$,
+interval $0.10$ to $0.90$) and the first did not ($\rho = 0.30$, $p = 0.34$).
+
+\paragraph{Controls not repeated}
+The shuffled-outcome run, retraining without chosen tissue types, masked removal and the
+graph diffusion variant were run in Study 1 only. In Study 2 every risk score already comes
+from hospitals the model never saw, and the slower weight rate was checked as above.
+

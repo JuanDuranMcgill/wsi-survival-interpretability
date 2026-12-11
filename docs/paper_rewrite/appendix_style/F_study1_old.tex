@@ -1,0 +1,408 @@
+\section{Study 1 in full}
+\label{app:study1}
+
+\subsection{One patient of Study 1 through the audit}
+\label{app:case1}
+The checks above describe cohorts. To show what they mean for a single patient, we
+followed one BRCA patient through the audit (Fig.~\ref{fig:case1}). We chose her from
+the ten slides the pathologists reviewed because the model ranked her correctly and
+two of the reliability runs held her out. She was 62, had stage IV invasive ductal
+carcinoma, and progressed 362 days after diagnosis. The model placed her at the 98th
+percentile of risk and ordered her wrongly in only $5\%$ of her comparisons with
+other patients.
+
+In the interpretability check, muscle and adipose carried the largest shares of her
+risk score ($14\%$ and $13\%$, against $11\%$ if all nine tissue types counted
+equally), and both raised it. Across all patients, DCIS carries the largest share.
+The check found that the model's weights reflect what it uses, but that in BRCA what
+it uses does not track outcome (Section~\ref{sec:res_interp}). Her shares therefore
+describe the model's behaviour for her, not her biology. One pathologist also
+questioned several labels on her slide, muscle among them, so her largest share may
+rest on mislabelled tissue.
+
+In the explainability check, five of the surrogate's six leading features measure how
+much eosin staining varies across a slide's adipose tiles. She sits near the middle of
+the cohort on all five ($39$th to $47$th percentile), and at the $91$st percentile on
+the sixth, a DCIS eosin feature. None of these features predicts outcome after
+correction for multiple testing (Section~\ref{sec:res_explain}), so they describe
+what the model's score follows and cannot be reported as prognostic.
+
+In the reliability check, she falls into $12$ recurring patient groups, $10$ of them
+defined by eosin variation in adipose. In BRCA, which patients have high error can be
+predicted. At the 80th-percentile threshold her groups contain more high-error
+patients than the cohort ($23$ to $25\%$, against $19\%$), though not at the 90th
+($4$ to $15\%$, against $10\%$). Yet in none of the $12$ groups does the $95\%$
+interval of the C-index within the group exclude its value for all patients ($0.607$;
+Section~\ref{sec:res_reliab}), and she herself was ranked correctly. A group flagged
+as error-prone is therefore not shown to be one in which the model performs worse, and
+a report of the model's output for her would carry no warning.
+
+After the audit, such a report could still give her risk score and the tissue types
+the model relied on, described as the model's behaviour. It would present no tissue
+type or feature as prognostic. In a larger cohort, some of these outputs might pass
+their checks and could then be reported as more than the model's behaviour.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Figures/fig_case_study}
+\caption{One BRCA patient (TCGA-B6-A0I9) through the audit. \textbf{Patient:}
+slide thumbnail, tissue map with only the muscle and adipose labels coloured,
+clinical facts, out-of-bag risk percentile among $1{,}060$ patients, and the share of
+her comparable pairs the model ordered wrongly. \textbf{(I)} Each tissue type's share
+of the absolute Shapley attribution of her risk score, averaged over the $10$ rounds
+in which she was out-of-bag, with the cohort average marked; below, a tile labelled
+adipose, chosen from the twelve tiles that CONCH labelled adipose with the highest
+confidence on her slide. \textbf{(E)} Her cohort percentile on the
+six features with the highest surrogate importance at the median threshold. Each is a
+first-order statistic of the eosin channel, summarised as its standard deviation
+across the slide's tiles of that type, except the DCIS feature, summarised as a mean
+(IQR, interquartile range; MAD, mean absolute deviation; RMS, root mean square).
+\textbf{(R)} C-index within each recurring group she falls into, with its $95\%$
+bootstrap interval, at the two thresholds at which she was held out (E, eosin; H,
+haematoxylin); the dashed line is the value for all patients ($0.607$). Boxes give
+each check's verdict for the cohort; the bottom strip states what a report of the
+model's output for her could show.}
+\label{fig:case1}
+\end{figure}
+
+\subsection{Discussion of Study 1}
+\label{app:discussion1}
+The main Discussion (Section~\ref{sec:discussion}) summarises this discussion.
+
+\subsubsection{Principal findings}
+We hypothesised that the explanations a WSI survival model reports mean what
+they appear to mean. For this model the hypothesis held only in part
+(Table~\ref{tab:findings}). The compartment weights were faithful: they matched
+what the model's output depended on in both cohorts. They were not, on their own, statements
+about prognosis: in BRCA what the model used did not carry outcome signal, and
+nothing in the weights showed which case applied. The surrogate's leading
+features described the model's output rather than survival, and the subgroups in
+which error was predictable almost never showed different performance. Each reading needed its own check, and none of the three checks substitutes for
+another. The audit is the part of this work meant for reuse. It ran unchanged on a
+second model, ABMIL, and its explainability and reliability checks reached the
+same conclusions there, except that the two models' pathomic rankings differed in
+BLCA. Both models discriminate only modestly, so whether these conclusions hold
+for a model with stronger discrimination has not been tested.
+
+Explanations are hypotheses until checked. In computational pathology an
+attention map, a region weight or a ranked feature list is often read as a
+finding about which tissue drives risk. In this audit, nothing in the
+explanations themselves showed which of them held; only the checks of
+Table~\ref{tab:audit} did. Until it has passed such checks, an explanation is a
+hypothesis about the tissue, not evidence about it.
+
+Adding the whole-slide risk score to a clinical-variable model barely changes its
+concordance (Section~\ref{sec:backbone}). The clinical model draws on staging,
+receptor status and nodal counts recorded across the patient's work-up, while the
+image model sees a single H\&E slide, so the small increment suggests that what
+the slide carries about progression is modest or largely shared with the clinical
+record, with a small independent component in BLCA, where the risk score's
+hazard ratio, adjusted for every clinical variable, has an interval excluding one.
+
+\begingroup
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{xltabular}{\linewidth}{>{\raggedright\arraybackslash}p{1.8cm}
+  >{\raggedright\arraybackslash}X}
+\caption{What each check of the \textbf{IER} audit (Table~\ref{tab:audit}) found
+for our model, with the section where it is reported.}
+\label{tab:findings}\\
+\hline
+\textbf{Leg} & \textbf{What the check found} \\
+\hline
+\endfirsthead
+\multicolumn{2}{l}{\textit{Table~\ref{tab:findings}, continued}}\\
+\hline
+\textbf{Leg} & \textbf{What the check found} \\
+\hline
+\endhead
+Performance context &
+Adds $+0.007$ (BLCA) and $+0.002$ (BRCA) concordance to clinical variables.
+Unrescaled Brier is worse than Kaplan-Meier; rescaled, slightly better. Risk
+varies with source site more than outcome does. (\S\ref{sec:backbone},
+Appendix~\ref{app:calibration}) \\
+\hline
+Tissue compartments &
+Necrosis and adipose are among the most decisively assigned (median top-class
+probability $0.94$ to $0.99$). Ambiguity concentrates in stromal, immune and
+glandular compartments, confused with anatomical neighbours.
+(\S\ref{sec:backbone}, Appendix~\ref{app:labels}) \\
+\hline
+\textbf{(I)} Interpretability &
+Weights are reproducible ($p<10^{-4}$) and match what the model uses in both
+cohorts ($\rho=+0.95$ BLCA, $+0.73$ BRCA); what it uses carries outcome signal in
+BLCA ($\rho=+0.88$) but not BRCA ($-0.27$), a difference that only just holds
+when patients are resampled. In BRCA the weights most likely reflect how
+many slides contain each compartment: they track rarity and keep much the same
+order on shuffled outcomes. With a known signal in one compartment, Shapley values found
+it most often; summed attention never ranked it first. Signal is spread across
+compartments; no single one clearly suffices. (\S\ref{sec:res_interp}) \\
+\hline
+\textbf{(E)} Explainability &
+Adipose ranks first under both estimators, but its share moves from $17\%$ to
+$61\%$ (BLCA). No single feature survives false-discovery-rate control, and
+aggregate enrichment is suggestive only.
+(\S\ref{sec:res_explain}) \\
+\hline
+\textbf{(R)} Reliability &
+Error is predictable in BRCA (pathomic AUROC $0.671$, $95\%$ CI
+$0.620$--$0.722$, at the primary threshold) but not detectably in BLCA, yet only $3$ of
+$159$ profiles show a detectably different concordance. (\S\ref{sec:res_reliab}) \\
+\hline
+\end{xltabular}
+\endgroup
+
+\subsubsection{Interpretability \textbf{(I)}: what the region weights do and do not show}
+A single global scalar per compartment is an appealing design because it offers
+one readable number per tissue, and we built this aggregation layer expecting
+that number to be readable as an attribution. The weights did carry a real,
+reproducible signal, but of small effect size, which does not by itself support
+treating the highest-weighted compartments as dominant contributors. And a
+faithful weight records how much the risk score depends on a compartment; nothing
+in training requires that dependence to follow the outcome. Two results show why
+it need not. Compartments substitute heavily for one another: most of what one
+compartment carries is available from the others, which is why single-region
+deletion effects are small and why even the three lowest-ranked compartments kept
+most of the full model's gain. And in BRCA the weights took nearly the same order
+when the outcome was random, and across compartments they tracked how rarely a
+compartment is present more closely than what it contributes. On that view it is
+BLCA, where what the model used also carried its concordance, that is the less
+expected result. The BRCA mismatch held on bootstrap splits,
+on held-out hospitals and with removed compartments masked out of the attention,
+so whether a faithful weight points to prognostic tissue is an empirical question
+that an outcome-based intervention has to answer for each model, not a property
+the architecture guarantees.
+
+We expect architectures that summarise a compartment into a single learned scalar
+to face the same gap; we have shown it for one such architecture and for
+attention in ABMIL. ABMIL's outcome-based Shapley values led with the same
+compartments as our model, but its attention found the leading compartment, only
+narrowly in BRCA, and missed those below it. A summed attention share grows with
+a compartment's area and so penalises sparse compartments: in BRCA its agreement
+with the Shapley values appears to depend on compartment size, and on the planted
+outcomes correcting for area closed most of the gap to Shapley values, although
+no measure was a reliable guide for ABMIL. Outcome-based Shapley values
+recovered a known signal most often, but the comparison is not like-for-like,
+since they use outcome labels and the weights, attention and gradients do not;
+they are an audit tool for a cohort with outcomes, not an explanation for a
+single new patient. Reporting a weight without the outcome-based check risks
+reading a faithful description of the model as a statement about tumour biology.
+
+Necrosis shows why the evaluation itself matters. Under the bootstrap splits it
+is near the top of the weight table and in the lower half of the Shapley
+ranking, and retraining without it confirmed that its small deletion effect is
+not an artefact of removing a compartment from a model trained with it. On
+hospitals the model never saw, however, it is among the larger contributors in
+both cohorts, so the statement that necrosis contributes little holds for the
+evaluation used in most of this paper, not for transfer to new hospitals. A
+weight table read on its own would reveal neither fact. That tiles labelled as adipose contribute most in BRCA is
+consistent with an independent multimodal model on TCGA-BRCA, in which key
+features captured signals from interacting adipose and stromal
+morphologies~\cite{eijpe2026dimafx}. The models and attribution methods differ,
+and the BRCA labels were reviewed on only five slides, so this is
+agreement in direction rather than replication.
+
+The source-site effect may explain part of the gap between what the model
+uses and what predicts outcome. Adjusted for case mix, site still explains a substantial share of the risk score's
+variance with no detectable effect on outcome (Section~\ref{sec:backbone}), the pattern a
+technical confound such as staining, scanner or fixation would produce, and such
+signatures are known to be detectable in TCGA slides and to bias survival
+prediction~\cite{howard2021impact}. A compartment could therefore receive
+consistent weight because it carries a site-specific technical signature rather
+than prognostic morphology. Holding out whole hospitals left the cohort difference in whether the weights
+match outcome-based contribution unchanged but moved necrosis up the Shapley
+ranking. This fits, but does not prove, the idea
+that part of the other compartments' within-site signal is technical; settling it
+needs site-stratified training or an external cohort.
+
+\subsubsection{Explainability \textbf{(E)} and reliability \textbf{(R)}}
+\paragraph{The surrogate explains the model, not the biology.}
+The Random Forest surrogate regresses the model's own risk score, not observed
+survival, so the associations it recovers, including the prominence of adipose
+first-order intensity features, are properties of the risk score; if the model
+partly responds to technical variation, so does the surrogate, and its modest
+out-of-bag fidelity (Section~\ref{sec:res_explain}) bounds how much it can say.
+Against outcome, the adipose block that dominates the surrogate is plausibly
+prognostic as a group: nominally significant $p$-values are about three times
+more common than chance overall and six times within BLCA adipose, although under
+a null that preserves the correlation between features only the BLCA adipose
+excess is significant. No single feature is established. Because the leading
+features span only a few independent directions and the leading region's share
+moved more than threefold between impurity and permutation importance, the
+ordering of regions is a robust statement and a region-level percentage is not.
+A feature-importance figure should not be published as an explanation of biology
+unless its features have been tested against outcome, at the level the event
+count supports.
+
+What the adipose compartment captures is itself an open question. One of the pathologists (M.S.), who reviewed the adipose tiles behind the leading pathomic features in both cohorts, described those from higher-risk patients as containing atypical
+epithelium and tumour cells, which suggests that the compartment partly records
+the boundary between tumour and fat; in bladder cancer, invasion of the
+perivesical fat defines pT3. The leading BLCA adipose feature kept its
+association with outcome after adjusting for T stage, so it is not simply a proxy
+for invasion depth, but the fraction of adipose-labelled tiles that contain
+tumour has not been measured, and we read adipose as a compartment that carries
+the models' outcome signal rather than as evidence about adipose biology.
+
+\paragraph{What profiling does and does not deliver.}
+Adapted to censored outcomes, MED3pa separates two claims that its output invites
+conflating. The first, that error is predictable, holds in BRCA: a patient's
+prediction error is partly predictable from features available at inference,
+more so from slide morphology than from stage or receptor status, and it is so
+consistently across four label definitions, which is the strongest evidence
+available here without an independent cohort. No signal was detected in BLCA, which may
+reflect power: the classifier is trained and evaluated on patients rather than
+events, and BLCA contributes $151$ evaluation patients against BRCA's $424$, so
+we do not read the BLCA null as evidence that bladder cancer error is
+unpredictable. The second claim, that such profiles are subgroups where the
+model performs differently, was rarely supported: of $159$ profiles, only three
+had an in-profile concordance whose interval excluded the cohort value.
+
+We think the gap between the two is structural. A profile is discovered by a
+classifier optimising separation of a binary label, and nothing in that
+objective requires the survival model's concordance to differ across the
+resulting partition. Concordance is pairwise, so restricting to a subgroup
+discards every pair spanning the partition, and in a heavily censored cohort the
+surviving intervals are wide enough to cover most plausible effects. A patient's
+error, by contrast, uses that patient's pairs with the whole cohort, so the two
+measures can point in opposite directions. The profiles are also not independent
+tests: they come in complementary pairs, recur across thresholds and are compared
+with a cohort value that includes their own patients. The result is therefore a
+failure to detect differential performance, not evidence that performance is the
+same, and we report profiles as regions of differential \emph{error
+predictability}. This does
+not count against the method as originally published, which was developed on
+classification tasks with complete outcomes: the error-prediction step
+transfers to survival data, while the inference from profile to model
+performance needs evidence of its own. The distinction reaches beyond MED3pa.
+Imaging models fail on subgroups that go unnoticed in aggregate
+evaluation~\cite{oakdenrayner2020hidden}, methods now search for such subgroups
+automatically~\cite{eyuboglu2022domino}, and a subgroup found this way should be
+confirmed by the model's own performance inside it, with a confidence interval,
+on patients the search did not see.
+
+\subsubsection{Clinical use and reporting}
+We do not propose the audited model for clinical use, since it has not been
+validated externally; the audit's clinical relevance lies in what it would catch
+in any model reported the same way. A region-level explanation, whether a weight
+or an attention heatmap, is at best a statement about what the model uses, not
+necessarily about what predicts outcome, and should come with an outcome-based intervention
+check; a
+standard heatmap here gave normal breast glands as much attention as adipose
+although they contributed little. A per-patient bound should have its coverage
+checked by stage before use, since it can hold on average and fail for the
+patients for whom it matters most, as it did for stage III--IV BRCA (Appendix~\ref{app:conformal}). Subgroups in
+which error is predictable should not be used as Trust or Caution zones without
+evidence that the model performs differently there. And because the signal was
+spread across the slide (Section~\ref{sec:res_interp}), no single highlighted
+compartment should be read as the basis of a prediction.
+
+The pathologist review informed our reading of the compartments and pathomic
+findings. We designed it as a qualitative check: the questionnaires stated the
+direction of each association, so the ratings were not blinded. G.S.-J. gave
+neutral ratings on items outside the reviewer's expertise, such as receptor
+status. Whether an audited
+explanation changes a pathologist's judgement, for example in a reader study, is
+a question this paper does not address.
+
+\subsection{Limitations of Study 1}
+The limitations below are ordered by how much they could change the main findings.
+
+Data size is the main limit on what the audit could establish. The event count,
+not the cohort size, bounds every result: $139$ events among $1{,}060$ BRCA
+patients ($86.9\%$ censored) and $163$ among $379$ in BLCA, a size typical of
+the TCGA cohorts from which many WSI survival models and their explanations
+come~\cite{chen2022pancancer,duran2025beyond,eijpe2026dimafx}. Every model
+audited here has modest discrimination, about ten concordance points above
+chance. In BRCA the weights most likely reflect how many slides contain each
+compartment rather than anything learned from outcome: they track rarity and
+keep much the same order on shuffled outcomes. This puts the BRCA result most at
+risk: with more events, or a model with stronger discrimination, what the model
+uses might agree with outcome-based contribution, as it does in BLCA.
+
+The interpretability result rests on correlations over only eight compartments
+in BLCA and nine in BRCA, so one compartment changing rank can shift a
+correlation substantially. This puts at risk the difference between the cohorts:
+what the model uses agrees with outcome-based contribution in BLCA
+($\rho = +0.88$) but not in BRCA ($-0.27$); with patients resampled, the $95\%$
+interval for the difference, $+0.02$ to $+1.45$, barely excludes zero. It should
+be read as a pattern that more patients need to confirm.
+
+Validation is internal. Every estimate is out-of-bag, so the reported
+concordances are not inflated by reuse of training patients, although runs that
+select their epoch on the out-of-bag patients are slightly optimistic
+(Appendix~\ref{app:epoch}); no independent cohort was available. This
+puts the reliability profiles most at risk, since they were discovered and
+evaluated within the same cohorts. It puts the interpretability result less at
+risk, since weight and Shapley value come from the same trained models, although
+the difference between the cohorts has not been tested on new patients. Holding
+out whole hospitals is a partial substitute.
+
+The CONCH tissue labels were assigned zero-shot from a single prompt without a
+confidence threshold, and were reviewed qualitatively on only five slides per
+cohort (two pathologists in BLCA, one in BRCA); the BRCA slides drew more
+errors. This puts at risk any reading of a compartment's name as tumour
+biology, such as adipose in BRCA, and less so the comparisons on which the
+central claims rest. A compartment's fusion weight, its share of the model's
+attribution and its outcome-based contribution are all computed over the same
+tiles, whatever those tiles contain: if the class labelled necrosis is really a
+mixture, the finding that its weight matches what the model uses but not its
+outcome-based contribution is still true of that mixture. The same holds for the
+agreement between impurity and permutation importance. Label noise does not by
+itself create such a mismatch, although mixed compartments overlap more with one
+another and so add to the substitution between compartments. We therefore report
+region-level associations as properties of the model's behaviour rather than as
+biological findings, and the pathologists' questionnaires (supplementary
+material) are not a substitute for a confusion matrix.
+
+Patches were tiled at each slide's native resolution, without stain
+normalisation. Staining varies between hospitals. Adjusted for case mix, source
+site explains a further $15\%$ (BLCA) and $14\%$ (BRCA) of the variance of the
+risk score but has no detectable effect on outcome (Section~\ref{sec:backbone});
+holding out whole hospitals also moved necrosis up the Shapley ranking. This puts
+at risk which compartments appear to matter when evaluation patients come from
+the training hospitals, as in most of this paper: part of their signal may be
+staining or other differences between hospitals rather than tissue.
+Magnification is an unlikely cause: nearly all slides share one pixel size, and
+adjusting for it barely changes the site effect
+(Appendix~\ref{app:magnification}). We therefore did not rerun the pipeline at a
+common magnification.
+
+The analyses were not specified in advance. The fusion weights, the surrogate
+and the MED3pa profiles were analysed first; the Shapley analysis, the
+prognostic test of the leading features and the other checks were added
+afterwards to test what those first results suggested. The $p$-values of these
+later checks do not account for choices made after seeing the data and may
+overstate the evidence, so the conclusions need confirming on an independent
+cohort with the analysis fixed beforehand.
+
+Some checks have limited resolution. Retraining runs of ten rounds resolve
+differences of about a concordance point and could not separate the necrosis
+and adipose effects from each other. The main model was trained with graph
+diffusion and evaluated without it, and was not itself re-scored with
+compartments removed; the retrained models used instead rank the weights almost
+as it does (Appendix~\ref{app:twoversions}).
+
+Several choices were not varied. Those most likely to affect the results are
+progression-free interval as the only endpoint, one tile classifier (CONCH) and
+one feature extractor (UNI-2), the clinical table standardised and imputed over
+the whole cohort before resampling, and the adaptation of MED3pa to censored
+data, which is exploratory rather than established. The other choices, and
+further limits of individual checks, are listed in Appendix~\ref{app:choices}.
+
+\paragraph{Further limitations and choices not varied}
+\label{app:choices}
+The semi-synthetic outcomes use a linear signal in one compartment's mean
+embedding and their hit rates varied between replicates, so they show which
+measures can recover a compartment carrying a known signal under favourable
+conditions rather than how often they would in general. Duplication between
+compartments was measured on the input representation, and cross-region
+attention could in principle create duplication the inputs lack.
+
+Besides those in the Limitations, the following choices were not varied. Only
+two architectures were audited. Only first-order pathomic features were used,
+and intensity features saturated at the 8-bit ceiling were kept in the
+importance analysis though excluded from the prognostic test. MED3pa profiles
+used a $5\%$ recurrence rule, and sex was analysed only in BLCA. The calibration
+slope for the Brier score is fitted on the patients it is evaluated on, so the
+index of prediction accuracy is optimistic.
+
