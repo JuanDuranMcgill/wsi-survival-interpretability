@@ -34,7 +34,11 @@ Events were not the only change, and we read the others as part of a recipe rath
 as separate findings. Patients were compared only within their cancer type, so the model
 could not gain by ranking cancer types against each other. Every risk score came from
 models that never saw the patient's hospital. The weights were trained with a ten times higher
-learning rate, but on the full cohort check ``I'' passed at either rate. Check ``E'' used
+learning rate, but on the full cohort check ``I'' passed at either rate. The events curve used the faster
+rate throughout, and check ``I'' still failed at $150$ and $300$ events. At an
+intermediate size, $1{,}853$ patients, the faster rate did turn a failing check into a
+passing one. In Study 1, the models trained for $30$ epochs, and at every epoch their
+weights stayed in a narrow band around their starting values. Check ``E'' used
 biomarkers a pathologist can read, and check ``R'' compared every result with a model with
 no skill. The pass rules were fixed in code before the results were seen.
 
