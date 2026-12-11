@@ -10,7 +10,7 @@ $200$ events are too few for such claims. In Study 2, we trained our model on $1
 types ($6{,}937$ patients, $1{,}998$ events) and tested it on hospitals left out of
 training. It passed all three checks. Its weights matched the tissue it actually relied on,
 and that tissue matched each tissue type's link with outcome. Biomarkers a pathologist can
-read were linked to outcome and explained about a quarter of its risk score. Its errors were
-more predictable than with shuffled risk scores, and its risk ranking was more accurate in
-kidney cancer than overall. This shows that, with enough data, a model can pass the audit
+read were linked to outcome and explained about a quarter of its risk score. The reliability
+check found patient profiles for which the model can be trusted more, and others for which
+it can be trusted less. This shows that, with enough data, a model can pass the audit
 and has the potential to be brought to the clinic.
