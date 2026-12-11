@@ -410,6 +410,7 @@ ABMIL, attention per unit tissue & 10 & 20 & -- & selected and final & 0.608 / 0
 \end{table}
 
 \subsubsection{Study 2: training and runs}
+\label{app:runs2}
 The model is the one described above, with five tissue types. Each training batch holds
 one cancer type, and the Cox loss compares patients only within that type. The tissue
 weights learn ten times faster than in Study 1, because at the original rate they stayed
@@ -777,6 +778,43 @@ and times are rescaled so that the median observed time matches the real cohort'
 random draws $\varepsilon$ and $U$ are fixed for a given seed, so the outcome is the same
 across rounds. The two runs differ because they assigned the draws to patients in different
 orders.
+
+\subsubsection{Study 2}
+\label{app:methI2}
+Check ``I'' in Study 2 follows the Study 1 procedure, with three differences. First, each
+round scores the patients of the hospitals held out of it (\ref{app:runs2}), not the
+out-of-bag patients of a bootstrap sample. Second, the C-index compares only patients of the
+same cancer type, as the training does, so the outcome-based Shapley values are also
+computed within cancer type. Third,
+with five tissue types (tumour, normal epithelium, stroma, immune and fat), all $32$
+coalitions are scored, so the Shapley values are again exact. Tissue types are removed as in
+Study 1.
+
+The first question passes if the Spearman correlation between the weights and what the model
+uses is positive and an exact permutation test gives $p < 0.05$. With five tissue types there
+are $120$ possible orderings, and only $\rho \geq 0.90$ passes. The second question passes if
+the correlation between what the model uses and the outcome-based Shapley values is positive
+and its $95\%$ interval excludes zero. The interval comes from $1{,}000$ patient-level
+bootstrap replicates, as in Study 1, keeping only pairs of patients of the same cancer type.
+
+\paragraph{A planted signal specific to stroma}
+The planted outcome of Study 1 (\ref{app:planted}) projects a tissue type's mean embedding on
+a random direction. In Study 2 this construction gave a signal that the other tissue types carried as
+well. The same projection of their embeddings correlated across patients $0.58$ to $0.68$
+with stroma's, and on a first run stroma ranked only fourth by weight. The Study 2 signal is therefore built from what is
+specific to stroma. Each patient's mean stroma embedding is first cleared, by least squares,
+of the cancer-type means and of the $50$ main directions of variation of every other tissue
+type. The signal is the strongest direction of what remains, standardised within cancer type
+over the patients who have stroma. Outcomes are drawn from it as in Study 1, with a
+within-type C-index of $0.749$ for the true risk. Stroma embeddings predicted the
+signal in cross-validation ($R^2 = 0.29$), and those of the other tissue types did not
+($R^2 = -0.16$).
+
+\paragraph{Controls not repeated}
+The shuffled-outcome run, retraining without chosen tissue types, masked removal and the
+graph diffusion variant were run in Study 1 only. In Study 2 every risk score already comes
+from hospitals the model never saw, and a run with the weights trained at the slower
+learning rate of Study 1 is reported with the results.
 
 \subsection{Results of Study 1}
 \label{app:results}
@@ -1282,7 +1320,8 @@ that can be told from zero. The first question of check ``I'' gives $\rho = 0.90
 permutation $p = 0.042$; with five tissue types, $0.90$ is the lowest value that can pass),
 and the second gives $\rho = 0.70$ (bootstrap $95\%$ interval $0.50$ to $1.00$). With the
 weights learning at the slower Study 1 rate, the two values were the same, $0.90$ and $0.70$
-(interval $0.50$ to $0.90$).
+(interval $0.50$ to $0.90$). Table~\ref{tab:curve} (\ref{app:curve}) gives the two
+questions on smaller subsets of the cohort, from $150$ to $1{,}200$ events.
 
 \begin{table}[H]
 \centering
@@ -1308,21 +1347,37 @@ Fat & $13.3$ [$11.9$, $14.6$] & $+0.96$ [$+0.66$, $+1.27$] & $+0.05$ [$-0.13$, $
 \end{table}
 
 \paragraph{The planted signal in stroma}
-The planted test of Study 1 projects a tissue type's mean embedding on a random direction.
-In Study 2 that signal was shared with the other tissue types. The same projection of the
-other types correlated $0.58$ to $0.68$ with stroma's, and on a first run stroma ranked only
-fourth by weight. The final test therefore plants a signal specific to stroma, taken after
-removing the main directions of variation of each other tissue type, with a within-type
-C-index of $0.749$ for the true risk. Stroma explained it ($R^2 = 0.29$) and the other types
-did not ($R^2 = -0.16$). The model ranked stroma first by weight, by Shapley value and by
-what it uses. Check ``I'' still gave a mixed result. The second question passed
+Table~\ref{tab:planted17} gives the same measures for the model trained on the planted
+outcome (\ref{app:methI2}). It reached a C-index of $0.679$ on that outcome, against $0.749$
+for the true risk. The model ranked stroma first by weight, by Shapley value and by what it
+uses. Stroma took $38.1\%$ of the weight, and each other tissue type between $15.2\%$ and
+$15.6\%$. Check ``I'' gave a mixed result. The second question passed
 ($\rho = 0.70$, interval $0.10$ to $0.90$) and the first did not ($\rho = 0.30$,
-$p = 0.34$).
+$p = 0.34$). The first question ranks all five tissue types. The weights of the four types
+other than stroma lie within half a percentage point of each other, with overlapping
+intervals, so their order cannot be told apart, and the correlation rests on that order.
 
-\paragraph{Controls not repeated}
-The shuffled-outcome run, retraining without chosen tissue types, masked removal and the
-graph diffusion variant were run in Study 1 only. In Study 2 every risk score already comes
-from hospitals the model never saw, and the slower weight rate was checked as above.
+\begin{table}[H]
+\centering
+\caption{\small Study 2, check ``I'' on the planted-stroma outcome: the measures of
+Table~\ref{tab:shapley17} for the model trained on that outcome, with $95\%$ intervals over
+the $20$ rounds.}
+\label{tab:planted17}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccc}
+\hline
+\textbf{Tissue type} & \textbf{Weight (\%)} & \textbf{Shapley (pp)} & \textbf{Deletion (pp)} & \textbf{Model use (\%)} \\
+\hline
+Tumour & $15.2$ [$14.3$, $16.2$] & $+1.35$ [$+1.12$, $+1.58$] & $-0.64$ [$-0.97$, $-0.31$] & $13.7$ [$12.6$, $14.8$] \\
+Stroma & $38.1$ [$37.2$, $39.0$] & $+14.27$ [$+13.38$, $+15.16$] & $-15.98$ [$-16.89$, $-15.07$] & $42.5$ [$40.7$, $44.2$] \\
+Normal epithelium & $15.6$ [$14.7$, $16.6$] & $+0.39$ [$+0.11$, $+0.66$] & $-0.27$ [$-0.60$, $+0.06$] & $13.0$ [$12.1$, $13.9$] \\
+Immune & $15.5$ [$14.2$, $16.7$] & $+1.21$ [$+0.93$, $+1.48$] & $-0.96$ [$-1.30$, $-0.62$] & $13.0$ [$11.9$, $14.0$] \\
+Fat & $15.5$ [$14.5$, $16.6$] & $+0.65$ [$+0.24$, $+1.07$] & $-1.30$ [$-1.70$, $-0.91$] & $17.9$ [$15.8$, $20.1$] \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\end{table}
 
 \section{Check ``E'' in detail}
 \label{app:checkE}
