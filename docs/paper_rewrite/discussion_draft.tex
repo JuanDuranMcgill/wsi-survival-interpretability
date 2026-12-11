@@ -1,0 +1,146 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Principal findings}
+The two studies reached about the same accuracy and very different verdicts. In Study 1,
+trained on bladder or breast cancer with fewer than $200$ events, our model reached a
+C-index of $0.61$ to $0.62$ and ABMIL $0.61$ to $0.63$, close to what published models of
+this size report. Yet only the first question of check ``I'', whether the weights match what the model
+uses, passed in both cancers.
+Check ``E'' failed in both, and the groups that check ``R'' flagged almost never showed a
+different C-index. In Study 2, trained on $17$ carcinoma types with $1{,}998$ events, the
+model reached a C-index of $0.64$ within cancer types, barely higher, and passed most of
+the audit (Figure~\ref{fig:glance}). Its weights matched what it used, and what it used matched each
+tissue type's link with outcome. Its biomarkers were linked to outcome, and its errors
+could be predicted better than those of a model with no skill.
+
+Accuracy therefore did not tell the two studies apart, and the audit did. A model of the
+size most often published can rank patients as well as a larger one while its
+explanations say little about the disease. Before the weights, heatmaps or feature
+rankings of such a model are read as biology, they need checks like these.
+
+\subsection{Why Study 2 passes}
+The clearest explanation we found is the number of events. Within Study 2, retraining the same model on
+subsets of the cohort changed nothing but its size, and check ``I'' failed at $150$ and
+$300$ events and passed from $600$ (Figure~\ref{fig:events}). The bladder and breast
+cohorts, with $163$ and $139$ events, sit where the check fails. Study 1 shows what too few
+events look like in practice. The weights stayed close to equal, they were highest for the
+rarest tissue types, and in breast cancer they kept much the same order when the outcomes
+were shuffled, which is consistent with too little outcome signal to learn from. With $1{,}998$ events they
+separated, and tumour and stroma came first. The difference does not come from training
+for longer: in Study 2 the best epoch came early, the third of ten.
+
+Events were not the only change, and we read the others as part of a recipe rather than
+as separate findings. Patients were compared only within their cancer type, so the model
+could not gain by ranking cancer types against each other. Every risk score came from
+models that never saw the patient's hospital. The weights were trained with a ten times higher
+learning rate, but on the full cohort check ``I'' passed at either rate. Check ``E'' used
+biomarkers a pathologist can read, and check ``R'' compared every result with a model with
+no skill. The pass rules were fixed in code before the results were seen.
+
+\subsection{Interpretability \textbf{(I)}}
+Our model was built so that its weights could be read like the coefficients of a
+regression (Figure~\ref{fig:spectrum}). In Study 2 that reading held. The weights put
+tumour first and stroma second, what the model used followed the same order, and so did
+each tissue type's link with outcome. A reader can therefore take the weights as a
+summary of where the model looks, and of where the outcome signal lies in these cohorts.
+The planted test sets a limit on this reading. With a known signal in stroma, every measure
+put stroma first, but below it the weights ordered the other tissue types differently from
+what the model used. The top of the ranking can be read, and its lower places cannot.
+
+In Study 1 the weights matched what the model used, but in breast cancer what the model
+used did not match outcome, and the weights alone could not tell which of the two cancers
+passed. A
+weight table from a cohort of this size describes the model, not the tumour. The same holds
+for attention. ABMIL's attention, the heatmap a pathologist would see, never ranked the
+planted tissue type first in $80$ rounds, while the Shapley values did so most often.
+Appendix~\ref{app:discussion1} discusses these results for Study 1 in full.
+
+\subsection{Explainability \textbf{(E)}}
+The texture features failed in every cohort. Within a cancer type, the hospital explained
+a median $42\%$ of their variation, so much of what they measure is how a slide was stained
+and scanned. A surrogate built on such features explains the model's risk score, and
+possibly the hospital, but not the disease.
+
+The biomarkers behaved differently. Each family had features linked to outcome after
+correction, they explained about a quarter of the model's risk score in held-out patients,
+and their directions are ones a pathologist would recognise. More immune cells in the
+tumour went with later progression, and larger and more varied tumour nuclei went with
+earlier progression. The effects are modest, with hazard ratios of $0.86$ to $1.12$ per
+standard deviation, and they are averaged over $17$ cancer types, so they need not hold in
+each one. For explainability, the choice of features mattered more than the surrogate. Features
+that a pathologist can read can be tested against outcome and understood when
+they pass, while texture statistics mostly cannot.
+
+\subsection{Reliability profiling \textbf{(R)}}
+Study 1 found that predictable error rarely meant different performance. Of $159$ flagged
+groups, only $3$ had a C-index interval that excluded the value for all patients. It also
+lacked a reference that Study 2 showed to be essential. A patient's error depends partly on
+how many patients of the same cancer type they can be compared with, so risk scores
+shuffled within cancer type passed the predictability test in $18$ of $20$ tries with
+clinical variables at the median cut-off. Without that comparison, check ``R'' can pass for
+a model with no skill. With it, the biomarkers predicted errors beyond the no-skill model at
+every cut-off, and clinical variables at the two lower ones.
+
+The groups that check ``R'' flagged in Study 2 are easy to interpret. The model ranked
+patients with kidney cancer better than patients overall, and patients whose stroma rarely
+bordered the tumour worse. These intervals are not corrected for the number of groups, so
+we read them as leads, but they are the kind of statement a clinician could use, namely for
+which patients the model's ranking deserves more or less weight.
+
+\subsection{Towards the clinic}
+The case of one patient shows what the audit changes in practice (Section~\ref{sec:case}).
+After Study 1, a report for a breast cancer patient could give the risk score and the
+tissue types the model relied on, described as the model's behaviour, and nothing more.
+After Study 2, a report for a kidney cancer patient could also say that the tissue types
+behind his score are the ones linked to outcome, give his values on biomarkers that passed
+check ``E'' across the cohort, and note that the model ranked patients in his groups
+better than patients overall. This is
+what we mean by a model with which a conversation about the clinic can begin. It is not
+yet a model for the clinic, since it has been tested on TCGA only, and a prospective or
+external cohort would have to repeat the audit.
+
+\subsection{Relation to other tools}
+Other tools check explanations of pathology models, and the audit is meant to work beside
+them. HIPPO explains weakly supervised models by adding and removing tissue regions in
+counterfactual slides~\cite{kaczmarzyk2024hippo}. xMIL introduced explanations for
+multiple-instance models that are more faithful than attention~\cite{hense2024xmil}, and a
+benchmark that followed it evaluates patch-level heatmaps without extra labels across
+classification, regression and survival tasks~\cite{jamshididaji2026beyond}; it found
+perturbation, relevance-propagation and integrated-gradient heatmaps more faithful than
+attention, in line with our finding that attention never ranked a planted tissue type
+first. These tools ask whether an explanation is faithful to the model. The audit asks that
+and one question more, whether what the model uses carries outcome signal, and applies the
+same pairing of explanation and check to biomarkers and to subgroup reliability. Its check
+``I'' works on named tissue types rather than patches, so it complements patch-level
+heatmaps rather than replacing them.
+
+\subsection{Limitations and future work}
+The limitations are ordered by how much they could change the main findings.
+
+The two studies differ in more than their number of events. Study 1 estimated each
+patient's risk from bootstrap samples, Study 2 from models that never saw the patient's
+hospital, and Study 2 also changed the comparison, the tissue labels and the speed of the
+weights. The events curve isolates cohort size within Study 2, and in Study 1 holding out
+whole hospitals left the check ``I'' verdicts unchanged (Appendix~\ref{app:results}), but the two
+studies are not a controlled comparison of a single change.
+
+Validation is internal to TCGA. Every risk score comes from patients and, in Study 2,
+hospitals that the models never saw, but no independent cohort was available, so the
+verdicts of Study 2 need repeating on one, with the analysis fixed in advance.
+
+Some checks passed only in part. In the planted test the first question of check ``I''
+failed. With clinical variables, check ``R'' beat the no-skill model only at the two lower
+cut-offs, and its image-feature predictors were added after the clinical results had been
+seen, with the same pass rules. The flagged groups are not corrected for multiple
+comparisons. The texture features were computed on $1{,}789$ of the patients only.
+
+The biomarkers' effects are modest and averaged over cancer types. A biomarker linked to
+outcome across $17$ types may behave differently in one of them, and an audit within each
+cancer type would need more events than most have in TCGA.
+
+Further limits of Study 1, including the tissue labels and the analyses added after the
+first results, are discussed in Appendix~\ref{app:discussion1}. The most direct next steps
+are an external cohort audited with the rules fixed in advance, audits within single cancer
+types as their event counts allow, and a reader study asking whether an audited report
+changes a pathologist's judgement.
