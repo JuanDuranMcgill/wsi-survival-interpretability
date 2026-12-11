@@ -1,0 +1,478 @@
+%%PART A1_study2
+\paragraph{Study 2: the seventeen carcinoma types}
+Study 2 uses the $17$ TCGA carcinoma types in which at least $50$ patients with a
+diagnostic slide had a PFI event (Table~\ref{tab:cohort17}). Bladder and breast
+cancer, the two cohorts of Study 1, are among them. As in Study 1, one slide per patient
+enters the model. The checks use the $6{,}705$ patients with a held-out risk score and
+clinical data ($1{,}874$ events). The clinical variables for check ``R'' are age, sex, stage, grade, a flag for each missing stage or grade, and the
+cancer type.
+
+\begin{table}[H]
+\centering
+\caption{\small Study 2 cohort by cancer type. Hospitals are distinct TCGA institutions ($136$ in all). Patients and events: those with a
+held-out risk score and clinical data, used by the checks; the cohort itself has $6{,}937$
+patients and $1{,}998$ events. C-index within the type, from each patient's risk
+averaged over the rounds in which their hospital was held out (pooled over types:
+$0.625$; the main text reports the mean over rounds, $0.636$). In
+Study 1, bladder and breast patients were ranked with $0.622$ and $0.607$.}
+\label{tab:cohort17}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrr}
+\hline
+\textbf{Cancer type} & \textbf{Hospitals} & \textbf{Patients} & \textbf{Events} &
+\textbf{C-index} \\
+\hline
+Bladder urothelial carcinoma (BLCA) & 33 & $383$ & $163$ & $0.63$ \\
+Breast invasive carcinoma (BRCA) & 38 & $1{,}055$ & $139$ & $0.65$ \\
+Cervical squamous cell carcinoma (CESC) & 29 & $269$ & $63$ & $0.56$ \\
+Colon adenocarcinoma (COAD) & 24 & $449$ & $120$ & $0.58$ \\
+Oesophageal carcinoma (ESCA) & 18 & $156$ & $76$ & $0.67$ \\
+Head and neck squamous cell carcinoma (HNSC) & 26 & $449$ & $181$ & $0.59$ \\
+Kidney renal clear-cell carcinoma (KIRC) & 18 & $511$ & $153$ & $0.71$ \\
+Kidney renal papillary carcinoma (KIRP) & 31 & $270$ & $55$ & $0.77$ \\
+Liver hepatocellular carcinoma (LIHC) & 33 & $213$ & $103$ & $0.60$ \\
+Lung adenocarcinoma (LUAD) & 33 & $469$ & $193$ & $0.58$ \\
+Lung squamous cell carcinoma (LUSC) & 33 & $436$ & $121$ & $0.60$ \\
+Ovarian serous cystadenocarcinoma (OV) & 11 & $39$ & $21$ & $0.53$ \\
+Pancreatic adenocarcinoma (PAAD) & 27 & $183$ & $109$ & $0.59$ \\
+Prostate adenocarcinoma (PRAD) & 27 & $403$ & $74$ & $0.69$ \\
+Stomach adenocarcinoma (STAD) & 22 & $412$ & $136$ & $0.63$ \\
+Thyroid carcinoma (THCA) & 21 & $506$ & $52$ & $0.57$ \\
+Uterine corpus endometrial carcinoma (UCEC) & 29 & $502$ & $115$ & $0.59$ \\
+\hline
+All & $136$ & $6{,}705$ & $1{,}874$ & $0.63$ \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+%%PART A2_study2
+\paragraph{Study 2: a tissue classifier on UNI-2}
+CONCH prompts labelled only about half of the tiles of a public colon set correctly, so
+Study 2 labels each tile with a small classifier that reads its UNI-2 embedding. It decides
+first whether a tile is tumour, then which other tissue it is, with two logistic
+regressions calibrated by temperature scaling. It was trained on public tiles that
+pathologists had labelled and tested on hospitals and slides it never saw, at the $64\,\mu$m
+field of our tiles. Each tile goes to tumour, normal epithelium, stroma (with vessels and
+muscle), immune cells or fat; tiles it cannot place go to an ``other'' class that the
+model does not use.
+
+Each class had a pass mark, fixed before any result. Tumour against normal tissue
+passed in all $17$ organs: on held-out TCGA tiles the classifier found at least $97.4\%$ of
+tumour tiles in every type, and called at most $0.7\%$ of normal GTEx tissue tumour.
+Held-out recall was $0.90$ to $0.99$ and precision $0.93$ to $0.95$ for normal epithelium,
+$0.92$ to $1.00$ and $0.80$ to $0.99$ for immune cells, and $0.97$ and $1.00$ for fat.
+Tumour precision was lower on one colon set ($0.74$). Stroma narrowly missed its bar
+(recall $0.843$ against $0.85$ on BCSS; recall $0.77$ and precision $0.65$ on a kidney
+set) and was kept as its own class so that tumour and stroma could be told apart. Stroma covers on average $14\%$ of tiles in papillary kidney cancer and up to
+$64\%$ in prostate cancer.
+
+%%PART A3_study2
+\paragraph{Study 2: training and runs}
+The model is the one described above, with five tissue types. Each training batch holds
+one cancer type, and the Cox loss compares patients only within that type. The tissue
+weights learn ten times faster than in Study 1, because at the original rate they stayed
+close to equal; ABMIL is trained the same way. Each of $20$ rounds holds out whole
+hospitals, stratified by cancer type, so that between $2\%$ and $40\%$ of a type's patients
+are held out in a round, and every patient is scored by models that never saw their
+hospital. Each round trains for $10$ epochs, and all checks read the model at the epoch with
+the best mean C-index over the rounds (the third epoch for the main model). As in Study 1,
+choosing the epoch on held-out patients makes the C-index slightly optimistic. The checks
+compare measures within that one epoch.
+
+The runs are the main model, the same model with the weights at the Study 1 rate, ABMIL,
+the planted-stroma model, $12$ cohort-size subsets with $5$ rounds each, and, for every
+setting of check ``R'', $20$ runs on risk scores shuffled within cancer type.
+
+%%PART A4_study2
+\paragraph{Study 2: context}
+Within cancer types the model reached a C-index of $0.636$ and ABMIL $0.644$ (means over
+rounds). By cancer type it ranged from $0.53$ to
+$0.77$ (Table~\ref{tab:cohort17}); bladder and breast
+patients were ranked slightly better than in Study 1. No clinical-only Cox model was fitted
+on the full Study 2 cohort, so this context is not given here as it is for Study 1.
+
+Scan magnification differs between TCGA hospitals, and the cell features count nuclei in
+fixed $512\,\mu$m windows. Without the slides scanned at $20\times$, the cell features gave
+the same verdicts: 5 of the $10$ HoVer-Net
+features and 8 of the $17$ HistoPLUS
+features were still linked to outcome ($6{,}613$ and $6{,}589$
+patients), and the HoVer-Net features still explained the risk score ($R^2$
+$0.28$, against $-0.01$ for shuffled scores).
+
+%%PART A5
+To see how the verdicts depend on cohort size, the model was retrained on random subsets
+of the $17$ types with $150$, $300$, $600$ and $1{,}200$ events, drawn within each cancer
+type. Each size was drawn three times, with $5$ rounds per subset, all at the faster weight
+rate, and a check passes at a size if it passes in at least two of the three subsets
+(Table~\ref{tab:curve}). Check ``E'' depends only on the features and the outcome, not
+on the model, so it was not repeated on the subsets.
+
+\begin{table}[H]
+\centering
+\caption{\small Cohort-size subsets of Study 2: repeats (of three) passing each test.
+C-index within cancer type, range over the three repeats. Check ``R'' with clinical
+variables at the median cut-off. A size passes with at least $2$; counts below $2$ are a fail.}
+\label{tab:curve}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{rrcccccc}
+\hline
+\textbf{Events} & \textbf{Patients} & \textbf{C-index} & \textbf{I: weights} & \textbf{I: outcome} &
+\textbf{R: predictable} & \textbf{R: differs} & \textbf{R: beats no skill} \\
+\hline
+$150$ & $439$ & $0.54$--$0.56$ & 1 & 0 & 2 & 0 & 0 \\
+$300$ & $888$ & $0.57$--$0.61$ & 1 & 1 & 3 & 0 & 2 \\
+$600$ & $1{,}789$ & $0.58$--$0.60$ & 2 & 2 & 3 & 1 & 0 \\
+$1{,}200$ & $3{,}566$ & $0.60$--$0.62$ & 3 & 3 & 3 & 3 & 3 \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+%%PART B3
+Table~\ref{tab:shapley17} gives, for each tissue type of the main Study 2 model, its
+weight, its Shapley value on the C-index, the C-index lost when it alone is removed, and its
+share of what the risk score uses, all from the same $20$ rounds. Tumour and stroma lead on
+every measure, and removing either one costs C-index while removing any other costs none
+that can be told from zero. The first question of check ``I'' gives $\rho = 0.90$
+(exact permutation $p = 0.042$; with five tissue types, $0.90$ is the lowest value that can
+pass), and the second gives $\rho = 0.70$ (bootstrap $95\%$ interval $0.50$ to $1.00$). With the weights at the Study 1 rate the two values were the same,
+$0.90$ and $0.70$ (interval $0.50$ to $0.90$).
+
+\begin{table}[H]
+\centering
+\caption{\small Study 2, check ``I'': weight (\%), Shapley value on the within-type
+C-index (percentage points), deletion (change in C-index when the tissue type alone is
+removed, percentage points) and share of what the risk score uses (\%), with $95\%$
+intervals over the $20$ rounds. Baseline C-index $0.625$ ($0.617$ to $0.633$).}
+\label{tab:shapley17}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lcccc}
+\hline
+\textbf{Tissue type} & \textbf{Weight (\%)} & \textbf{Shapley (pp)} & \textbf{Deletion (pp)} & \textbf{Model use (\%)} \\
+\hline
+Tumour & $30.8$ [$29.5$, $32.2$] & $+5.33$ [$+4.62$, $+6.05$] & $-2.52$ [$-3.15$, $-1.90$] & $40.2$ [$36.9$, $43.6$] \\
+Stroma & $23.4$ [$22.1$, $24.8$] & $+5.04$ [$+4.65$, $+5.42$] & $-1.84$ [$-2.16$, $-1.52$] & $27.1$ [$24.4$, $29.7$] \\
+Normal epithelium & $16.7$ [$15.4$, $18.1$] & $+0.43$ [$-0.08$, $+0.94$] & $+0.29$ [$+0.02$, $+0.57$] & $10.8$ [$9.2$, $12.3$] \\
+Immune & $15.7$ [$14.6$, $16.8$] & $+0.75$ [$+0.40$, $+1.10$] & $+0.02$ [$-0.18$, $+0.21$] & $12.7$ [$10.5$, $14.8$] \\
+Fat & $13.3$ [$11.9$, $14.6$] & $+0.96$ [$+0.66$, $+1.27$] & $+0.05$ [$-0.13$, $+0.24$] & $9.3$ [$7.9$, $10.7$] \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\paragraph{The planted signal in stroma}
+The planted test of Study 1 projects a tissue type's mean embedding on a random direction.
+In Study 2 that signal was shared with the other tissue types: the same projection of the
+other types correlated $0.58$ to $0.68$ with stroma's, and on a first run stroma ranked only
+fourth by weight. The final test therefore plants a signal specific to stroma, taken after
+removing the main directions of variation of each other tissue type, with a within-type
+C-index of $0.749$ for the true risk. Stroma explained it ($R^2$ $0.29$) and the other types
+did not ($-0.16$). The model ranked stroma first by weight, by Shapley value and by what it
+uses. Check ``I'' still gave a mixed result. The second question passed ($\rho = 0.70$,
+interval $0.10$ to $0.90$) and the first did not ($\rho = 0.30$, $p = 0.34$).
+
+\paragraph{Controls not repeated}
+The shuffled-outcome run, retraining without chosen tissue types, masked removal and the
+graph diffusion variant were run in Study 1 only. In Study 2 every risk score already comes
+from hospitals the model never saw, and the slower weight rate was checked as above.
+
+%%PART C3
+The feature families were fixed before their results were seen. The tissue-arrangement
+features (Table~\ref{tab:e_tissue}) describe the share of each tissue type, how often one
+type sits next to another (for example \texttt{immune\_to\_stroma}, the share of immune
+tiles' eight neighbours that are stroma), the size and number of tumour pieces, and how
+spread out each type is. The cell features count nuclei by type in eight $512\,\mu$m windows
+per slide and summarise their density in tumour and stroma, their distance to cancer cells
+and the size of cancer nuclei (Tables~\ref{tab:e_hovernet} and~\ref{tab:e_histoplus}).
+HistoAtlas gives $37$ features per slide (Table~\ref{tab:e_histoatlas}); it has no kidney
+slides that match ours, so it leaves out the two kidney types. The pass threshold,
+$q < 0.025$, splits the usual $0.05$ between the two primary families, tissue arrangement
+and HoVer-Net. The tissue-arrangement test excludes the patients on whom the family was
+explored before it was fixed.
+
+\begin{table}[H]
+\centering
+\caption{\small Study 2, tissue arrangement (5{,}885 patients, 1{,}696 events). Hazard ratio per standard deviation and Benjamini-Hochberg $q$ against PFI, Cox model
+stratified by cancer type; $\checkmark$, $q < 0.025$. }
+\label{tab:e_tissue}
+\scriptsize
+\begin{tabular}{lccc}
+\hline
+\textbf{Feature} & \textbf{HR} & \textbf{$q$} & \\
+\hline
+\texttt{share\_immune} & $0.86$ & $0.00015$ & \checkmark \\
+\texttt{share\_normal\_epithelium} & $0.87$ & $0.00015$ & \checkmark \\
+\texttt{immune\_to\_immune} & $0.90$ & $0.00015$ & \checkmark \\
+\texttt{tumour\_to\_immune} & $0.87$ & $0.0002$ & \checkmark \\
+\texttt{immune\_to\_stroma} & $1.10$ & $0.00056$ & \checkmark \\
+\texttt{stroma\_to\_immune} & $0.90$ & $0.0014$ & \checkmark \\
+\texttt{regions\_tissue} & $0.92$ & $0.0031$ & \checkmark \\
+\texttt{stroma\_to\_tumour} & $1.08$ & $0.0076$ & \checkmark \\
+\texttt{largest\_tumour\_piece\_share} & $0.93$ & $0.023$ & \checkmark \\
+\texttt{tumour\_to\_stroma} & $1.09$ & $0.023$ & \checkmark \\
+\texttt{share\_other} & $1.06$ & $0.06$ &  \\
+\texttt{share\_tumour} & $1.05$ & $0.13$ &  \\
+\texttt{spread\_immune} & $1.05$ & $0.13$ &  \\
+\texttt{spread\_tumour} & $1.04$ & $0.25$ &  \\
+\texttt{stroma\_to\_stroma} & $0.97$ & $0.3$ &  \\
+\texttt{spread\_stroma} & $0.97$ & $0.36$ &  \\
+\texttt{regions\_tumour} & $1.02$ & $0.54$ &  \\
+\texttt{share\_stroma} & $0.98$ & $0.66$ &  \\
+\texttt{log\_tissue\_tiles} & $1.02$ & $0.66$ &  \\
+\texttt{share\_fat} & $0.98$ & $0.66$ &  \\
+\texttt{immune\_to\_tumour} & $1.01$ & $0.86$ &  \\
+\texttt{tumour\_to\_tumour} & $1.00$ & $0.99$ &  \\
+\texttt{tumour\_pieces\_per\_100} & $1.00$ & $0.99$ &  \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\small Study 2, cell counts from HoVer-Net (6{,}937 patients). Hazard ratio per standard deviation and Benjamini-Hochberg $q$ against PFI, Cox model
+stratified by cancer type; $\checkmark$, $q < 0.025$. }
+\label{tab:e_hovernet}
+\scriptsize
+\begin{tabular}{lccc}
+\hline
+\textbf{Feature} & \textbf{HR} & \textbf{$q$} & \\
+\hline
+\texttt{cancer\_nuclear\_area\_mean} & $1.11$ & $0.00015$ & \checkmark \\
+\texttt{cancer\_nuclear\_area\_cv} & $1.12$ & $0.00035$ & \checkmark \\
+\texttt{immune\_density\_stroma} & $0.90$ & $0.00035$ & \checkmark \\
+\texttt{immune\_to\_cancer\_median\_distance} & $1.04$ & $0.0004$ & \checkmark \\
+\texttt{immune\_density\_tumour} & $0.90$ & $0.0012$ & \checkmark \\
+\texttt{immune\_exclusion} & $1.05$ & $0.067$ &  \\
+\texttt{connective\_density\_stroma} & $0.96$ & $0.23$ &  \\
+\texttt{cancer\_density\_tumour} & $0.97$ & $0.33$ &  \\
+\texttt{dead\_per\_1000\_cancer} & $1.01$ & $0.37$ &  \\
+\texttt{immune\_near\_cancer\_share} & $0.98$ & $0.37$ &  \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\small Study 2, cell features from HistoPLUS (6{,}913 patients). Hazard ratio per standard deviation and Benjamini-Hochberg $q$ against PFI, Cox model
+stratified by cancer type; $\checkmark$, $q < 0.025$. }
+\label{tab:e_histoplus}
+\scriptsize
+\begin{tabular}{lccc}
+\hline
+\textbf{Feature} & \textbf{HR} & \textbf{$q$} & \\
+\hline
+\texttt{lymph\_density\_stroma} & $0.86$ & $8e-06$ & \checkmark \\
+\texttt{cancer\_nuclear\_area\_mean} & $1.12$ & $3.8e-05$ & \checkmark \\
+\texttt{cancer\_nuclear\_area\_cv} & $1.09$ & $0.0012$ & \checkmark \\
+\texttt{lymph\_density\_tumour} & $0.87$ & $0.0012$ & \checkmark \\
+\texttt{apoptotic\_per\_1000\_cancer} & $1.05$ & $0.0046$ & \checkmark \\
+\texttt{macrophage\_density\_tumour} & $0.92$ & $0.0046$ & \checkmark \\
+\texttt{plasmocyte\_density\_stroma} & $0.92$ & $0.0046$ & \checkmark \\
+\texttt{macrophage\_near\_cancer\_share} & $1.07$ & $0.011$ & \checkmark \\
+\texttt{macrophage\_density\_stroma} & $0.94$ & $0.043$ &  \\
+\texttt{mitotic\_per\_1000\_cancer} & $1.02$ & $0.088$ &  \\
+\texttt{fibroblast\_density\_stroma} & $0.95$ & $0.093$ &  \\
+\texttt{immune\_exclusion} & $1.04$ & $0.16$ &  \\
+\texttt{eosinophil\_density\_tissue} & $0.96$ & $0.18$ &  \\
+\texttt{neutrophil\_density\_tissue} & $0.97$ & $0.34$ &  \\
+\texttt{lymph\_to\_cancer\_median\_distance} & $0.97$ & $0.53$ &  \\
+\texttt{cancer\_density\_tumour} & $1.02$ & $0.57$ &  \\
+\texttt{lymph\_near\_cancer\_share} & $1.00$ & $0.95$ &  \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\small Study 2, HistoAtlas features (5{,}521 patients). Hazard ratio per standard deviation and Benjamini-Hochberg $q$ against PFI, Cox model
+stratified by cancer type; $\checkmark$, $q < 0.025$. Kidney types not included.}
+\label{tab:e_histoatlas}
+\scriptsize
+\begin{tabular}{lccc}
+\hline
+\textbf{Feature} & \textbf{HR} & \textbf{$q$} & \\
+\hline
+\texttt{tumor\_lymphocyte\_nn\_distance\_front} & $1.06$ & $2.3e-05$ & \checkmark \\
+\texttt{lymphocyte\_density\_heterogeneity\_tumor} & $0.86$ & $0.00021$ & \checkmark \\
+\texttt{stromal\_cellularity\_heterogeneity} & $0.88$ & $0.00022$ & \checkmark \\
+\texttt{intratumoral\_lymphocyte\_density} & $0.87$ & $0.00022$ & \checkmark \\
+\texttt{interface\_normalized\_immune\_pressure} & $0.84$ & $0.00022$ & \checkmark \\
+\texttt{lymphocyte\_infiltration\_ratio\_front} & $0.89$ & $0.00045$ & \checkmark \\
+\texttt{deep\_intratumoral\_lymphocyte\_fraction} & $0.89$ & $0.00045$ & \checkmark \\
+\texttt{peritumoral\_fibroblast\_enrichment} & $0.88$ & $0.00094$ & \checkmark \\
+\texttt{stromal\_lymphocyte\_density} & $0.91$ & $0.0034$ & \checkmark \\
+\texttt{tumor\_nuclear\_area\_median} & $1.09$ & $0.0072$ & \checkmark \\
+\texttt{myeloid\_infiltration\_ratio\_front} & $0.89$ & $0.0082$ & \checkmark \\
+\texttt{largest\_tumor\_component\_share} & $0.93$ & $0.034$ &  \\
+\texttt{tumor\_region\_solidity} & $1.06$ & $0.056$ &  \\
+\texttt{tumor\_cell\_density\_heterogeneity} & $0.94$ & $0.056$ &  \\
+\texttt{intratumoral\_eosinophil\_density} & $0.93$ & $0.068$ &  \\
+\texttt{mitotic\_index\_tumor} & $0.94$ & $0.088$ &  \\
+\texttt{tumor\_front\_fraction} & $1.06$ & $0.15$ &  \\
+\texttt{tumor\_nuclear\_eccentricity\_median} & $1.06$ & $0.2$ &  \\
+\texttt{intratumoral\_cancer\_cell\_density} & $1.05$ & $0.21$ &  \\
+\texttt{invasion\_depth\_p75} & $1.04$ & $0.32$ &  \\
+\texttt{tumor\_stroma\_interface\_density} & $0.96$ & $0.36$ &  \\
+\texttt{intratumoral\_myeloid\_lymphoid\_tilt} & $1.03$ & $0.37$ &  \\
+\texttt{tumor\_fibroblast\_coupling\_front} & $1.03$ & $0.4$ &  \\
+\texttt{fibroblast\_density\_stroma} & $0.97$ & $0.49$ &  \\
+\texttt{tumor\_pleomorphism\_index} & $1.02$ & $0.61$ &  \\
+\texttt{stroma\_area\_fraction} & $0.98$ & $0.61$ &  \\
+\texttt{peritumoral\_immune\_richness} & $0.98$ & $0.64$ &  \\
+\texttt{apoptosis\_mitosis\_ratio\_tumor} & $0.98$ & $0.64$ &  \\
+\texttt{tumor\_nuclear\_irregularity\_iqr} & $1.02$ & $0.65$ &  \\
+\texttt{fibroblast\_lymphocyte\_proximity\_stroma} & $1.01$ & $0.66$ &  \\
+\texttt{immune\_desert\_fraction} & $1.01$ & $0.66$ &  \\
+\texttt{tumor\_area\_fraction} & $0.98$ & $0.68$ &  \\
+\texttt{stromal\_inflammatory\_tilt} & $0.99$ & $0.73$ &  \\
+\texttt{apoptotic\_index\_tumor} & $0.99$ & $0.77$ &  \\
+\texttt{eosinophil\_neutrophil\_ratio\_peritumoral} & $0.99$ & $0.77$ &  \\
+\texttt{tumor\_nuclear\_irregularity\_median} & $0.99$ & $0.77$ &  \\
+\texttt{intratumoral\_neutrophil\_density} & $0.99$ & $0.77$ &  \\
+\hline
+\end{tabular}
+\end{table}
+
+
+\paragraph{Texture features}
+The texture features were computed during an early phase of Study 2, on the first
+$1{,}789$ patients with a held-out risk score ($508$ events), and
+were not computed on the full cohort. The rule that a feature must be
+present on $90\%$ of slides removed $504$ of the $840$ features, every immune, fat and
+normal-epithelium feature among them; of the $312$ kept, $10$ had $p < 0.05$ and none
+$p < 0.01$, where chance alone would give about $16$ and $3$, and the smallest $q$ was $0.97$.
+None of the removed features passed either, tested on the patients who have them. Within a
+cancer type, the hospital explained a median $42\%$ of their variation (interquartile range
+$37$ to $47\%$).
+
+%%PART D3
+For Study 2, each setting of check ``R'' (three sets of predictors, four cut-offs) was
+also run on $20$ risk scores shuffled within cancer type, and the real AUROC had to beat the
+95th percentile of these (Table~\ref{tab:auroc17}). With clinical variables the shuffled
+scores often passed the predictability test themselves, up to $18$ of $20$ times at the
+median cut-off, because a patient's error depends on how many patients of the same type
+they can be compared with, and the cancer type is among the predictors. With the
+biomarkers they passed far less often. The HistoAtlas arm leaves out the two kidney types.
+Table~\ref{tab:groups17} lists every recurring group whose C-index interval excluded the
+value for all evaluation patients; the intervals are not corrected for the number of
+groups. The image-feature predictors were added after the clinical results had been seen,
+with the same rules.
+
+\begin{table}[H]
+\centering
+\caption{\small Study 2, check ``R'' for the main model. Evaluation patients and high-error prevalence; AUROC of the error classifier;
+95th percentile of the AUROC for risk scores shuffled within cancer type, and how many of $20$ shuffles passed the
+predictability test; recurring groups whose C-index interval excludes the value for all evaluation patients.}
+\label{tab:auroc17}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrrrr}
+\hline
+\textbf{Predictors} & \textbf{Cut-off} & \textbf{Patients} & \textbf{Prev.} & \textbf{AUROC} &
+\textbf{No skill, p95} & \textbf{Shuffles passing} & \textbf{Groups differing} \\
+\hline
+Clinical variables & median & $2{,}682$ & $0.49$ & $0.612$ & $0.578$ & $18$ & $8$ of $20$ \\
+ & 70th & $2{,}682$ & $0.29$ & $0.610$ & $0.572$ & $17$ & $4$ of $20$ \\
+ & 80th & $2{,}682$ & $0.20$ & $0.566$ & $0.588$ & $15$ & $0$ of $20$ \\
+ & 90th & $2{,}682$ & $0.10$ & $0.570$ & $0.602$ & $12$ & $10$ of $20$ \\
+Tissue arrangement & median & $2{,}682$ & $0.49$ & $0.610$ & $0.538$ & $2$ & $0$ of $13$ \\
+ & 70th & $2{,}682$ & $0.29$ & $0.613$ & $0.543$ & $4$ & $1$ of $20$ \\
+ & 80th & $2{,}682$ & $0.20$ & $0.611$ & $0.547$ & $4$ & $2$ of $20$ \\
+ & 90th & $2{,}682$ & $0.10$ & $0.639$ & $0.558$ & $2$ & $1$ of $20$ \\
+HistoAtlas & median & $2{,}122$ & $0.48$ & $0.587$ & $0.558$ & $10$ & $0$ of $7$ \\
+ & 70th & $2{,}123$ & $0.29$ & $0.594$ & $0.550$ & $6$ & $0$ of $18$ \\
+ & 80th & $2{,}123$ & $0.20$ & $0.639$ & $0.555$ & $5$ & $0$ of $20$ \\
+ & 90th & $2{,}122$ & $0.10$ & $0.643$ & $0.583$ & $4$ & $1$ of $20$ \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+\begin{scriptsize}
+\begin{xltabular}{\linewidth}{>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}Xrcc}
+\caption{\small Study 2: recurring groups whose C-index (within cancer type, $95\%$ interval) excludes the
+value for all evaluation patients (last column). Rules on standardised variables as MED3pa reports them;
+\texttt{type\_X} $> 0.5$ means cancer type X.}
+\label{tab:groups17}\\
+\hline
+\textbf{Setting} & \textbf{Rule} & \textbf{$n$} & \textbf{C-index} & \textbf{All} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Setting} & \textbf{Rule} & \textbf{$n$} & \textbf{C-index} & \textbf{All} \\
+\hline
+\endhead
+Clinical variables, median & type\_KIRP $>$ 0.5 [0.5, 0.5] & 125 & $0.766$ [$0.660$, $0.860$] & $0.649$ \\
+Clinical variables, median & type\_KIRC $>$ 0.5 [0.5, 0.5] AND type\_KIRP $\le$ 0.5 [0.5, 0.5] & 195 & $0.777$ [$0.710$, $0.838$] & $0.649$ \\
+Clinical variables, median & type\_KIRC $>$ 0.5 [0.5, 0.5] & 195 & $0.777$ [$0.710$, $0.838$] & $0.649$ \\
+Clinical variables, median & age $\le$ 0.1323 [-0.7183, 1.6256] AND type\_KIRC $>$ 0.5 [0.5, 0.5] AND type\_KIRP $\le$ 0.5 [0.5, 0.5] & 125 & $0.749$ [$0.664$, $0.824$] & $0.649$ \\
+Clinical variables, median & age $>$ -0.0378 [-1.8524, 0.8317] AND type\_KIRC $>$ 0.5 [0.5, 0.5] AND type\_KIRP $\le$ 0.5 [0.5, 0.5] & 83 & $0.840$ [$0.751$, $0.917$] & $0.649$ \\
+Clinical variables, median & stage $>$ 1.5 [1.5, 3.5] AND type\_KIRC $>$ 0.5 [0.5, 0.5] AND type\_KIRP $\le$ 0.5 [0.5, 0.5] & 88 & $0.736$ [$0.653$, $0.813$] & $0.649$ \\
+Clinical variables, median & type\_KIRC $\le$ 0.5 [0.5, 0.5] AND type\_KIRP $>$ 0.5 [0.5, 0.5] & 125 & $0.766$ [$0.660$, $0.860$] & $0.649$ \\
+Clinical variables, median & stage $>$ 1.5 [1.5, 2.5] AND type\_KIRC $>$ 0.5 [0.5, 0.5] & 88 & $0.736$ [$0.653$, $0.813$] & $0.649$ \\
+Clinical variables, 70th & type\_KIRC $>$ 0.5 [0.5, 0.5] & 197 & $0.735$ [$0.662$, $0.800$] & $0.634$ \\
+Clinical variables, 70th & age $>$ -0.0756 [-1.7768, 1.1341] AND type\_KIRC $>$ 0.5 [0.5, 0.5] & 97 & $0.740$ [$0.650$, $0.820$] & $0.634$ \\
+Clinical variables, 70th & stage $\le$ 0.5 [0.5, 2.5] AND type\_KIRC $\le$ 0.5 [0.5, 0.5] AND type\_KIRP $\le$ 0.5 [0.5, 0.5] & 217 & $0.754$ [$0.642$, $0.852$] & $0.634$ \\
+Clinical variables, 70th & age $>$ -0.0189 [-2.1926, 0.6049] AND stage $\le$ 0.5 [0.5, 2.5] AND type\_KIRC $\le$ 0.5 [0.5, 0.5] & 110 & $0.828$ [$0.728$, $0.910$] & $0.634$ \\
+Clinical variables, 90th & type\_KIRC $>$ 0.5 [0.5, 0.5] & 195 & $0.783$ [$0.714$, $0.846$] & $0.639$ \\
+Clinical variables, 90th & type\_KIRC $\le$ 0.5 [0.5, 0.5] AND type\_KIRP $>$ 0.5 [0.5, 0.5] & 83 & $0.814$ [$0.707$, $0.910$] & $0.639$ \\
+Clinical variables, 90th & age $>$ -0.0378 [-0.8695, 0.9829] AND type\_KIRC $>$ 0.5 [0.5, 0.5] & 90 & $0.778$ [$0.651$, $0.883$] & $0.639$ \\
+Clinical variables, 90th & age $\le$ -0.0189 [-0.8317, 0.9829] AND type\_KIRC $>$ 0.5 [0.5, 0.5] & 105 & $0.784$ [$0.710$, $0.857$] & $0.639$ \\
+Clinical variables, 90th & age $>$ -0.4158 [-2.1548, 0.7561] AND type\_KIRC $\le$ 0.5 [0.5, 0.5] AND type\_KIRP $>$ 0.5 [0.5, 0.5] & 60 & $0.818$ [$0.696$, $0.924$] & $0.639$ \\
+Clinical variables, 90th & male $>$ 0.5 [0.5, 0.5] AND type\_KIRC $>$ 0.5 [0.5, 0.5] & 130 & $0.799$ [$0.726$, $0.870$] & $0.639$ \\
+Clinical variables, 90th & age $\le$ -0.189 [-1.6256, 0.7561] AND type\_KIRC $\le$ 0.5 [0.5, 0.5] AND type\_KIRP $>$ 0.5 [0.5, 0.5] & 32 & $0.844$ [$0.706$, $0.972$] & $0.639$ \\
+Clinical variables, 90th & stage $>$ 2.0 [1.5, 3.5] AND type\_KIRC $>$ 0.5 [0.5, 0.5] & 74 & $0.735$ [$0.645$, $0.811$] & $0.639$ \\
+Clinical variables, 90th & type\_KIRP $>$ 0.5 [0.5, 0.5] & 83 & $0.814$ [$0.707$, $0.910$] & $0.639$ \\
+Clinical variables, 90th & grade $>$ 2.5 [0.5, 3.5] AND type\_KIRC $>$ 0.5 [0.5, 0.5] & 114 & $0.737$ [$0.656$, $0.816$] & $0.639$ \\
+Tissue arrangement, 70th & regions\_tissue $\le$ 0.4683 [-0.2935, 1.3398] AND share\_normal\_epithelium $>$ -0.2626 [-0.4491, 0.8906] AND stroma\_to\_tumour $>$ -0.4399 [-0.8641, -0.0545] & 345 & $0.523$ [$0.418$, $0.626$] & $0.634$ \\
+Tissue arrangement, 80th & stroma\_to\_tumour $\le$ -0.745 [-0.9451, -0.5841] & 546 & $0.538$ [$0.456$, $0.623$] & $0.637$ \\
+Tissue arrangement, 80th & share\_normal\_epithelium $\le$ 0.0739 [-0.3572, 4.2925] AND share\_normal\_epithelium $>$ -0.3032 [-0.45, 0.1582] AND stroma\_to\_tumour $>$ -0.5832 [-0.7509, -0.0181] & 373 & $0.730$ [$0.650$, $0.804$] & $0.637$ \\
+Tissue arrangement, 90th & share\_normal\_epithelium $\le$ -0.2917 [-0.4328, 0.1924] AND stroma\_to\_tumour $>$ -0.3232 [-0.8756, 0.0914] & 934 & $0.593$ [$0.550$, $0.632$] & $0.639$ \\
+HistoAtlas, 90th & intratumoral\_lymphocyte\_density $>$ 0.0576 [-0.473, 0.5702] & 588 & $0.591$ [$0.533$, $0.645$] & $0.646$ \\
+\hline
+\end{xltabular}
+\end{scriptsize}
+
+%%PART D4_study2
+\paragraph{ABMIL in Study 2}
+ABMIL, trained the same way, reached a C-index of $0.644$ within cancer types. Check
+``R'' gave it a picture close to our model's (Table~\ref{tab:auroc17abmil}). Check ``I''
+was not run for ABMIL in Study 2, since it has no weights, and check ``E'' does not depend on
+the model except for the surrogate's $R^2$, which was computed for our model.
+
+\begin{table}[H]
+\centering
+\caption{\small Study 2, check ``R'' for ABMIL. Evaluation patients and high-error prevalence; AUROC of the error classifier;
+95th percentile of the AUROC for risk scores shuffled within cancer type, and how many of $20$ shuffles passed the
+predictability test; recurring groups whose C-index interval excludes the value for all evaluation patients.}
+\label{tab:auroc17abmil}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrrrr}
+\hline
+\textbf{Predictors} & \textbf{Cut-off} & \textbf{Patients} & \textbf{Prev.} & \textbf{AUROC} &
+\textbf{No skill, p95} & \textbf{Shuffles passing} & \textbf{Groups differing} \\
+\hline
+Clinical variables & median & $2{,}682$ & $0.49$ & $0.602$ & $0.579$ & $19$ & $1$ of $20$ \\
+ & 70th & $2{,}682$ & $0.29$ & $0.588$ & $0.581$ & $17$ & $2$ of $20$ \\
+ & 80th & $2{,}682$ & $0.20$ & $0.574$ & $0.607$ & $19$ & $5$ of $20$ \\
+ & 90th & $2{,}682$ & $0.10$ & $0.576$ & $0.602$ & $17$ & $2$ of $20$ \\
+Tissue arrangement & median & $2{,}682$ & $0.49$ & $0.618$ & $0.538$ & $4$ & $0$ of $12$ \\
+ & 70th & $2{,}682$ & $0.29$ & $0.617$ & $0.554$ & $6$ & $2$ of $20$ \\
+ & 80th & $2{,}682$ & $0.20$ & $0.631$ & $0.541$ & $1$ & $0$ of $20$ \\
+ & 90th & $2{,}682$ & $0.10$ & $0.645$ & $0.552$ & $1$ & $2$ of $20$ \\
+HistoAtlas & median & $2{,}122$ & $0.48$ & $0.597$ & $0.564$ & $8$ & $0$ of $8$ \\
+ & 70th & $2{,}122$ & $0.29$ & $0.609$ & $0.549$ & $3$ & $1$ of $20$ \\
+ & 80th & $2{,}123$ & $0.20$ & $0.622$ & $0.558$ & $4$ & $1$ of $20$ \\
+ & 90th & $2{,}122$ & $0.10$ & $0.648$ & $0.574$ & $3$ & $0$ of $19$ \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
