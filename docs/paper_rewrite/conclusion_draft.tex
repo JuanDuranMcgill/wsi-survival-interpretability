@@ -1,0 +1,23 @@
+\section{Conclusion}
+We asked whether the explanations a whole-slide survival model reports mean what they
+appear to mean, and built the \textbf{IER} audit to test them. In Study 1, our model and
+ABMIL were trained on bladder or breast cancer, with cohorts of the size most often
+published. They ranked patients about as well as such models do, yet their explanations
+failed most of the audit. The weights described the model rather than the tumour, the
+image features were not linked to outcome, and flagged groups rarely differed. In Study 2,
+our model was trained on $17$ carcinoma types with $1{,}998$ events. It reached a C-index of
+$0.64$ within cancer types, close to the $0.61$ to $0.63$ of Study 1, and passed most of
+the audit. \textbf{(I)} Its weights could be read like
+coefficients, pointing to tumour and stroma, and both what the model used and the outcome
+agreed with them. \textbf{(E)} Biomarkers a pathologist can read were linked to outcome and
+explained about a quarter of its risk score, while texture features failed.
+\textbf{(R)} Its errors were predictable beyond a model with no skill, and it flagged groups,
+such as patients with kidney cancer, in which it ranked patients better.
+
+Accuracy alone could not tell a model whose explanations fail from one whose explanations
+hold up. The audit could, and the model of Study 2 held up on most checks. With enough
+events, a model's explanations can pass the audit, and such a model is one with which a
+conversation about the clinic can begin. The audit must first be repeated on an external
+cohort, since we used TCGA alone. The audit can be
+run on any whole-slide survival model that can be scored with a tissue type removed.
+
