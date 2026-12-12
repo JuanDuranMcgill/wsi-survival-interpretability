@@ -34,14 +34,14 @@ conclude that the feature is linked to survival. If a group of patients is flagg
 low-error, they conclude that the model can be trusted for them. A claim that a model is
 ready for the clinic rests on readings like these.
 
-Where such readings have been tested, they have often failed. Outside pathology, very
-different attention patterns gave the same prediction~\cite{jain2019attention,serrano2019attention},
+Several studies have tested whether such outputs show what a model actually uses, and
+often they do not. Outside pathology, very different attention patterns gave the same prediction~\cite{jain2019attention,serrano2019attention},
 although attention has been defended as a plausible guide~\cite{wiegreffe2019attention}.
 Some heatmaps barely changed when the trained model was replaced by an untrained
 one~\cite{adebayo2018sanity}, and removing the pixels they ranked highest hurt accuracy no
 more than removing random pixels~\cite{hooker2019benchmark}. Pathology shows the same
-pattern. Attention separates important from unimportant regions less reliably than its
-reading assumes~\cite{cai2025attrimil}, methods that do not rely on attention reflect the
+pattern. Attention separates important from unimportant regions less reliably than readers
+assume~\cite{cai2025attrimil}, methods that do not rely on attention reflect the
 model more faithfully~\cite{hense2024xmil}, and editing slides by adding or removing tissue
 revealed more about prognostic models than their attention did~\cite{kaczmarzyk2024hippo}.
 A more direct test plants a known artificial signal in the data and checks whether the
