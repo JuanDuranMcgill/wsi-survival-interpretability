@@ -412,9 +412,11 @@ ABMIL, attention per unit tissue & 10 & 20 & -- & selected and final & 0.608 / 0
 \subsubsection{Study 2: training and runs}
 \label{app:runs2}
 The model is the one described above, with five tissue types. Each training batch holds
-one cancer type, and the Cox loss compares patients only within that type. The tissue
-weights learn ten times faster than in Study 1, because at the original rate they stayed
-close to equal. ABMIL is trained the same way. Each of $20$ rounds holds out whole
+one cancer type, and the Cox loss compares patients only within that type. The weights
+$a_r$ have a learning rate of $10^{-2}$. The other parameters have a base learning rate of
+$3 \times 10^{-5}$ and weight decay $10^{-3}$, which rises over three warm-up epochs and
+then falls along a cosine curve to $5 \times 10^{-6}$. ABMIL is trained with the same batches
+and loss. Each of $20$ rounds holds out whole
 hospitals, stratified by cancer type, so that between $2\%$ and $40\%$ of a type's patients
 are held out in a round, and every patient is scored by models that never saw their
 hospital. Each round trains for $10$ epochs, and all checks read the model at the epoch
