@@ -1,0 +1,104 @@
+\section{Introduction}
+
+AI models can now predict a cancer patient's risk of progression from a digitised
+whole-slide image (WSI), the high-resolution scan of the tumour slide that a pathologist
+reads under the microscope~\cite{chen2024towards,lu2024visual,duran2025beyond}. Many
+studies present such models as a step towards the clinic, as new prognostic biomarkers or
+as tools for cancer therapy~\cite{kather2019predicting,chen2022pancancer,xiang2025vision}.
+The evidence they give is mostly a single benchmark score, the concordance index
+(C-index)~\cite{chen2022pancancer,duran2025beyond}. It measures how well the predicted
+risks order patients by how long they stay free of progression.
+
+A high C-index shows that a model ranks patients well. It does not show what the ranking
+rests on. A model may rank patients by the tumour, or by how each hospital stained and
+scanned its slides~\cite{howard2021impact}. Nor does a single score show for which patients
+the ranking can be trusted. A clinician who is asked to use such a model needs answers to
+these questions first.
+
+We group these questions under three properties. The terms are used in several ways in
+machine learning~\cite{doshivelez2017rigorous,lipton2018mythos,rudin2019stop}, so we state
+how we use them here. Interpretability asks which tissue drives a prediction, as read from
+the model itself. Many models show this through attention, a number for how much each small
+region of the slide counts, drawn as a colour map called a heatmap. Others learn one weight
+for each tissue type~\cite{ilse2018attention,su2024cross,weers2025pixels,guo2023higt,javed2022additive,rymarczyk2022protomil}.
+Explainability asks whether features a pathologist can read explain the model's
+predictions. It is usually studied from outside the model, by fitting a simpler model to
+the risk score and reporting the features it ranks
+highest~\cite{early2022model,eijpe2026dimafx}. Reliability asks for which patients the
+predictions can be trusted, for instance by flagging groups of patients in whom the
+model's errors are high or low~\cite{lefebvre2026med3pa}.
+
+Each of these outputs invites a plain reading. If a heatmap lights up fat, readers conclude
+that fat drives the patient's risk. If the simpler model ranks a feature first, they
+conclude that the feature is linked to survival. If a group of patients is flagged as
+low-error, they conclude that the model can be trusted for them. A claim that a model is
+ready for the clinic rests on readings like these.
+
+Where such readings have been tested, they have often failed. Outside pathology, very
+different attention patterns gave the same prediction~\cite{jain2019attention,serrano2019attention},
+although attention has been defended as a plausible guide~\cite{wiegreffe2019attention}.
+Some heatmaps barely changed when the trained model was replaced by an untrained
+one~\cite{adebayo2018sanity}, and removing the pixels they ranked highest hurt accuracy no
+more than removing random pixels~\cite{hooker2019benchmark}. Pathology shows the same
+pattern. Attention separates important from unimportant regions less reliably than its
+reading assumes~\cite{cai2025attrimil}, methods that do not rely on attention reflect the
+model more faithfully~\cite{hense2024xmil}, and editing slides by adding or removing tissue
+revealed more about prognostic models than their attention did~\cite{kaczmarzyk2024hippo}.
+A more direct test plants a known artificial signal in the data and checks whether the
+output points to it~\cite{albuquerque2024characterizing,zhou2022feature}.
+
+For individual patients the evidence is thinnest. Current methods for explaining models
+have been argued to be too unreliable to guide decisions about individual
+patients~\cite{ghassemi2021false}, and whether WSI survival models are reliable for
+individual patients has rarely been studied~\cite{truhn2026artificial}.
+
+Reporting guidelines for clinical prediction models now cover machine learning. They set
+out what a study should report about how a model was built and how well it
+performs~\cite{collins2024tripod}. They do not say how to test whether a model's heatmaps,
+weights or flagged groups mean what they appear to mean. Until it has been tested, such an
+output is a hypothesis about the tissue, not a finding. What is missing is a procedure that
+states which test each kind of output needs, and that any research group can run on its
+own model.
+
+We built such a procedure, the \textbf{IER} audit, as a tool for researchers. It has three
+checks, one for each property, named \textbf{(I)}nterpretability,
+\textbf{(E)}xplainability and \textbf{(R)}eliability (Table~\ref{tab:audit},
+Fig.~\ref{fig:pipeline}). Each check takes an output as it is usually read and tests that
+reading. The interpretability check separates two questions that are usually treated as
+one. The first is whether a tissue type's weight reflects what the model actually uses.
+The second is whether that tissue is linked to survival. To our knowledge, no existing
+method separates the two. The explainability check tests whether the features that explain
+the risk score are themselves linked to survival. The reliability check tests whether the
+model's errors can be predicted, and whether its C-index really differs in the groups it
+flags.
+
+We ran the audit in two studies. Study 1 mirrors many published models. It trains two
+models on bladder and breast cancer from The Cancer Genome Atlas (TCGA), with fewer than
+$200$ progression events in each
+cancer~\cite{chen2022pancancer,duran2025beyond,eijpe2026dimafx}. The first is a model we
+designed so that its weights would show which tissue it relies on, and it has not been
+published before. The second is a standard attention-based model,
+ABMIL~\cite{ilse2018attention}. Study 2 trains our model on $17$ carcinoma types with
+$1{,}998$ progression events, and tests it on hospitals it never saw. The models of Study 1
+failed most checks. The model of Study 2 passed all three.
+
+This paper makes five contributions.
+\begin{enumerate}
+\item \textbf{The IER audit, a reusable tool with a reference implementation}
+(Table~\ref{tab:audit}, Section~\ref{sec:portability}). It needs only the model's risk
+scores for patients it was not trained on, its outputs for each tissue type, and the
+ability to run the model with a tissue type removed, so other groups can apply it to
+their own WSI survival models.
+\item \textbf{A test that separates the two questions about a tissue weight.}
+For each tissue type, the test computes its exact share of each patient's risk score and
+of the model's C-index (Shapley values, a standard way to share a total fairly among its
+contributors), and compares both with the weights. We checked the
+test on simulated outcomes driven by one chosen tissue type.
+\item \textbf{An adaptation of MED3pa~\cite{lefebvre2026med3pa} to survival data}, in which
+some patients' outcomes are not yet observed, with a test of whether the model performs
+differently in the groups it flags (Section~\ref{sec:reliability}).
+\item \textbf{Study 1, a demonstration of the full audit} on TCGA bladder and breast cancer,
+in which the models failed most checks.
+\item \textbf{Study 2, a second demonstration on $17$ carcinoma types}, in which our model,
+trained on enough patients, passed all three checks.
+\end{enumerate}
