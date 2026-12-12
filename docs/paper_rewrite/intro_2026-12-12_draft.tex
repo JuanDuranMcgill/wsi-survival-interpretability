@@ -28,14 +28,18 @@ highest~\cite{early2022model,eijpe2026dimafx}. Reliability asks for which patien
 predictions can be trusted, for instance by flagging groups of patients in whom the
 model's errors are high or low~\cite{lefebvre2026med3pa}.
 
-Each of these outputs invites a plain reading. If a model gives fat its highest weight,
-readers conclude that fat drives the patient's risk. If the simpler model ranks a feature first, they
-conclude that the feature is linked to survival. If a group of patients is flagged as
-low-error, they conclude that the model can be trusted for them. A claim that a model is
-ready for the clinic rests on readings like these.
+These outputs are easy to over-read. If a model gives fat its highest weight, readers may
+conclude that fat drives the patient's risk. That conclusion can be wrong in two ways. The
+model may not actually rely on fat, or fat may not be linked to survival. If a simpler model
+fitted to the risk score ranks a feature first, readers may conclude that the feature is
+linked to survival, but the simpler model only describes the risk score. If a group of
+patients is flagged as low-error, readers may conclude that the model can be trusted for
+them, but the model may rank those patients no better than anyone else. Claims that a model
+is ready for the clinic often rest on readings like these, made without a test.
 
-Several studies have tested whether such outputs show what a model actually uses, and
-often they do not. Outside pathology, very different attention patterns gave the same prediction~\cite{jain2019attention,serrano2019attention},
+Studies of attention and heatmaps give reason for this caution. When researchers tested
+whether these outputs reflect what a model bases its predictions on, they often found that
+they do not. Outside pathology, very different attention patterns gave the same prediction~\cite{jain2019attention,serrano2019attention},
 although attention has been defended as a plausible guide~\cite{wiegreffe2019attention}.
 Some heatmaps barely changed when the trained model was replaced by an untrained
 one~\cite{adebayo2018sanity}, and removing the pixels they ranked highest hurt accuracy no
