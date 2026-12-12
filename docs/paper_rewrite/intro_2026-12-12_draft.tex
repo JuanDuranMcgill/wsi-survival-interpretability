@@ -38,19 +38,17 @@ patients is flagged as low-error, readers may conclude that the model can be tru
 them, but the model may rank those patients no better than anyone else. Claims that a model
 is ready for the clinic often rest on readings like these, made without a test.
 
-Studies of attention and heatmaps give reason for this caution. When researchers tested
-whether these outputs reflect what a model bases its predictions on, they often found that
-they do not. Outside pathology, very different attention patterns gave the same prediction~\cite{jain2019attention,serrano2019attention},
-although attention has been defended as a plausible guide~\cite{wiegreffe2019attention}.
-Some heatmaps barely changed when the trained model was replaced by an untrained
-one~\cite{adebayo2018sanity}, and removing the pixels they ranked highest hurt accuracy no
-more than removing random pixels~\cite{hooker2019benchmark}. Pathology shows the same
-pattern. Attention separates important from unimportant regions less reliably than readers
-assume~\cite{cai2025attrimil}, methods that do not rely on attention reflect the
-model more faithfully~\cite{hense2024xmil}, and editing slides by adding or removing tissue
-revealed more about prognostic models than their attention did~\cite{kaczmarzyk2024hippo}.
-A more direct test plants a known artificial signal in the data and checks whether the
-output points to it~\cite{albuquerque2024characterizing,zhou2022feature}.
+Attention and heatmaps have been tested directly, and they often fail to show what a model
+uses. Very different attention patterns can give the same
+prediction~\cite{jain2019attention,serrano2019attention}, although some argue that attention
+is still a useful guide~\cite{wiegreffe2019attention}. Some heatmaps look almost the same for
+a trained and an untrained model~\cite{adebayo2018sanity}, and erasing the pixels they
+highlight can hurt the model no more than erasing random pixels~\cite{hooker2019benchmark}.
+Pathology models show the same problem. Their attention is a weaker guide to the important
+regions than it seems~\cite{cai2025attrimil}, and other methods, including editing the slide
+itself, show more of what the model does~\cite{hense2024xmil,kaczmarzyk2024hippo}. The most
+direct check is to plant a known signal in the data and see whether the output finds
+it~\cite{albuquerque2024characterizing,zhou2022feature}.
 
 For individual patients the evidence is thinnest. Current methods for explaining models
 have been argued to be too unreliable to guide decisions about individual
