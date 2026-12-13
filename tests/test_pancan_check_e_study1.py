@@ -1,7 +1,15 @@
 import numpy as np
 import pandas as pd
 
-from analysis.pancan.check_e_study1 import load_risk, restrict, study1_patients
+import pytest
+
+from analysis.pancan.check_e_study1 import FEATURE_SETS, explains, load_risk, restrict, study1_patients
+
+
+def test_explains_rejects_an_unknown_feature_set_before_loading_any_data(tmp_path):
+    assert FEATURE_SETS == ("hovernet+tissue", "histoplus+tissue", "histoatlas")
+    with pytest.raises(ValueError):
+        explains(tmp_path, ["texture"])
 
 
 def test_study1_patients_reads_the_modelled_list(tmp_path):

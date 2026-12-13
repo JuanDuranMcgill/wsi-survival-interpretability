@@ -3,7 +3,8 @@
 cohorts (bladder and breast cancer), each cancer on its own. Beast, env audit.
 
   python -I check_e_study1.py prognostic                 -> results/pancan/check_e_study1_prognostic.json
-  python -I check_e_study1.py explains <risk_dir>        -> results/pancan/check_e_study1_explains.json
+  python -I check_e_study1.py explains <risk_dir> [sets] -> results/pancan/check_e_study1_explains[_sets].json
+        [sets]: any of hovernet+tissue, histoplus+tissue, histoatlas (default all three).
         <risk_dir> holds oob_risk_{blca,brca}.npz (our model) and abmil_oob_risk_{blca,brca}.npz (ABMIL), each with
         patient_ids and mean_risk (analysis/oob_risk.py, analysis/abmil_oob_risk.py).
 
@@ -26,6 +27,7 @@ sys.path.insert(0, str(ROOT / "analysis"))
 
 CANCERS = ("blca", "brca")
 CELL_MODELS = ("hovernet", "histoplus")
+FEATURE_SETS = ("hovernet+tissue", "histoplus+tissue", "histoatlas")
 
 
 def study1_patients(path):
@@ -109,17 +111,25 @@ def prognostic():
                   f"{r['features_tested']} with q < 0.025; verdict {r['verdict']}; control {r['positive_control']}")
 
 
-def explains(risk_dir):
+def explains(risk_dir, feature_sets=FEATURE_SETS):
+    """feature_sets: any of FEATURE_SETS; only the data those need is loaded (HistoAtlas alone needs no tissue or
+    cell tables, so it can run on a machine that has only the cohort table and the HistoAtlas table)."""
+    unknown = [s for s in feature_sets if s not in FEATURE_SETS]
+    if unknown:
+        raise ValueError(f"unknown feature sets {unknown}; choose from {FEATURE_SETS}")
     from analysis.pancan.check_e import surrogate
     from analysis.pancan.check_e_cell import N_NULL, N_TREES, _z, cell_table, explains as passes, keep_present
-    from analysis.pancan.check_e_histoatlas import _load as histoatlas
-    from analysis.pancan.check_e_interp import _table as tissue_table
-    Ft, _ = tissue_table("stroma")
-    cells = {m: cell_table(m)[0] for m in CELL_MODELS}
-    Th, _ = histoatlas()
-    sets = {f"{m}+tissue": Ft.join(cells[m], how="inner") for m in CELL_MODELS}
-    sets["histoatlas"] = Th
-    out = {"declared": "docs/PANCAN_AUDIT_NOTES.md, 2026-12-13", "runs": []}
+    sets = {}
+    cell_sets = [s for s in feature_sets if s != "histoatlas"]
+    if cell_sets:
+        from analysis.pancan.check_e_interp import _table as tissue_table
+        Ft, _ = tissue_table("stroma")
+        for s in cell_sets:
+            sets[s] = Ft.join(cell_table(s.split("+")[0])[0], how="inner")
+    if "histoatlas" in feature_sets:
+        from analysis.pancan.check_e_histoatlas import _load as histoatlas
+        sets["histoatlas"] = histoatlas()[0]
+    out = {"declared": "docs/PANCAN_AUDIT_NOTES.md, 2026-12-13", "feature_sets": list(feature_sets), "runs": []}
     for cancer in CANCERS:
         pats = set(_patients(cancer))
         for model, fname in (("ours", f"oob_risk_{cancer}.npz"), ("abmil", f"abmil_oob_risk_{cancer}.npz")):
@@ -137,7 +147,9 @@ def explains(risk_dir):
                                     "null_r2_p95": float(np.nanquantile(null, 0.95)), "null_r2": null,
                                     "verdict": passes(real["test_r2"], null),
                                     "top_10_features": real["top_10_features"]})
-    (ROOT / "results" / "pancan" / "check_e_study1_explains.json").write_text(json.dumps(out, indent=2, default=float))
+    tag = "" if tuple(feature_sets) == FEATURE_SETS else "_" + "_".join(s.replace("+", "") for s in feature_sets)
+    (ROOT / "results" / "pancan" / f"check_e_study1_explains{tag}.json").write_text(
+        json.dumps(out, indent=2, default=float))
     for r in out["runs"]:
         print(f"{r['cancer'].upper()} {r['model']} {r['features']}: {r['patients']} patients, held-out R2 "
               f"{r['test_r2']:.3f} vs no-skill p95 {r['null_r2_p95']:.3f}; explains {r['verdict']}")
@@ -147,4 +159,4 @@ if __name__ == "__main__":
     if sys.argv[1] == "prognostic":
         prognostic()
     else:
-        explains(sys.argv[2])
+        explains(sys.argv[2], tuple(sys.argv[3:]) or FEATURE_SETS)
