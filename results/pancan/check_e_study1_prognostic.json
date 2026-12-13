@@ -1,0 +1,1483 @@
+{
+  "declared": "docs/PANCAN_AUDIT_NOTES.md, 2026-12-13",
+  "cancers": {
+    "blca": {
+      "study1_patients": 379,
+      "tissue": {
+        "primary_excluding_explored": {
+          "patients": 322,
+          "events": 138,
+          "features_tested": 23,
+          "n_q_below_alpha": 0,
+          "min_q": 0.08802935090422817,
+          "verdict": false,
+          "features": [
+            {
+              "feature": "share_normal_epithelium",
+              "hr": 0.525058,
+              "p": 0.00703,
+              "q": 0.088029
+            },
+            {
+              "feature": "tumour_to_immune",
+              "hr": 0.660641,
+              "p": 0.007655,
+              "q": 0.088029
+            },
+            {
+              "feature": "share_immune",
+              "hr": 0.784705,
+              "p": 0.023103,
+              "q": 0.177119
+            },
+            {
+              "feature": "stroma_to_immune",
+              "hr": 0.801943,
+              "p": 0.066251,
+              "q": 0.321408
+            },
+            {
+              "feature": "tumour_to_stroma",
+              "hr": 1.153729,
+              "p": 0.081356,
+              "q": 0.321408
+            },
+            {
+              "feature": "immune_to_stroma",
+              "hr": 1.144678,
+              "p": 0.083845,
+              "q": 0.321408
+            },
+            {
+              "feature": "largest_tumour_piece_share",
+              "hr": 0.871261,
+              "p": 0.111223,
+              "q": 0.365447
+            },
+            {
+              "feature": "regions_tissue",
+              "hr": 0.868883,
+              "p": 0.13608,
+              "q": 0.391229
+            },
+            {
+              "feature": "immune_to_immune",
+              "hr": 0.88785,
+              "p": 0.166109,
+              "q": 0.424501
+            },
+            {
+              "feature": "stroma_to_tumour",
+              "hr": 1.105344,
+              "p": 0.258884,
+              "q": 0.55112
+            },
+            {
+              "feature": "immune_to_tumour",
+              "hr": 1.10315,
+              "p": 0.263579,
+              "q": 0.55112
+            },
+            {
+              "feature": "spread_tumour",
+              "hr": 1.068369,
+              "p": 0.317944,
+              "q": 0.577929
+            },
+            {
+              "feature": "share_fat",
+              "hr": 0.915877,
+              "p": 0.326655,
+              "q": 0.577929
+            },
+            {
+              "feature": "spread_stroma",
+              "hr": 0.928994,
+              "p": 0.394664,
+              "q": 0.648377
+            },
+            {
+              "feature": "spread_immune",
+              "hr": 1.059103,
+              "p": 0.516014,
+              "q": 0.791221
+            },
+            {
+              "feature": "share_other",
+              "hr": 1.049476,
+              "p": 0.594248,
+              "q": 0.854231
+            },
+            {
+              "feature": "share_tumour",
+              "hr": 1.023967,
+              "p": 0.792972,
+              "q": 0.960623
+            },
+            {
+              "feature": "share_stroma",
+              "hr": 1.024083,
+              "p": 0.797391,
+              "q": 0.960623
+            },
+            {
+              "feature": "tumour_to_tumour",
+              "hr": 1.018654,
+              "p": 0.829521,
+              "q": 0.960623
+            },
+            {
+              "feature": "tumour_pieces_per_100",
+              "hr": 1.015604,
+              "p": 0.857843,
+              "q": 0.960623
+            },
+            {
+              "feature": "regions_tumour",
+              "hr": 1.012111,
+              "p": 0.87709,
+              "q": 0.960623
+            },
+            {
+              "feature": "log_tissue_tiles",
+              "hr": 0.992927,
+              "p": 0.936196,
+              "q": 0.966551
+            },
+            {
+              "feature": "stroma_to_stroma",
+              "hr": 1.00388,
+              "p": 0.966551,
+              "q": 0.966551
+            }
+          ]
+        },
+        "secondary_all": {
+          "patients": 376,
+          "events": 161,
+          "features_tested": 23,
+          "n_q_below_alpha": 0,
+          "min_q": 0.149346925676567,
+          "verdict": false,
+          "features": [
+            {
+              "feature": "tumour_to_immune",
+              "hr": 0.689024,
+              "p": 0.006493,
+              "q": 0.149347
+            },
+            {
+              "feature": "share_normal_epithelium",
+              "hr": 0.607113,
+              "p": 0.016952,
+              "q": 0.175564
+            },
+            {
+              "feature": "share_immune",
+              "hr": 0.801238,
+              "p": 0.0229,
+              "q": 0.175564
+            },
+            {
+              "feature": "largest_tumour_piece_share",
+              "hr": 0.860252,
+              "p": 0.063814,
+              "q": 0.289777
+            },
+            {
+              "feature": "immune_to_immune",
+              "hr": 0.868121,
+              "p": 0.076782,
+              "q": 0.289777
+            },
+            {
+              "feature": "stroma_to_immune",
+              "hr": 0.828005,
+              "p": 0.082112,
+              "q": 0.289777
+            },
+            {
+              "feature": "immune_to_stroma",
+              "hr": 1.129761,
+              "p": 0.100057,
+              "q": 0.289777
+            },
+            {
+              "feature": "regions_tissue",
+              "hr": 0.873474,
+              "p": 0.120998,
+              "q": 0.289777
+            },
+            {
+              "feature": "stroma_to_tumour",
+              "hr": 1.133094,
+              "p": 0.126501,
+              "q": 0.289777
+            },
+            {
+              "feature": "immune_to_tumour",
+              "hr": 1.127303,
+              "p": 0.136453,
+              "q": 0.289777
+            },
+            {
+              "feature": "tumour_to_stroma",
+              "hr": 1.121846,
+              "p": 0.138589,
+              "q": 0.289777
+            },
+            {
+              "feature": "share_fat",
+              "hr": 0.89161,
+              "p": 0.169625,
+              "q": 0.325115
+            },
+            {
+              "feature": "spread_stroma",
+              "hr": 0.926218,
+              "p": 0.336784,
+              "q": 0.568754
+            },
+            {
+              "feature": "spread_tumour",
+              "hr": 1.060458,
+              "p": 0.346198,
+              "q": 0.568754
+            },
+            {
+              "feature": "spread_immune",
+              "hr": 1.075963,
+              "p": 0.376271,
+              "q": 0.576948
+            },
+            {
+              "feature": "share_other",
+              "hr": 1.065179,
+              "p": 0.443951,
+              "q": 0.63818
+            },
+            {
+              "feature": "tumour_to_tumour",
+              "hr": 1.035116,
+              "p": 0.669682,
+              "q": 0.856557
+            },
+            {
+              "feature": "tumour_pieces_per_100",
+              "hr": 0.969115,
+              "p": 0.708958,
+              "q": 0.856557
+            },
+            {
+              "feature": "stroma_to_stroma",
+              "hr": 0.96936,
+              "p": 0.71662,
+              "q": 0.856557
+            },
+            {
+              "feature": "share_tumour",
+              "hr": 1.027703,
+              "p": 0.744832,
+              "q": 0.856557
+            },
+            {
+              "feature": "regions_tumour",
+              "hr": 1.00942,
+              "p": 0.895541,
+              "q": 0.963463
+            },
+            {
+              "feature": "share_stroma",
+              "hr": 1.008557,
+              "p": 0.921573,
+              "q": 0.963463
+            },
+            {
+              "feature": "log_tissue_tiles",
+              "hr": 0.997639,
+              "p": 0.97706,
+              "q": 0.97706
+            }
+          ]
+        }
+      },
+      "hovernet": {
+        "model": "hovernet",
+        "alpha": 0.025,
+        "patients": 376,
+        "events": 161,
+        "dropped_under_half_present": [],
+        "n_q_below_alpha": 0,
+        "features_tested": 10,
+        "verdict": false,
+        "positive_control": {
+          "feature": "immune_density_tumour",
+          "hr": 0.8647492084975177,
+          "protective": true
+        },
+        "features": [
+          {
+            "feature": "immune_density_stroma",
+            "hr": 0.80577,
+            "p": 0.019642,
+            "q": 0.196425
+          },
+          {
+            "feature": "immune_near_cancer_share",
+            "hr": 0.863298,
+            "p": 0.052298,
+            "q": 0.23965
+          },
+          {
+            "feature": "cancer_nuclear_area_mean",
+            "hr": 1.148,
+            "p": 0.081151,
+            "q": 0.23965
+          },
+          {
+            "feature": "connective_density_stroma",
+            "hr": 0.873566,
+            "p": 0.102812,
+            "q": 0.23965
+          },
+          {
+            "feature": "immune_density_tumour",
+            "hr": 0.864749,
+            "p": 0.119825,
+            "q": 0.23965
+          },
+          {
+            "feature": "immune_exclusion",
+            "hr": 0.889662,
+            "p": 0.158478,
+            "q": 0.26413
+          },
+          {
+            "feature": "immune_to_cancer_median_distance",
+            "hr": 1.104561,
+            "p": 0.189684,
+            "q": 0.270977
+          },
+          {
+            "feature": "cancer_nuclear_area_cv",
+            "hr": 0.985289,
+            "p": 0.850332,
+            "q": 0.922334
+          },
+          {
+            "feature": "dead_per_1000_cancer",
+            "hr": 1.014729,
+            "p": 0.873885,
+            "q": 0.922334
+          },
+          {
+            "feature": "cancer_density_tumour",
+            "hr": 0.992002,
+            "p": 0.922334,
+            "q": 0.922334
+          }
+        ]
+      },
+      "histoplus": {
+        "model": "histoplus",
+        "alpha": 0.025,
+        "patients": 375,
+        "events": 161,
+        "dropped_under_half_present": [],
+        "n_q_below_alpha": 0,
+        "features_tested": 17,
+        "verdict": false,
+        "positive_control": {
+          "feature": "lymph_density_tumour",
+          "hr": 0.8989851800703293,
+          "protective": true
+        },
+        "features": [
+          {
+            "feature": "fibroblast_density_stroma",
+            "hr": 0.789241,
+            "p": 0.009327,
+            "q": 0.078803
+          },
+          {
+            "feature": "lymph_density_stroma",
+            "hr": 0.790743,
+            "p": 0.013814,
+            "q": 0.078803
+          },
+          {
+            "feature": "plasmocyte_density_stroma",
+            "hr": 0.713212,
+            "p": 0.013906,
+            "q": 0.078803
+          },
+          {
+            "feature": "cancer_nuclear_area_mean",
+            "hr": 1.130016,
+            "p": 0.11918,
+            "q": 0.506515
+          },
+          {
+            "feature": "neutrophil_density_tissue",
+            "hr": 0.865537,
+            "p": 0.174283,
+            "q": 0.569032
+          },
+          {
+            "feature": "lymph_density_tumour",
+            "hr": 0.898985,
+            "p": 0.255598,
+            "q": 0.569032
+          },
+          {
+            "feature": "macrophage_density_tumour",
+            "hr": 0.89366,
+            "p": 0.259411,
+            "q": 0.569032
+          },
+          {
+            "feature": "macrophage_density_stroma",
+            "hr": 0.888467,
+            "p": 0.26778,
+            "q": 0.569032
+          },
+          {
+            "feature": "cancer_nuclear_area_cv",
+            "hr": 0.945314,
+            "p": 0.47377,
+            "q": 0.831856
+          },
+          {
+            "feature": "lymph_to_cancer_median_distance",
+            "hr": 1.043315,
+            "p": 0.574633,
+            "q": 0.831856
+          },
+          {
+            "feature": "apoptotic_per_1000_cancer",
+            "hr": 0.964746,
+            "p": 0.654784,
+            "q": 0.831856
+          },
+          {
+            "feature": "cancer_density_tumour",
+            "hr": 1.025815,
+            "p": 0.740112,
+            "q": 0.831856
+          },
+          {
+            "feature": "macrophage_near_cancer_share",
+            "hr": 1.025133,
+            "p": 0.751054,
+            "q": 0.831856
+          },
+          {
+            "feature": "mitotic_per_1000_cancer",
+            "hr": 1.026742,
+            "p": 0.767726,
+            "q": 0.831856
+          },
+          {
+            "feature": "immune_exclusion",
+            "hr": 0.977235,
+            "p": 0.775515,
+            "q": 0.831856
+          },
+          {
+            "feature": "lymph_near_cancer_share",
+            "hr": 0.979044,
+            "p": 0.790198,
+            "q": 0.831856
+          },
+          {
+            "feature": "eosinophil_density_tissue",
+            "hr": 0.98193,
+            "p": 0.831856,
+            "q": 0.831856
+          }
+        ]
+      },
+      "histoatlas": {
+        "alpha": 0.025,
+        "patients": 340,
+        "events": 149,
+        "dropped_under_half_present": [
+          "perinecrotic_lymphocyte_enrichment",
+          "perinecrotic_myeloid_tilt",
+          "perinecrotic_neutrophil_enrichment"
+        ],
+        "n_q_below_alpha": 1,
+        "features_tested": 37,
+        "verdict": true,
+        "positive_control": {
+          "feature": "intratumoral_lymphocyte_density",
+          "hr": 0.7842889516468404,
+          "protective": true
+        },
+        "features": [
+          {
+            "feature": "stromal_cellularity_heterogeneity",
+            "hr": 0.69195,
+            "p": 0.000231,
+            "q": 0.008565
+          },
+          {
+            "feature": "interface_normalized_immune_pressure",
+            "hr": 0.605842,
+            "p": 0.003451,
+            "q": 0.063845
+          },
+          {
+            "feature": "intratumoral_lymphocyte_density",
+            "hr": 0.784289,
+            "p": 0.039513,
+            "q": 0.392817
+          },
+          {
+            "feature": "largest_tumor_component_share",
+            "hr": 0.831799,
+            "p": 0.042467,
+            "q": 0.392817
+          },
+          {
+            "feature": "stromal_lymphocyte_density",
+            "hr": 0.852647,
+            "p": 0.114762,
+            "q": 0.573287
+          },
+          {
+            "feature": "lymphocyte_density_heterogeneity_tumor",
+            "hr": 0.796697,
+            "p": 0.128002,
+            "q": 0.573287
+          },
+          {
+            "feature": "myeloid_infiltration_ratio_front",
+            "hr": 0.889699,
+            "p": 0.156598,
+            "q": 0.573287
+          },
+          {
+            "feature": "peritumoral_fibroblast_enrichment",
+            "hr": 0.887672,
+            "p": 0.166687,
+            "q": 0.573287
+          },
+          {
+            "feature": "intratumoral_neutrophil_density",
+            "hr": 0.875454,
+            "p": 0.180568,
+            "q": 0.573287
+          },
+          {
+            "feature": "stromal_inflammatory_tilt",
+            "hr": 0.886182,
+            "p": 0.199096,
+            "q": 0.573287
+          },
+          {
+            "feature": "immune_desert_fraction",
+            "hr": 0.891949,
+            "p": 0.207319,
+            "q": 0.573287
+          },
+          {
+            "feature": "mitotic_index_tumor",
+            "hr": 0.893118,
+            "p": 0.214936,
+            "q": 0.573287
+          },
+          {
+            "feature": "peritumoral_immune_richness",
+            "hr": 0.900845,
+            "p": 0.216301,
+            "q": 0.573287
+          },
+          {
+            "feature": "lymphocyte_infiltration_ratio_front",
+            "hr": 0.895432,
+            "p": 0.216919,
+            "q": 0.573287
+          },
+          {
+            "feature": "tumor_nuclear_irregularity_median",
+            "hr": 1.090865,
+            "p": 0.250603,
+            "q": 0.604162
+          },
+          {
+            "feature": "fibroblast_lymphocyte_proximity_stroma",
+            "hr": 1.107075,
+            "p": 0.261626,
+            "q": 0.604162
+          },
+          {
+            "feature": "tumor_nuclear_irregularity_iqr",
+            "hr": 1.079357,
+            "p": 0.279,
+            "q": 0.604162
+          },
+          {
+            "feature": "fibroblast_density_stroma",
+            "hr": 0.910595,
+            "p": 0.293917,
+            "q": 0.604162
+          },
+          {
+            "feature": "tumor_nuclear_area_median",
+            "hr": 1.082285,
+            "p": 0.345061,
+            "q": 0.671961
+          },
+          {
+            "feature": "intratumoral_cancer_cell_density",
+            "hr": 1.073024,
+            "p": 0.389273,
+            "q": 0.691283
+          },
+          {
+            "feature": "invasion_depth_p75",
+            "hr": 0.93556,
+            "p": 0.39235,
+            "q": 0.691283
+          },
+          {
+            "feature": "tumor_cell_density_heterogeneity",
+            "hr": 1.064229,
+            "p": 0.429823,
+            "q": 0.712076
+          },
+          {
+            "feature": "tumor_pleomorphism_index",
+            "hr": 0.938233,
+            "p": 0.442642,
+            "q": 0.712076
+          },
+          {
+            "feature": "stroma_area_fraction",
+            "hr": 0.939752,
+            "p": 0.478782,
+            "q": 0.73156
+          },
+          {
+            "feature": "intratumoral_eosinophil_density",
+            "hr": 0.938301,
+            "p": 0.51139,
+            "q": 0.73156
+          },
+          {
+            "feature": "tumor_stroma_interface_density",
+            "hr": 1.05564,
+            "p": 0.524664,
+            "q": 0.73156
+          },
+          {
+            "feature": "tumor_nuclear_eccentricity_median",
+            "hr": 1.052422,
+            "p": 0.533841,
+            "q": 0.73156
+          },
+          {
+            "feature": "intratumoral_myeloid_lymphoid_tilt",
+            "hr": 0.949108,
+            "p": 0.591114,
+            "q": 0.772483
+          },
+          {
+            "feature": "apoptosis_mitosis_ratio_tumor",
+            "hr": 1.033344,
+            "p": 0.60546,
+            "q": 0.772483
+          },
+          {
+            "feature": "tumor_fibroblast_coupling_front",
+            "hr": 0.965377,
+            "p": 0.692668,
+            "q": 0.85429
+          },
+          {
+            "feature": "tumor_area_fraction",
+            "hr": 0.974465,
+            "p": 0.77412,
+            "q": 0.919959
+          },
+          {
+            "feature": "eosinophil_neutrophil_ratio_peritumoral",
+            "hr": 1.02032,
+            "p": 0.79564,
+            "q": 0.919959
+          },
+          {
+            "feature": "tumor_front_fraction",
+            "hr": 1.013842,
+            "p": 0.869182,
+            "q": 0.959256
+          },
+          {
+            "feature": "tumor_lymphocyte_nn_distance_front",
+            "hr": 0.987863,
+            "p": 0.89409,
+            "q": 0.959256
+          },
+          {
+            "feature": "tumor_region_solidity",
+            "hr": 1.008973,
+            "p": 0.914597,
+            "q": 0.959256
+          },
+          {
+            "feature": "deep_intratumoral_lymphocyte_fraction",
+            "hr": 0.993684,
+            "p": 0.940616,
+            "q": 0.959256
+          },
+          {
+            "feature": "apoptotic_index_tumor",
+            "hr": 1.003976,
+            "p": 0.959256,
+            "q": 0.959256
+          }
+        ]
+      }
+    },
+    "brca": {
+      "study1_patients": 1060,
+      "tissue": {
+        "primary_excluding_explored": {
+          "patients": 895,
+          "events": 118,
+          "features_tested": 23,
+          "n_q_below_alpha": 0,
+          "min_q": 0.09661035674301187,
+          "verdict": false,
+          "features": [
+            {
+              "feature": "immune_to_immune",
+              "hr": 0.765999,
+              "p": 0.005648,
+              "q": 0.09661
+            },
+            {
+              "feature": "share_other",
+              "hr": 1.245948,
+              "p": 0.008401,
+              "q": 0.09661
+            },
+            {
+              "feature": "share_immune",
+              "hr": 0.66341,
+              "p": 0.023089,
+              "q": 0.14145
+            },
+            {
+              "feature": "tumour_to_immune",
+              "hr": 0.624479,
+              "p": 0.02841,
+              "q": 0.14145
+            },
+            {
+              "feature": "share_normal_epithelium",
+              "hr": 0.755782,
+              "p": 0.03075,
+              "q": 0.14145
+            },
+            {
+              "feature": "stroma_to_immune",
+              "hr": 0.761943,
+              "p": 0.039656,
+              "q": 0.152015
+            },
+            {
+              "feature": "immune_to_stroma",
+              "hr": 1.210988,
+              "p": 0.04688,
+              "q": 0.154035
+            },
+            {
+              "feature": "log_tissue_tiles",
+              "hr": 1.185952,
+              "p": 0.118384,
+              "q": 0.314041
+            },
+            {
+              "feature": "spread_tumour",
+              "hr": 1.118879,
+              "p": 0.122886,
+              "q": 0.314041
+            },
+            {
+              "feature": "share_fat",
+              "hr": 0.853529,
+              "p": 0.136633,
+              "q": 0.314255
+            },
+            {
+              "feature": "stroma_to_tumour",
+              "hr": 1.14448,
+              "p": 0.177773,
+              "q": 0.371708
+            },
+            {
+              "feature": "largest_tumour_piece_share",
+              "hr": 0.898131,
+              "p": 0.265373,
+              "q": 0.492605
+            },
+            {
+              "feature": "share_tumour",
+              "hr": 1.105708,
+              "p": 0.296104,
+              "q": 0.492605
+            },
+            {
+              "feature": "regions_tumour",
+              "hr": 1.081227,
+              "p": 0.299847,
+              "q": 0.492605
+            },
+            {
+              "feature": "regions_tissue",
+              "hr": 0.922594,
+              "p": 0.440511,
+              "q": 0.67545
+            },
+            {
+              "feature": "share_stroma",
+              "hr": 0.938141,
+              "p": 0.511671,
+              "q": 0.735527
+            },
+            {
+              "feature": "stroma_to_stroma",
+              "hr": 0.946265,
+              "p": 0.572565,
+              "q": 0.774647
+            },
+            {
+              "feature": "tumour_pieces_per_100",
+              "hr": 1.043826,
+              "p": 0.621363,
+              "q": 0.793964
+            },
+            {
+              "feature": "immune_to_tumour",
+              "hr": 0.95614,
+              "p": 0.670626,
+              "q": 0.81181
+            },
+            {
+              "feature": "spread_immune",
+              "hr": 0.968938,
+              "p": 0.740804,
+              "q": 0.816387
+            },
+            {
+              "feature": "spread_stroma",
+              "hr": 1.029196,
+              "p": 0.752659,
+              "q": 0.816387
+            },
+            {
+              "feature": "tumour_to_stroma",
+              "hr": 0.974128,
+              "p": 0.780892,
+              "q": 0.816387
+            },
+            {
+              "feature": "tumour_to_tumour",
+              "hr": 1.008924,
+              "p": 0.924412,
+              "q": 0.924412
+            }
+          ]
+        },
+        "secondary_all": {
+          "patients": 1055,
+          "events": 139,
+          "features_tested": 23,
+          "n_q_below_alpha": 0,
+          "min_q": 0.03309234520450479,
+          "verdict": false,
+          "features": [
+            {
+              "feature": "immune_to_immune",
+              "hr": 0.754396,
+              "p": 0.001439,
+              "q": 0.033092
+            },
+            {
+              "feature": "share_other",
+              "hr": 1.247471,
+              "p": 0.003194,
+              "q": 0.036728
+            },
+            {
+              "feature": "share_immune",
+              "hr": 0.652968,
+              "p": 0.011193,
+              "q": 0.067417
+            },
+            {
+              "feature": "immune_to_stroma",
+              "hr": 1.245061,
+              "p": 0.011725,
+              "q": 0.067417
+            },
+            {
+              "feature": "tumour_to_immune",
+              "hr": 0.658248,
+              "p": 0.02452,
+              "q": 0.096733
+            },
+            {
+              "feature": "stroma_to_immune",
+              "hr": 0.763192,
+              "p": 0.025235,
+              "q": 0.096733
+            },
+            {
+              "feature": "share_normal_epithelium",
+              "hr": 0.795082,
+              "p": 0.048437,
+              "q": 0.15915
+            },
+            {
+              "feature": "spread_tumour",
+              "hr": 1.117115,
+              "p": 0.107048,
+              "q": 0.307762
+            },
+            {
+              "feature": "stroma_to_tumour",
+              "hr": 1.143876,
+              "p": 0.135663,
+              "q": 0.346693
+            },
+            {
+              "feature": "log_tissue_tiles",
+              "hr": 1.142927,
+              "p": 0.178208,
+              "q": 0.409879
+            },
+            {
+              "feature": "share_fat",
+              "hr": 0.888066,
+              "p": 0.208577,
+              "q": 0.436116
+            },
+            {
+              "feature": "largest_tumour_piece_share",
+              "hr": 0.899414,
+              "p": 0.228466,
+              "q": 0.437894
+            },
+            {
+              "feature": "regions_tumour",
+              "hr": 1.080378,
+              "p": 0.276422,
+              "q": 0.489054
+            },
+            {
+              "feature": "regions_tissue",
+              "hr": 0.912311,
+              "p": 0.338111,
+              "q": 0.555469
+            },
+            {
+              "feature": "tumour_pieces_per_100",
+              "hr": 1.06678,
+              "p": 0.40922,
+              "q": 0.62747
+            },
+            {
+              "feature": "share_tumour",
+              "hr": 1.065495,
+              "p": 0.474081,
+              "q": 0.681492
+            },
+            {
+              "feature": "stroma_to_stroma",
+              "hr": 0.943186,
+              "p": 0.513206,
+              "q": 0.694337
+            },
+            {
+              "feature": "share_stroma",
+              "hr": 0.949237,
+              "p": 0.558828,
+              "q": 0.711873
+            },
+            {
+              "feature": "immune_to_tumour",
+              "hr": 0.949712,
+              "p": 0.602861,
+              "q": 0.711873
+            },
+            {
+              "feature": "spread_immune",
+              "hr": 0.956968,
+              "p": 0.61902,
+              "q": 0.711873
+            },
+            {
+              "feature": "spread_stroma",
+              "hr": 0.975805,
+              "p": 0.774728,
+              "q": 0.848511
+            },
+            {
+              "feature": "tumour_to_tumour",
+              "hr": 0.987062,
+              "p": 0.877912,
+              "q": 0.917817
+            },
+            {
+              "feature": "tumour_to_stroma",
+              "hr": 0.995102,
+              "p": 0.954171,
+              "q": 0.954171
+            }
+          ]
+        }
+      },
+      "hovernet": {
+        "model": "hovernet",
+        "alpha": 0.025,
+        "patients": 1055,
+        "events": 139,
+        "dropped_under_half_present": [],
+        "n_q_below_alpha": 2,
+        "features_tested": 10,
+        "verdict": true,
+        "positive_control": {
+          "feature": "immune_density_tumour",
+          "hr": 0.5551791893454492,
+          "protective": true
+        },
+        "features": [
+          {
+            "feature": "immune_density_stroma",
+            "hr": 0.702631,
+            "p": 0.003431,
+            "q": 0.017348
+          },
+          {
+            "feature": "immune_density_tumour",
+            "hr": 0.555179,
+            "p": 0.00347,
+            "q": 0.017348
+          },
+          {
+            "feature": "cancer_density_tumour",
+            "hr": 0.814525,
+            "p": 0.016846,
+            "q": 0.056154
+          },
+          {
+            "feature": "connective_density_stroma",
+            "hr": 0.873502,
+            "p": 0.165235,
+            "q": 0.413087
+          },
+          {
+            "feature": "immune_exclusion",
+            "hr": 1.075941,
+            "p": 0.370546,
+            "q": 0.723003
+          },
+          {
+            "feature": "immune_to_cancer_median_distance",
+            "hr": 1.054343,
+            "p": 0.493957,
+            "q": 0.723003
+          },
+          {
+            "feature": "dead_per_1000_cancer",
+            "hr": 1.046674,
+            "p": 0.540036,
+            "q": 0.723003
+          },
+          {
+            "feature": "immune_near_cancer_share",
+            "hr": 0.959356,
+            "p": 0.626453,
+            "q": 0.723003
+          },
+          {
+            "feature": "cancer_nuclear_area_cv",
+            "hr": 1.03876,
+            "p": 0.650703,
+            "q": 0.723003
+          },
+          {
+            "feature": "cancer_nuclear_area_mean",
+            "hr": 1.015065,
+            "p": 0.861255,
+            "q": 0.861255
+          }
+        ]
+      },
+      "histoplus": {
+        "model": "histoplus",
+        "alpha": 0.025,
+        "patients": 1047,
+        "events": 139,
+        "dropped_under_half_present": [],
+        "n_q_below_alpha": 1,
+        "features_tested": 17,
+        "verdict": true,
+        "positive_control": {
+          "feature": "lymph_density_tumour",
+          "hr": 0.35776441061972036,
+          "protective": true
+        },
+        "features": [
+          {
+            "feature": "lymph_density_tumour",
+            "hr": 0.357764,
+            "p": 0.000175,
+            "q": 0.002975
+          },
+          {
+            "feature": "lymph_density_stroma",
+            "hr": 0.715336,
+            "p": 0.006444,
+            "q": 0.054772
+          },
+          {
+            "feature": "mitotic_per_1000_cancer",
+            "hr": 1.123143,
+            "p": 0.086632,
+            "q": 0.490914
+          },
+          {
+            "feature": "immune_exclusion",
+            "hr": 1.140768,
+            "p": 0.115922,
+            "q": 0.492669
+          },
+          {
+            "feature": "neutrophil_density_tissue",
+            "hr": 1.097871,
+            "p": 0.154128,
+            "q": 0.495614
+          },
+          {
+            "feature": "macrophage_density_stroma",
+            "hr": 0.868883,
+            "p": 0.174923,
+            "q": 0.495614
+          },
+          {
+            "feature": "cancer_nuclear_area_cv",
+            "hr": 1.109403,
+            "p": 0.218608,
+            "q": 0.530906
+          },
+          {
+            "feature": "macrophage_density_tumour",
+            "hr": 0.893863,
+            "p": 0.353203,
+            "q": 0.750557
+          },
+          {
+            "feature": "macrophage_near_cancer_share",
+            "hr": 1.071562,
+            "p": 0.43853,
+            "q": 0.824131
+          },
+          {
+            "feature": "cancer_density_tumour",
+            "hr": 0.944287,
+            "p": 0.501774,
+            "q": 0.824131
+          },
+          {
+            "feature": "fibroblast_density_stroma",
+            "hr": 0.942838,
+            "p": 0.533262,
+            "q": 0.824131
+          },
+          {
+            "feature": "lymph_near_cancer_share",
+            "hr": 1.049013,
+            "p": 0.583912,
+            "q": 0.827209
+          },
+          {
+            "feature": "plasmocyte_density_stroma",
+            "hr": 1.017654,
+            "p": 0.814246,
+            "q": 0.870403
+          },
+          {
+            "feature": "apoptotic_per_1000_cancer",
+            "hr": 0.960115,
+            "p": 0.834179,
+            "q": 0.870403
+          },
+          {
+            "feature": "cancer_nuclear_area_mean",
+            "hr": 1.018044,
+            "p": 0.834958,
+            "q": 0.870403
+          },
+          {
+            "feature": "eosinophil_density_tissue",
+            "hr": 0.956869,
+            "p": 0.855751,
+            "q": 0.870403
+          },
+          {
+            "feature": "lymph_to_cancer_median_distance",
+            "hr": 0.981496,
+            "p": 0.870403,
+            "q": 0.870403
+          }
+        ]
+      },
+      "histoatlas": {
+        "alpha": 0.025,
+        "patients": 964,
+        "events": 131,
+        "dropped_under_half_present": [
+          "perinecrotic_lymphocyte_enrichment",
+          "perinecrotic_myeloid_tilt",
+          "perinecrotic_neutrophil_enrichment"
+        ],
+        "n_q_below_alpha": 0,
+        "features_tested": 37,
+        "verdict": false,
+        "positive_control": {
+          "feature": "intratumoral_lymphocyte_density",
+          "hr": 0.6044118616835429,
+          "protective": true
+        },
+        "features": [
+          {
+            "feature": "stromal_lymphocyte_density",
+            "hr": 0.689875,
+            "p": 0.001345,
+            "q": 0.028255
+          },
+          {
+            "feature": "interface_normalized_immune_pressure",
+            "hr": 0.427473,
+            "p": 0.001731,
+            "q": 0.028255
+          },
+          {
+            "feature": "lymphocyte_infiltration_ratio_front",
+            "hr": 0.697154,
+            "p": 0.002539,
+            "q": 0.028255
+          },
+          {
+            "feature": "tumor_lymphocyte_nn_distance_front",
+            "hr": 1.235611,
+            "p": 0.003055,
+            "q": 0.028255
+          },
+          {
+            "feature": "intratumoral_lymphocyte_density",
+            "hr": 0.604412,
+            "p": 0.003921,
+            "q": 0.029014
+          },
+          {
+            "feature": "tumor_cell_density_heterogeneity",
+            "hr": 0.80577,
+            "p": 0.031413,
+            "q": 0.187108
+          },
+          {
+            "feature": "peritumoral_immune_richness",
+            "hr": 1.197861,
+            "p": 0.035399,
+            "q": 0.187108
+          },
+          {
+            "feature": "lymphocyte_density_heterogeneity_tumor",
+            "hr": 0.761797,
+            "p": 0.061664,
+            "q": 0.285198
+          },
+          {
+            "feature": "stromal_cellularity_heterogeneity",
+            "hr": 0.845799,
+            "p": 0.09166,
+            "q": 0.376826
+          },
+          {
+            "feature": "apoptosis_mitosis_ratio_tumor",
+            "hr": 0.791162,
+            "p": 0.129628,
+            "q": 0.479624
+          },
+          {
+            "feature": "deep_intratumoral_lymphocyte_fraction",
+            "hr": 0.874488,
+            "p": 0.17131,
+            "q": 0.524751
+          },
+          {
+            "feature": "tumor_stroma_interface_density",
+            "hr": 0.88606,
+            "p": 0.185734,
+            "q": 0.524751
+          },
+          {
+            "feature": "mitotic_index_tumor",
+            "hr": 1.091559,
+            "p": 0.199404,
+            "q": 0.524751
+          },
+          {
+            "feature": "intratumoral_eosinophil_density",
+            "hr": 0.178143,
+            "p": 0.211569,
+            "q": 0.524751
+          },
+          {
+            "feature": "immune_desert_fraction",
+            "hr": 1.091806,
+            "p": 0.227549,
+            "q": 0.524751
+          },
+          {
+            "feature": "fibroblast_lymphocyte_proximity_stroma",
+            "hr": 1.087004,
+            "p": 0.229333,
+            "q": 0.524751
+          },
+          {
+            "feature": "tumor_pleomorphism_index",
+            "hr": 1.101312,
+            "p": 0.250543,
+            "q": 0.524751
+          },
+          {
+            "feature": "peritumoral_fibroblast_enrichment",
+            "hr": 0.904223,
+            "p": 0.255284,
+            "q": 0.524751
+          },
+          {
+            "feature": "myeloid_infiltration_ratio_front",
+            "hr": 0.911032,
+            "p": 0.388496,
+            "q": 0.704711
+          },
+          {
+            "feature": "fibroblast_density_stroma",
+            "hr": 0.919471,
+            "p": 0.389882,
+            "q": 0.704711
+          },
+          {
+            "feature": "invasion_depth_p75",
+            "hr": 1.06758,
+            "p": 0.399971,
+            "q": 0.704711
+          },
+          {
+            "feature": "tumor_region_solidity",
+            "hr": 1.073165,
+            "p": 0.420971,
+            "q": 0.707997
+          },
+          {
+            "feature": "tumor_fibroblast_coupling_front",
+            "hr": 1.065196,
+            "p": 0.457844,
+            "q": 0.736532
+          },
+          {
+            "feature": "intratumoral_neutrophil_density",
+            "hr": 1.061379,
+            "p": 0.499913,
+            "q": 0.743386
+          },
+          {
+            "feature": "tumor_nuclear_eccentricity_median",
+            "hr": 1.058789,
+            "p": 0.511235,
+            "q": 0.743386
+          },
+          {
+            "feature": "eosinophil_neutrophil_ratio_peritumoral",
+            "hr": 0.892062,
+            "p": 0.52238,
+            "q": 0.743386
+          },
+          {
+            "feature": "largest_tumor_component_share",
+            "hr": 1.051258,
+            "p": 0.580487,
+            "q": 0.795482
+          },
+          {
+            "feature": "stroma_area_fraction",
+            "hr": 0.953603,
+            "p": 0.61025,
+            "q": 0.805291
+          },
+          {
+            "feature": "tumor_front_fraction",
+            "hr": 0.958233,
+            "p": 0.631174,
+            "q": 0.805291
+          },
+          {
+            "feature": "tumor_nuclear_irregularity_iqr",
+            "hr": 1.036506,
+            "p": 0.666344,
+            "q": 0.821824
+          },
+          {
+            "feature": "intratumoral_myeloid_lymphoid_tilt",
+            "hr": 1.034992,
+            "p": 0.727648,
+            "q": 0.868483
+          },
+          {
+            "feature": "tumor_nuclear_area_median",
+            "hr": 0.972903,
+            "p": 0.761569,
+            "q": 0.880565
+          },
+          {
+            "feature": "tumor_nuclear_irregularity_median",
+            "hr": 1.01398,
+            "p": 0.865554,
+            "q": 0.970469
+          },
+          {
+            "feature": "intratumoral_cancer_cell_density",
+            "hr": 0.991207,
+            "p": 0.916453,
+            "q": 0.992916
+          },
+          {
+            "feature": "apoptotic_index_tumor",
+            "hr": 1.003151,
+            "p": 0.962448,
+            "q": 0.992916
+          },
+          {
+            "feature": "tumor_area_fraction",
+            "hr": 1.004011,
+            "p": 0.966081,
+            "q": 0.992916
+          },
+          {
+            "feature": "stromal_inflammatory_tilt",
+            "hr": 1.000356,
+            "p": 0.997157,
+            "q": 0.997157
+          }
+        ]
+      }
+    }
+  }
+}
