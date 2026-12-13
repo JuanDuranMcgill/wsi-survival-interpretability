@@ -1,0 +1,304 @@
+{
+  "declared": "docs/PANCAN_AUDIT_NOTES.md, 2026-12-13",
+  "feature_sets": [
+    "histoatlas"
+  ],
+  "runs": [
+    {
+      "cancer": "blca",
+      "model": "ours",
+      "features": "histoatlas",
+      "patients": 340,
+      "n_features": 37,
+      "test_r2": 0.2260577400270286,
+      "null_r2_p95": 0.00956982064272709,
+      "null_r2": [
+        0.00017252809337464647,
+        -0.08427968203108538,
+        -0.13917842753939946,
+        -0.13942634263317766,
+        -0.034578398244741626,
+        -0.03637894215558379,
+        -0.06252032167327592,
+        0.01007026799284938,
+        -0.057236568302578394,
+        -0.1551240905940907,
+        -0.02086734178580496,
+        -0.19140508632344266,
+        0.009543481308510127,
+        -0.054308365917074886,
+        -0.06516937686660706,
+        -0.14841123306788484,
+        -0.06900219156145537,
+        -0.07940443578183376,
+        -0.0720035971646138,
+        -0.09657321394443508
+      ],
+      "verdict": true,
+      "top_10_features": [
+        {
+          "feature": "peritumoral_immune_richness",
+          "perm": 0.06397002046523113
+        },
+        {
+          "feature": "immune_desert_fraction",
+          "perm": 0.052373459536375386
+        },
+        {
+          "feature": "largest_tumor_component_share",
+          "perm": 0.048955702544230706
+        },
+        {
+          "feature": "apoptotic_index_tumor",
+          "perm": 0.03389844761603128
+        },
+        {
+          "feature": "stromal_cellularity_heterogeneity",
+          "perm": 0.024395916107422
+        },
+        {
+          "feature": "intratumoral_lymphocyte_density",
+          "perm": 0.02261087591086086
+        },
+        {
+          "feature": "tumor_nuclear_area_median",
+          "perm": 0.01844453912551186
+        },
+        {
+          "feature": "interface_normalized_immune_pressure",
+          "perm": 0.017478577958590404
+        },
+        {
+          "feature": "tumor_cell_density_heterogeneity",
+          "perm": 0.010220594408067862
+        },
+        {
+          "feature": "stroma_area_fraction",
+          "perm": 0.009172607614321693
+        }
+      ]
+    },
+    {
+      "cancer": "blca",
+      "model": "abmil",
+      "features": "histoatlas",
+      "patients": 339,
+      "n_features": 37,
+      "test_r2": 0.2437676698727027,
+      "null_r2_p95": -0.015558766351846401,
+      "null_r2": [
+        -0.06794568962350445,
+        -0.14926064648916615,
+        -0.13793758993335636,
+        -0.10656895081281048,
+        -0.14922123721943437,
+        -0.03650654047223312,
+        -0.042674826725144666,
+        -0.016153463347497787,
+        -0.13010973348138544,
+        -0.040221516987980266,
+        -0.05772443088916579,
+        -0.0876495854666075,
+        -0.08757365377247006,
+        -0.1700275593506535,
+        -0.09548659770475498,
+        -0.11109005074959999,
+        -0.13778492546988597,
+        -0.004259523434470225,
+        -0.13145191731319983,
+        -0.0341075113596212
+      ],
+      "verdict": true,
+      "top_10_features": [
+        {
+          "feature": "intratumoral_lymphocyte_density",
+          "perm": 0.11167769699747254
+        },
+        {
+          "feature": "tumor_nuclear_area_median",
+          "perm": 0.031342130624574714
+        },
+        {
+          "feature": "peritumoral_immune_richness",
+          "perm": 0.0295238402822941
+        },
+        {
+          "feature": "intratumoral_cancer_cell_density",
+          "perm": 0.02905758480353717
+        },
+        {
+          "feature": "largest_tumor_component_share",
+          "perm": 0.01520456012815662
+        },
+        {
+          "feature": "tumor_pleomorphism_index",
+          "perm": 0.013832463911739123
+        },
+        {
+          "feature": "lymphocyte_infiltration_ratio_front",
+          "perm": 0.012120506880923986
+        },
+        {
+          "feature": "tumor_region_solidity",
+          "perm": 0.011336265031717275
+        },
+        {
+          "feature": "peritumoral_fibroblast_enrichment",
+          "perm": 0.010125241828098064
+        },
+        {
+          "feature": "tumor_cell_density_heterogeneity",
+          "perm": 0.00991471930896024
+        }
+      ]
+    },
+    {
+      "cancer": "brca",
+      "model": "ours",
+      "features": "histoatlas",
+      "patients": 964,
+      "n_features": 37,
+      "test_r2": 0.23181131056998394,
+      "null_r2_p95": -0.011137907466720498,
+      "null_r2": [
+        -0.04561234459899555,
+        -0.04886356363651423,
+        -0.01318118460076012,
+        -0.12159632002841492,
+        -0.025925005227974474,
+        -0.09464264754471596,
+        -0.05573071829255416,
+        -0.023673539614300854,
+        -0.039324933722792776,
+        -0.04277993471475772,
+        -0.04767013484596094,
+        -0.04729218630532994,
+        0.002624962898165828,
+        -0.011862269064872422,
+        -0.03702221737243727,
+        -0.032709554010111,
+        -0.02855100129362742,
+        -0.08439342443359799,
+        -0.09022846237315685,
+        -0.050158247714012116
+      ],
+      "verdict": true,
+      "top_10_features": [
+        {
+          "feature": "stroma_area_fraction",
+          "perm": 0.09145607457040963
+        },
+        {
+          "feature": "mitotic_index_tumor",
+          "perm": 0.06491479478476637
+        },
+        {
+          "feature": "tumor_cell_density_heterogeneity",
+          "perm": 0.03581924212731992
+        },
+        {
+          "feature": "invasion_depth_p75",
+          "perm": 0.018852809909254975
+        },
+        {
+          "feature": "peritumoral_fibroblast_enrichment",
+          "perm": 0.01568215624840752
+        },
+        {
+          "feature": "apoptotic_index_tumor",
+          "perm": 0.01508863603214502
+        },
+        {
+          "feature": "tumor_area_fraction",
+          "perm": 0.01474594659124071
+        },
+        {
+          "feature": "tumor_stroma_interface_density",
+          "perm": 0.013892583476688902
+        },
+        {
+          "feature": "tumor_lymphocyte_nn_distance_front",
+          "perm": 0.013273091340355758
+        },
+        {
+          "feature": "intratumoral_lymphocyte_density",
+          "perm": 0.011011653808728927
+        }
+      ]
+    },
+    {
+      "cancer": "brca",
+      "model": "abmil",
+      "features": "histoatlas",
+      "patients": 959,
+      "n_features": 37,
+      "test_r2": 0.2432492353128194,
+      "null_r2_p95": -0.018278627971790272,
+      "null_r2": [
+        -0.0633961879854148,
+        -0.058798616569375906,
+        -0.01833266073476758,
+        -0.09781096787350507,
+        -0.023770624370896165,
+        -0.09237177806642172,
+        -0.04322022711038054,
+        -0.0728996452961701,
+        -0.023202254406302192,
+        -0.0744704838119381,
+        -0.0947714513391773,
+        -0.03929481760642184,
+        -0.033256916264279957,
+        -0.046966214235090176,
+        -0.0638135497294654,
+        -0.017252005475221432,
+        -0.042745252414740476,
+        -0.05674594607032479,
+        -0.0836540915306283,
+        -0.05784611614120849
+      ],
+      "verdict": true,
+      "top_10_features": [
+        {
+          "feature": "peritumoral_fibroblast_enrichment",
+          "perm": 0.09237371909512854
+        },
+        {
+          "feature": "tumor_cell_density_heterogeneity",
+          "perm": 0.06353295113562026
+        },
+        {
+          "feature": "stroma_area_fraction",
+          "perm": 0.04213845915959693
+        },
+        {
+          "feature": "tumor_nuclear_area_median",
+          "perm": 0.02683396290363922
+        },
+        {
+          "feature": "apoptotic_index_tumor",
+          "perm": 0.022875695802081597
+        },
+        {
+          "feature": "interface_normalized_immune_pressure",
+          "perm": 0.019011108245078012
+        },
+        {
+          "feature": "mitotic_index_tumor",
+          "perm": 0.018643576911936844
+        },
+        {
+          "feature": "invasion_depth_p75",
+          "perm": 0.007500221323822232
+        },
+        {
+          "feature": "tumor_nuclear_eccentricity_median",
+          "perm": 0.007438021198818245
+        },
+        {
+          "feature": "intratumoral_cancer_cell_density",
+          "perm": 0.00725981655861122
+        }
+      ]
+    }
+  ]
+}
