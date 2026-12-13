@@ -101,3 +101,27 @@ errs) is run with the frozen check E families instead of the texture features:
 Median fill and z-score as in check E. Everything else as the clinical arm: quantiles 0.5, 0.7, 0.8, 0.9; 200 MED3pa
 runs; the same split seed; the no-skill reference with 20 shuffles. Pass rules unchanged. Reported beside the
 clinical arm, which is not replaced. Code: `check_r_image_features.py`, `check_r.py --features <csv>`.
+
+## Check E on the Study 1 patients with the biomarker families (declared 2026-12-13, before running it)
+
+Study 1's check E used only texture features, while Study 2 used named biomarker families, so the two studies were
+not tested the same way (Juan, 2026-12-13). This analysis gives Study 1 the Study 2 test, with Study 2's code and
+rules unchanged. Nothing below was looked at with outcomes before this declaration; only feature coverage was counted.
+
+- **Patients:** the Study 1 cohorts (`results/modelled_patients_{blca,brca}.txt`) that are in the Study 2 cohort with
+  features: bladder 376 of 379, breast 1,055 of 1,060 (HistoPLUS 375 and 1,047; HistoAtlas 340 and 964). Each cancer
+  is tested on its own. Outcome: PFI from the Study 2 cohort table (TCGA-CDR).
+- **Families and features:** as in Study 2. Tissue arrangement (23) and HoVer-Net (10) are the primary families;
+  HistoPLUS (17) and HistoAtlas (frozen 41) are the further families. The tissue-arrangement test leaves out the
+  patients explored before that family was fixed (54 bladder, 160 breast) and reports all patients as secondary, as in
+  Study 2.
+- **First question (linked to outcome):** Study 2's rule. Features present on fewer than half of the slides dropped,
+  median fill, z-score, univariate Cox against PFI (one cancer type, so no strata), Benjamini-Hochberg within the
+  family, pass if any q < 0.025. Positive control: lymphocyte density in tumour (HoVer-Net: immune cells; HistoAtlas:
+  intratumoral lymphocyte density) protective, hazard ratio below one.
+- **Second question (explains the risk score):** Study 2's rule on each Study 1 model's out-of-bag risk score (our
+  model: `oob_risk_{cancer}.npz`, `mean_risk`; ABMIL: `abmil_oob_risk_{cancer}.npz`). A 500-tree forest on the tissue
+  features plus one cell family, or on HistoAtlas alone, R2 on 30% held out; pass if above the 95th percentile of 20
+  fits on shuffled risk scores. Runs when the risk files are copied from Narval or Juan's Mac.
+- Code: `analysis/pancan/check_e_study1.py`. Results: `results/pancan/check_e_study1_{prognostic,explains}.json`.
+  Reported whatever they show; the pass rules are not changed.
