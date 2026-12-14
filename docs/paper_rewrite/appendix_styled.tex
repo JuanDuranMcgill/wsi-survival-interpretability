@@ -1610,6 +1610,70 @@ excluded.}
 \label{fig:clinical_importance}
 \end{figure}
 
+\subsubsection{Study 1 with the biomarker families}
+\label{app:resE1bio}
+Study 1 is tested with the same biomarker families and rules as Study 2
+(\ref{app:methE2}), on the Study 1 patients who are in the Study 2 cohort, $376$ of $379$ in
+bladder cancer and $1{,}055$ of $1{,}060$ in breast cancer, each cancer on its own. The risk
+scores are the out-of-bag scores of the Study 1 models, the scores each patient received
+from models trained without them, rebuilt from the saved training rounds with the same
+C-index as reported. Table~\ref{tab:e_study1_bio} gives the first
+question and Table~\ref{tab:e_study1_explains} the second. With all patients, including those
+explored before the tissue-arrangement family was fixed, that family still had no feature
+linked to outcome in either cancer. This test was run after the texture results of Study 1,
+under the rules already fixed for Study 2, and declared before its own results were seen.
+
+\begin{table}[H]
+\centering
+\caption{\small Study 1 with the biomarker families, first question: features with
+$q < 0.025$ (the threshold of Study 2) against PFI (Cox model, Benjamini-Hochberg within the family), and the hazard
+ratio per standard deviation of the density of lymphocytes in tumour (HoVer-Net: immune
+cells). Tissue arrangement leaves out the patients on whom it was explored.}
+\label{tab:e_study1_bio}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrcc}
+\hline
+\textbf{Cancer} & \textbf{Family} & \textbf{Patients} & \textbf{Events} & \textbf{Linked to outcome} & \textbf{Control HR} \\
+\hline
+Bladder & Tissue arrangement & $322$ & $138$ & $0$ of $23$ & -- \\
+ & HoVer-Net cells & $376$ & $161$ & $0$ of $10$ & $0.86$ \\
+ & HistoPLUS cells & $375$ & $161$ & $0$ of $17$ & $0.90$ \\
+ & HistoAtlas & $340$ & $149$ & $1$ of $37$ & $0.78$ \\
+Breast & Tissue arrangement & $895$ & $118$ & $0$ of $23$ & -- \\
+ & HoVer-Net cells & $1{,}055$ & $139$ & $2$ of $10$ & $0.56$ \\
+ & HistoPLUS cells & $1{,}047$ & $139$ & $1$ of $17$ & $0.36$ \\
+ & HistoAtlas & $964$ & $131$ & $0$ of $37$ & $0.60$ \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\small Study 1 with the biomarker families, second question: held-out $R^2$ of a
+random forest predicting each Study 1 model's risk score from the features, with the 95th
+percentile for shuffled risk scores in brackets. The cell families are combined with the
+tissue-arrangement features. Patients are those with features and a risk score from our
+model.}
+\label{tab:e_study1_explains}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrcc}
+\hline
+\textbf{Cancer} & \textbf{Features} & \textbf{Patients} & \textbf{Our model} & \textbf{ABMIL} \\
+\hline
+Bladder & HoVer-Net cells + tissue & $376$ & $0.22$ ($0.00$) & $0.28$ ($0.01$) \\
+ & HistoPLUS cells + tissue & $375$ & $0.28$ ($-0.02$) & $0.27$ ($0.03$) \\
+ & HistoAtlas & $340$ & $0.23$ ($0.01$) & $0.24$ ($-0.02$) \\
+Breast & HoVer-Net cells + tissue & $1{,}055$ & $0.33$ ($-0.02$) & $0.28$ ($-0.01$) \\
+ & HistoPLUS cells + tissue & $1{,}047$ & $0.29$ ($-0.01$) & $0.28$ ($-0.01$) \\
+ & HistoAtlas & $964$ & $0.23$ ($-0.01$) & $0.24$ ($-0.02$) \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
 \subsection{Results of Study 2}
 \label{app:resE2}
 The feature families were fixed before their results were seen. The tissue-arrangement
@@ -2979,4 +3043,3 @@ the cancer types of Study 1. They are cohorts with several times more events, ti
 checked against tiles labelled by pathologists, and tiles with normalised staining. The
 changes to the architecture in \ref{app:future} could also make each tissue type's
 contribution easier to read.
-
