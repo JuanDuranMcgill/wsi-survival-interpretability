@@ -1,6 +1,6 @@
 # Design: the `ier_audit` package (2026-12-14)
 
-Status: written 2026-12-14, waiting for Juan's approval. Decisions marked **(Juan)** were his; **(call)** marks a choice made here that he can
+Status: approved by Juan on 2026-12-14. Decisions marked **(Juan)** were his; **(call)** marks a choice made here that he can
 overturn.
 
 ## Intent
