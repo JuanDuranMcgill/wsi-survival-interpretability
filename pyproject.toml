@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ier-audit"
+version = "0.1.0"
+description = "The IER audit: check whether the explanations of a whole-slide survival model can be trusted (interpretability, explainability, reliability)."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Juan Felipe Duran" }]
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "scipy", "scikit-learn", "lifelines", "pyyaml"]
+
+[project.optional-dependencies]
+med3pa = ["med3pa==1.0.4"]
+dev = ["pytest", "tomli; python_version < '3.11'"]
+
+[project.scripts]
+ier-audit = "ier_audit.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["ier_audit*"]
