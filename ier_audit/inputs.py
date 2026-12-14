@@ -105,6 +105,7 @@ class FeatureFamily:
     table: pd.DataFrame
     primary: bool = False
     use_in_r: bool = False
+    explain_with: str | None = None     # check E's second question: join this family with another (e.g. "tissue")
 
     def features(self):
         return [c for c in self.table.columns if c != "patient_id"]
@@ -167,6 +168,10 @@ class AuditInputs:
         names = [f.name for f in self.families]
         if len(set(names)) != len(names):
             raise InputError(f"feature families need distinct names: {names}")
+        for f in self.families:
+            if f.explain_with is not None and (f.explain_with == f.name or f.explain_with not in names):
+                raise InputError(f"family '{f.name}': explain_with '{f.explain_with}' must name another family "
+                                 f"(families: {names})")
         tables = [(f"family '{f.name}'", f.table) for f in self.families]
         if self.clinical is not None:
             tables.append(("clinical", self.clinical))
@@ -234,6 +239,7 @@ def load_inputs(config, base_dir):
     risk = Risk.from_frame(_read_table(base / config["risk"]))
     rounds = [_load_round(p) for p in sorted(base.glob(config["rounds"]))] if config.get("rounds") else []
     families = [FeatureFamily(f["name"], _read_table(base / f["path"]), bool(f.get("primary", False)),
-                              bool(f.get("use_in_r", False))) for f in config.get("families", [])]
+                              bool(f.get("use_in_r", False)), f.get("explain_with"))
+                for f in config.get("families", [])]
     clinical = _read_table(base / config["clinical"]) if config.get("clinical") else None
     return AuditInputs(outcomes, risk, rounds, families, clinical)
