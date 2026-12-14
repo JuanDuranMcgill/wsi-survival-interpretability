@@ -1,8 +1,9 @@
 """What the user gives the audit, and the checks run on it before anything is computed.
 
-Every table is keyed by a patient id. Ids that do not match are never dropped silently: risk scores and outcomes must
-cover the same patients, and a feature, clinical or coalition table may not name a patient who has no outcome. A
-feature or clinical table may miss some patients (a slide that failed, say); that is reported as a warning.
+Every table is keyed by a patient id. Ids that do not match are never dropped silently: no table may name a patient
+who has no outcome. Patients with an outcome but no risk score, and feature or clinical tables that miss some patients
+(a slide that failed, say), are reported as warnings; check E's first question (features against the outcome, no
+model involved) uses every patient with an outcome, as the paper did.
 
 Coalition table: for each of the 2**R combinations of kept tissue types, one risk per patient. Row `mask` holds the
 risks with the tissue types whose bit is set kept and the others hidden (bit r set = tissue type r kept), so row 0 has
@@ -106,6 +107,7 @@ class FeatureFamily:
     primary: bool = False
     use_in_r: bool = False
     explain_with: str | None = None     # check E's second question: join this family with another (e.g. "tissue")
+    control: str | None = None          # check E's positive control: a feature expected to be protective (HR < 1)
 
     def features(self):
         return [c for c in self.table.columns if c != "patient_id"]
@@ -135,7 +137,11 @@ class AuditInputs:
         if not np.isfinite(r.risk).all():
             raise InputError(f"risk: {int((~np.isfinite(r.risk)).sum())} risk scores are not finite numbers")
         _subset(r.patient_id, known, "risk", "outcomes")
-        _subset(o.patient_id, set(r.patient_id), "outcomes", "risk")
+        no_risk = len(known) - len(set(r.patient_id))
+        if no_risk:
+            warnings.append(f"{no_risk} of {len(known)} patients with an outcome have no risk score; check E's first "
+                            f"question uses every patient with an outcome, the other tests the {len(r.patient_id)} "
+                            f"with a risk score")
 
         types = None
         for k, rd in enumerate(self.rounds):
@@ -172,6 +178,8 @@ class AuditInputs:
             if f.explain_with is not None and (f.explain_with == f.name or f.explain_with not in names):
                 raise InputError(f"family '{f.name}': explain_with '{f.explain_with}' must name another family "
                                  f"(families: {names})")
+            if f.control is not None and f.control not in f.features():
+                raise InputError(f"family '{f.name}': control feature '{f.control}' is not one of its columns")
         tables = [(f"family '{f.name}'", f.table) for f in self.families]
         if self.clinical is not None:
             tables.append(("clinical", self.clinical))
@@ -239,7 +247,7 @@ def load_inputs(config, base_dir):
     risk = Risk.from_frame(_read_table(base / config["risk"]))
     rounds = [_load_round(p) for p in sorted(base.glob(config["rounds"]))] if config.get("rounds") else []
     families = [FeatureFamily(f["name"], _read_table(base / f["path"]), bool(f.get("primary", False)),
-                              bool(f.get("use_in_r", False)), f.get("explain_with"))
+                              bool(f.get("use_in_r", False)), f.get("explain_with"), f.get("control"))
                 for f in config.get("families", [])]
     clinical = _read_table(base / config["clinical"]) if config.get("clinical") else None
     return AuditInputs(outcomes, risk, rounds, families, clinical)

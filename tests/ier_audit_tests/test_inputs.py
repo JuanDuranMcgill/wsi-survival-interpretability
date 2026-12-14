@@ -20,10 +20,10 @@ def test_risk_ids_missing_from_outcomes_name_the_count_and_table():
         AuditInputs(out, risk).validate()
 
 
-def test_outcome_ids_without_a_risk_are_an_error_too():
+def test_outcomes_without_a_risk_score_are_a_warning():
     ids, out, _ = _small()
-    with pytest.raises(InputError, match=r"1 patient ids in outcomes are not in risk"):
-        AuditInputs(out, Risk(ids[:5], np.zeros(5))).validate()
+    warnings = AuditInputs(out, Risk(ids[:5], np.zeros(5))).validate()
+    assert any("1 of 6 patients with an outcome have no risk score" in w for w in warnings)
 
 
 def test_feature_ids_not_in_outcomes_are_an_error_and_missing_rows_a_warning():
