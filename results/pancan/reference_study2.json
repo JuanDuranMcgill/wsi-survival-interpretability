@@ -1,0 +1,260 @@
+{
+ "run_dir": "/data/processed/juan/pancan/runs_audit/stroma/ours/full_rw1e-2",
+ "check_i": {
+  "tissue_types": [
+   "tumour",
+   "normal_epithelium",
+   "stroma",
+   "immune",
+   "fat"
+  ],
+  "n_rounds": 20,
+  "n_patients": 6705,
+  "faithful": {
+   "rho": 0.8999999999999998,
+   "p": 0.041666666666666664,
+   "pass": true
+  },
+  "prognostic": {
+   "rho": 0.7,
+   "ci95": [
+    0.49999999999999994,
+    0.9999999999999999
+   ],
+   "pass": true
+  },
+  "point": {
+   "fusion_weight_vs_shapley": 0.6,
+   "local_share_vs_shapley": 0.7,
+   "fusion_weight_vs_local_share": 0.8999999999999998
+  },
+  "bootstrap_ci95": {
+   "fusion_weight_vs_shapley": [
+    0.49999999999999994,
+    0.8999999999999998
+   ],
+   "local_share_vs_shapley": [
+    0.49999999999999994,
+    0.9999999999999999
+   ],
+   "fusion_weight_vs_local_share": [
+    0.8999999999999998,
+    0.8999999999999998
+   ]
+  }
+ },
+ "check_r": {
+  "clinical": {
+   "n_patients": 6705,
+   "n_predictors": 23,
+   "settings": [
+    {
+     "cutoff": 0.5,
+     "auroc": 0.6117675242173867,
+     "p": 0.0004997501249375312,
+     "eval_cindex": 0.6487288567352761,
+     "n_profiles": 20,
+     "predictable": true,
+     "differs": true,
+     "null_auroc_p95": 0.5775101202099048
+    },
+    {
+     "cutoff": 0.7,
+     "auroc": 0.6095100777402637,
+     "p": 0.0004997501249375312,
+     "eval_cindex": 0.633994087525735,
+     "n_profiles": 20,
+     "predictable": true,
+     "differs": true,
+     "null_auroc_p95": 0.5715814355520324
+    },
+    {
+     "cutoff": 0.8,
+     "auroc": 0.5660853022562793,
+     "p": 0.0004997501249375312,
+     "eval_cindex": 0.6365437406122132,
+     "n_profiles": 20,
+     "predictable": true,
+     "differs": false,
+     "null_auroc_p95": 0.5883889772639095
+    },
+    {
+     "cutoff": 0.9,
+     "auroc": 0.5695582084349948,
+     "p": 0.0004997501249375312,
+     "eval_cindex": 0.6388720083784797,
+     "n_profiles": 20,
+     "predictable": true,
+     "differs": true,
+     "null_auroc_p95": 0.6018328313911169
+    }
+   ]
+  },
+  "tissue": {
+   "n_patients": 6705,
+   "n_predictors": 23,
+   "settings": [
+    {
+     "cutoff": 0.5,
+     "auroc": 0.6098947389508174,
+     "p": 0.0004997501249375312,
+     "eval_cindex": 0.6487288567352761,
+     "n_profiles": 13,
+     "predictable": true,
+     "differs": false,
+     "null_auroc_p95": 0.5379232197265365
+    },
+    {
+     "cutoff": 0.7,
+     "auroc": 0.6133275359669684,
+     "p": 0.0004997501249375312,
+     "eval_cindex": 0.633994087525735,
+     "n_profiles": 20,
+     "predictable": true,
+     "differs": true,
+     "null_auroc_p95": 0.5432446449295488
+    },
+    {
+     "cutoff": 0.8,
+     "auroc": 0.6110277423016887,
+     "p": 0.0004997501249375312,
+     "eval_cindex": 0.6365437406122132,
+     "n_profiles": 20,
+     "predictable": true,
+     "differs": true,
+     "null_auroc_p95": 0.5471621089109548
+    },
+    {
+     "cutoff": 0.9,
+     "auroc": 0.6387958721306578,
+     "p": 0.0004997501249375312,
+     "eval_cindex": 0.6388720083784797,
+     "n_profiles": 20,
+     "predictable": true,
+     "differs": true,
+     "null_auroc_p95": 0.5579928815710554
+    }
+   ]
+  },
+  "histoatlas": {
+   "n_patients": 5307,
+   "n_predictors": 37,
+   "settings": [
+    {
+     "cutoff": 0.5,
+     "auroc": 0.5869118745332338,
+     "p": 0.0004997501249375312,
+     "eval_cindex": 0.6214869443890771,
+     "n_profiles": 7,
+     "predictable": true,
+     "differs": false,
+     "null_auroc_p95": 0.5575853083582164
+    },
+    {
+     "cutoff": 0.7,
+     "auroc": 0.5941968428831678,
+     "p": 0.0004997501249375312,
+     "eval_cindex": 0.6217679113484256,
+     "n_profiles": 18,
+     "predictable": true,
+     "differs": false,
+     "null_auroc_p95": 0.5495166504697245
+    },
+    {
+     "cutoff": 0.8,
+     "auroc": 0.6393412910808094,
+     "p": 0.0004997501249375312,
+     "eval_cindex": 0.6213155291790307,
+     "n_profiles": 20,
+     "predictable": true,
+     "differs": false,
+     "null_auroc_p95": 0.555406878778868
+    },
+    {
+     "cutoff": 0.9,
+     "auroc": 0.6425983541763788,
+     "p": 0.0004997501249375312,
+     "eval_cindex": 0.646406825391038,
+     "n_profiles": 20,
+     "predictable": true,
+     "differs": true,
+     "null_auroc_p95": 0.5826341117762595
+    }
+   ]
+  }
+ },
+ "check_e": {
+  "alpha_per_family": 0.025,
+  "linked": {
+   "tissue": {
+    "patients": 6937,
+    "events": 1998,
+    "n_tested": 23,
+    "n_linked": 11
+   },
+   "tissue_excluding_explored": {
+    "patients": 5885,
+    "events": 1696,
+    "n_tested": 23,
+    "n_linked": 10
+   },
+   "hovernet": {
+    "patients": 6937,
+    "events": 1998,
+    "n_tested": 10,
+    "n_linked": 5,
+    "control_hr": 0.9012085419362528
+   },
+   "histoplus": {
+    "patients": 6913,
+    "events": 1994,
+    "n_tested": 17,
+    "n_linked": 8,
+    "control_hr": 0.8687811652140163
+   },
+   "histoatlas": {
+    "patients": 5521,
+    "events": 1633,
+    "n_tested": 37,
+    "n_linked": 11,
+    "control_hr": 0.8731925301925623
+   }
+  },
+  "explains": {
+   "hovernet+tissue": {
+    "patients": 6705,
+    "n_features": 33,
+    "test_r2": 0.2877688867531809,
+    "null_r2_p95": -0.011018689007387604,
+    "pass": true
+   },
+   "histoplus+tissue": {
+    "patients": 6681,
+    "n_features": 40,
+    "test_r2": 0.28495772207011316,
+    "null_r2_p95": -0.00938799877075633,
+    "pass": true
+   },
+   "histoatlas": {
+    "patients": 5307,
+    "n_features": 37,
+    "test_r2": 0.26131450954033364,
+    "null_r2_p95": -0.013364408448095715,
+    "pass": true
+   }
+  }
+ },
+ "grades": [
+  "pass",
+  "pass",
+  "pass",
+  "pass",
+  "pass",
+  "partly"
+ ],
+ "sources": {
+  "check_i": "<run_dir>/shapley/check_i.json",
+  "check_r": "<run_dir>/check_r_{clinical,tissue,histoatlas}.json",
+  "check_e": "results/pancan/check_e_tissue.json, check_e_cell_*_all.json, check_e_histoatlas_*.json"
+ }
+}
