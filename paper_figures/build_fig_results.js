@@ -52,7 +52,7 @@ function deck(name, w, h) {
     ["I", I_COL, "What the model uses matches outcome",
       [[PASS, "ρ = 0.88"], [FAIL, "ρ = −0.27"], [PASS, "ρ = 0.70"]]],
     ["E", E_COL, "Image features are linked to outcome",
-      [[FAIL, "0 of 851 features"], [FAIL, "0 of 875 features"], [PART, "biomarkers pass, texture fails"]]],
+      [[FAIL, "0 of 2 primary families"], [PART, "1 of 2 primary families"], [PASS, "2 of 2 primary families"]]],
     ["R", R_COL, "Errors can be predicted",
       [[FAIL, "no test passes"], [PASS, "AUROC 0.67"], [PASS, "beats no skill in 10 of 12"]]],
     ["R", R_COL, "The model performs differently in flagged groups",
