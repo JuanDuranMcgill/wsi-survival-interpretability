@@ -1,0 +1,34 @@
+# ier-audit run audit.yaml --out ier_audit_out
+# Paths are relative to this file. Tables are CSV or Parquet with a patient_id column.
+
+outcomes: outcomes.csv          # patient_id, time, event (1 = event, 0 = censored), optional group (e.g. cancer type)
+risk: risk.csv                  # patient_id, risk (held-out); with a round column, averaged per patient
+
+# Check I: one .npz per held-out round with arrays patient_ids (n), tissue_types (R), coalition_risks (2**R x n;
+# row m = risks with the tissue types whose bit is set in m kept, bit r = tissue type r) and, if the model states
+# them, weights (R). Leave out to skip check I.
+rounds: rounds/round_*.npz
+
+# Check E (and R's image arms): one table per family of named features.
+families:
+  - name: tissue                # tissue arrangement
+    path: families/tissue.csv
+    primary: true               # graded; alpha 0.05 is split over the primary families
+    use_in_r: true              # also an arm of check R
+  - name: hovernet              # cell counts
+    path: families/hovernet.csv
+    primary: true
+    explain_with: tissue        # second question: fitted on these features together with tissue arrangement
+    control: immune_density_tumour   # optional positive control, expected protective (HR < 1)
+  - name: histoatlas
+    path: families/histoatlas.csv
+    primary: false              # reported beside the grade, same alpha
+
+# Check R: clinical variables (numbers kept, other columns one-hot).
+clinical: clinical.csv
+
+# Any of the paper's defaults can be changed here; every change is listed in the report.
+settings: {}
+#  med3pa_runs: 200
+#  cutoffs: [0.5, 0.7, 0.8, 0.9]
+#  i_boot_B: 1000

@@ -44,3 +44,24 @@ def make_inputs(n=200, R=4, groups=2, seed=0, planted=0):
     return AuditInputs(Outcomes(ids, time, event, group), risk, rounds,
                        [FeatureFamily("tissue", tissue, primary=True, use_in_r=True),
                         FeatureFamily("noise", noise, primary=True)], clinical)
+
+
+def write_inputs(inp, d):
+    """Write synthetic inputs as the files a user would give; returns the config (paths relative to d)."""
+    from pathlib import Path
+    d = Path(d)
+    o = inp.outcomes
+    pd.DataFrame({"patient_id": o.patient_id, "time": o.time, "event": o.event, "group": o.group}).to_csv(
+        d / "outcomes.csv", index=False)
+    pd.DataFrame({"patient_id": inp.risk.patient_id, "risk": inp.risk.risk}).to_csv(d / "risk.csv", index=False)
+    (d / "rounds").mkdir(exist_ok=True)
+    for k, rd in enumerate(inp.rounds):
+        np.savez(d / "rounds" / f"round_{k:03d}.npz", patient_ids=rd.patient_ids, coalition_risks=rd.coalition_risks,
+                 tissue_types=np.array(rd.tissue_types), weights=rd.weights)
+    fams = []
+    for f in inp.families:
+        f.table.to_csv(d / f"{f.name}.csv", index=False)
+        fams.append({"name": f.name, "path": f"{f.name}.csv", "primary": f.primary, "use_in_r": f.use_in_r})
+    inp.clinical.to_csv(d / "clinical.csv", index=False)
+    return {"outcomes": "outcomes.csv", "risk": "risk.csv", "rounds": "rounds/round_*.npz", "families": fams,
+            "clinical": "clinical.csv"}

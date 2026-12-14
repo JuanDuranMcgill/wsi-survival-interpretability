@@ -21,3 +21,6 @@ ier-audit = "ier_audit.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["ier_audit*"]
+
+[tool.setuptools.package-data]
+ier_audit = ["example_config.yaml"]
