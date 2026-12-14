@@ -47,6 +47,10 @@ class Outcomes:
         self.time = np.asarray(self.time, dtype=float)
         self.event = np.asarray(self.event)
         if self.group is not None:
+            missing = int(pd.isna(pd.Series(self.group, dtype=object)).sum())
+            if missing:
+                raise InputError(f"outcomes: {missing} patients have no group; give every patient a group, or leave "
+                                 f"the group column out to compare all patients together")
             self.group = np.asarray(self.group).astype(str)
 
     @classmethod
@@ -73,11 +77,22 @@ class Risk:
         self.risk = np.asarray(self.risk, dtype=float)
 
     @classmethod
-    def from_frame(cls, df):
+    def from_frame(cls, df, groups=None):
+        """With a round column (one held-out risk per patient and round), each round's risks are z-scored within
+        group (0 for a group with one patient or no spread in that round) and then averaged per patient, as the paper
+        did (analysis/pancan/check_r_core.oob_risk): each round is a different model with its own offset and scale.
+        groups: patient id -> group; None compares all patients together."""
         if not {"patient_id", "risk"} <= set(df.columns):
             raise InputError("risk: needs columns patient_id and risk (and optionally round)")
-        df = df.assign(patient_id=df["patient_id"].astype(str))
+        df = df.assign(patient_id=df["patient_id"].astype(str), risk=pd.to_numeric(df["risk"], errors="coerce"))
         if "round" in df.columns:
+            g = df["patient_id"].map(groups) if groups is not None else pd.Series("all", index=df.index)
+            df = df.assign(_g=g.fillna("unknown").astype(str))
+
+            def z(x):
+                sd = x.std(ddof=0)
+                return (x - x.mean()) / sd if sd > 0 else x * 0.0
+            df["risk"] = df.groupby(["round", "_g"])["risk"].transform(z)
             df = df.groupby("patient_id", sort=False, as_index=False)["risk"].mean()
         return cls(df["patient_id"], df["risk"])
 
@@ -244,8 +259,14 @@ def load_inputs(config, base_dir):
         if key not in config:
             raise InputError(f"config: '{key}' is required")
     outcomes = Outcomes.from_frame(_read_table(base / config["outcomes"]))
-    risk = Risk.from_frame(_read_table(base / config["risk"]))
-    rounds = [_load_round(p) for p in sorted(base.glob(config["rounds"]))] if config.get("rounds") else []
+    groups = dict(zip(outcomes.patient_id, outcomes.group)) if outcomes.group is not None else None
+    risk = Risk.from_frame(_read_table(base / config["risk"]), groups)
+    rounds = []
+    if config.get("rounds"):
+        files = sorted(base.glob(config["rounds"]))
+        if not files:
+            raise InputError(f"rounds: no file matches '{config['rounds']}' (relative to {base})")
+        rounds = [_load_round(p) for p in files]
     families = [FeatureFamily(f["name"], _read_table(base / f["path"]), bool(f.get("primary", False)),
                               bool(f.get("use_in_r", False)), f.get("explain_with"), f.get("control"))
                 for f in config.get("families", [])]

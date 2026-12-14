@@ -100,7 +100,8 @@ def explains_risk(table, risk, outcomes, n_trees=DEFAULTS["n_trees"], n_null=DEF
         for _, idx in y.groupby("group").groups.items():
             r.loc[idx] = rng.permutation(r.loc[idx].to_numpy())
         null.append(_forest_r2(Z, r.to_numpy(), n_trees, test_size, split_seed, importance=False)[0])
-    return {"patients": int(len(Z)), "n_features": int(Z.shape[1]), "dropped": dropped, "test_r2": r2,
+    return {"patients": int(len(Z)), "n_features": int(Z.shape[1]), "dropped": dropped, "n_trees": n_trees,
+            "test_size": test_size, "split_seed": split_seed, "null_seed": seed, "test_r2": r2,
             "null_r2_p95": float(np.nanquantile(null, 0.95)), "null_r2": null, "pass": explains_rule(r2, null),
             "top_10_features": top}
 
@@ -122,12 +123,14 @@ def explain_sets(families):
 
 
 def run_check_e(families, risk, outcomes, alpha_total=DEFAULTS["e_alpha_total"], controls=None,
-                n_trees=DEFAULTS["n_trees"], n_null=DEFAULTS["n_null"], min_present=DEFAULTS["min_present"]):
+                n_trees=DEFAULTS["n_trees"], n_null=DEFAULTS["n_null"], min_present=DEFAULTS["min_present"],
+                test_size=DEFAULTS["e_test_size"], split_seed=DEFAULTS["split_seed"], null_seed=DEFAULTS["e_null_seed"]):
     controls = controls or {}
     n_primary = sum(f.primary for f in families)
     alpha = alpha_total / n_primary if n_primary else alpha_total
     linked = {f.name: linked_to_outcome(f, outcomes, alpha, controls.get(f.name), min_present) for f in families}
-    explains = {name: explains_risk(t, risk, outcomes, n_trees=n_trees, n_null=n_null, min_present=min_present)
+    explains = {name: explains_risk(t, risk, outcomes, n_trees=n_trees, n_null=n_null, seed=null_seed,
+                                    test_size=test_size, split_seed=split_seed, min_present=min_present)
                 for name, t in explain_sets(families)}
     return {"alpha_total": alpha_total, "n_primary": n_primary, "alpha_per_family": alpha,
             "linked": linked, "explains": explains}

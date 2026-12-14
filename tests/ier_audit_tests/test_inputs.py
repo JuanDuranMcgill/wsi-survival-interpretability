@@ -66,10 +66,38 @@ def test_table_from_a_score_function():
     np.testing.assert_array_equal(v, expected)
 
 
-def test_risk_with_rounds_is_averaged_per_patient():
-    df = pd.DataFrame({"patient_id": ["a", "a", "b"], "round": [0, 1, 0], "risk": [1.0, 3.0, 5.0]})
-    r = Risk.from_frame(df)
-    assert dict(zip(r.patient_id, r.risk)) == {"a": 2.0, "b": 5.0}
+def test_risk_with_rounds_is_standardised_within_group_per_round_then_averaged():
+    """As the paper's check_r_core.oob_risk: each round's risks z-scored within group (0 when a group has one patient
+    or no spread in that round), then averaged per patient."""
+    from analysis.pancan.check_r_core import _z_within
+    rng = np.random.default_rng(0)
+    df = pd.DataFrame({"patient_id": [f"p{i}" for i in rng.integers(0, 30, 120)], "round": np.repeat(range(4), 30),
+                       "risk": rng.normal(size=120)}).drop_duplicates(["patient_id", "round"])
+    groups = {f"p{i}": ("x" if i % 3 else "y") for i in range(30)}
+    r = Risk.from_frame(df, groups)
+    parts = []
+    for _, d in df.groupby("round"):
+        parts.append(d.assign(risk=_z_within(d["risk"], d["patient_id"].map(groups))))
+    expected = pd.concat(parts).groupby("patient_id")["risk"].mean()
+    got = dict(zip(r.patient_id, r.risk))
+    assert set(got) == set(expected.index)
+    for pid, v in expected.items():
+        assert got[pid] == pytest.approx(v)
+    tiny = Risk.from_frame(pd.DataFrame({"patient_id": ["a", "a", "b"], "round": [0, 1, 0], "risk": [1.0, 3.0, 5.0]}))
+    assert dict(zip(tiny.patient_id, tiny.risk)) == {"a": -0.5, "b": 1.0}
+
+
+def test_rounds_glob_that_matches_nothing_is_an_error(tmp_path):
+    from tests.ier_audit_tests.synthetic import write_inputs
+    cfg = write_inputs(make_inputs(n=40), tmp_path)
+    with pytest.raises(InputError, match="no file matches"):
+        load_inputs({**cfg, "rounds": "round/round_*.npz"}, tmp_path)
+
+
+def test_missing_group_is_an_error():
+    ids = np.array(["a", "b", "c"])
+    with pytest.raises(InputError, match="no group"):
+        Outcomes(ids, [1.0, 2.0, 3.0], [1, 0, 1], ["x", None, "y"])
 
 
 def test_synthetic_inputs_validate_without_warnings():

@@ -67,3 +67,25 @@ def test_r_arms_clinical_encoded_and_families_prepared_as_check_e():
     F = inp.families[0].table.set_index("patient_id")
     import pandas as pd
     pd.testing.assert_frame_equal(sets["tissue"], _z(keep_present(F)), check_names=False)
+
+
+def test_check_e_settings_reach_check_e(tmp_path, no_med3pa):
+    s = {**FAST, "e_null_seed": 7, "e_test_size": 0.5, "split_seed": 11}
+    ex = run_audit(make_inputs(n=150), s, tmp_path).results["check_e"]["explains"]["tissue"]
+    assert (ex["null_seed"], ex["test_size"], ex["split_seed"]) == (7, 0.5, 11)
+    base = run_audit(make_inputs(n=150), FAST, tmp_path).results["check_e"]["explains"]["tissue"]
+    assert ex["test_r2"] != base["test_r2"] and abs(ex["null_r2"][0] - base["null_r2"][0]) > 1e-6
+
+
+def test_r_arm_feature_names_have_no_spaces():
+    from ier_audit.audit import predictor_sets
+    inp = make_inputs(n=80)
+    inp.families[0].table = inp.families[0].table.rename(columns={"type0_amount": "type0 amount"})
+    cols = list(predictor_sets(inp)["tissue"].columns)
+    assert "type0_amount" in cols and not any(" " in c for c in cols)
+
+
+def test_markdown_header_does_not_claim_defaults_when_settings_changed(tmp_path, no_med3pa):
+    md = run_audit(make_inputs(n=80), FAST, tmp_path).to_markdown()
+    head = md.split("| Check")[0]
+    assert "defaults as in the paper" not in head and "changed settings are listed below" in head

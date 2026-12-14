@@ -143,8 +143,10 @@ class Report:
         s = self.summary
         lines = ["# IER audit report", "",
                  f"ier_audit {__version__}. {s['n_patients']:,} patients, {s['n_events']:,} events, "
-                 f"{s['n_groups']} group(s). Rules and defaults as in the paper; a row passes when every setting "
-                 f"passes, partly when some do.", "",
+                 f"{s['n_groups']} group(s). "
+                 + ("Pass rules as in the paper; changed settings are listed below" if changed_settings(self.settings)
+                    else "Pass rules and defaults as in the paper")
+                 + "; a row passes when every setting passes, partly when some do.", "",
                  "| Check | Test | Grade | Key number | Settings |", "|---|---|---|---|---|"]
         lines += [f"| {r['check']} | {r['test']} | {SHOW[r['grade']]} | {r['key_number']} | {r['settings_counted']} |"
                   for r in self.rows]

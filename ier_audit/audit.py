@@ -17,7 +17,7 @@ def predictor_sets(inputs, min_present=DEFAULTS["min_present"]):
         sets["clinical"] = _r.encode(inputs.clinical)
     for f in inputs.families:
         if f.use_in_r:
-            sets[f.name] = prepare(f.table.set_index("patient_id"), min_present)[0]
+            sets[f.name] = _r.clean_names(prepare(f.table.set_index("patient_id"), min_present)[0])
     return sets
 
 
@@ -38,7 +38,9 @@ def run_audit(inputs, settings=DEFAULTS, outdir=Path("ier_audit_out")):
     if inputs.families:
         controls = {f.name: f.control for f in inputs.families if f.control}
         res["check_e"] = run_check_e(inputs.families, inputs.risk, inputs.outcomes, s["e_alpha_total"], controls,
-                                     n_trees=s["n_trees"], n_null=s["n_null"], min_present=s["min_present"])
+                                     n_trees=s["n_trees"], n_null=s["n_null"], min_present=s["min_present"],
+                                     test_size=s["e_test_size"], split_seed=s["split_seed"],
+                                     null_seed=s["e_null_seed"])
     else:
         res["check_e"] = {"not_run": "no feature families given"}
 

@@ -64,6 +64,14 @@ def clinical_matrix_tcga(c):
     return X
 
 
+def clean_names(X):
+    """Spaces in predictor names become underscores: MED3pa writes its rules as 'name > value' and they are read back
+    by splitting on spaces, so a name with a space would silently lose its condition."""
+    X = X.copy()
+    X.columns = [re.sub(r"\s+", "_", str(c)) for c in X.columns]
+    return X
+
+
 def encode(table):
     """Predictors for MED3pa from a table with patient_id: numbers kept (median fill, plus a 0/1 column when any are
     missing), other columns one-hot. Spaces in names become underscores (MED3pa's rules are split on spaces)."""
