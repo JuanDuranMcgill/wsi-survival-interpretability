@@ -274,14 +274,23 @@ def no_skill(arm, cutoff, X, risk, outcomes, real, settings=DEFAULTS, outdir=Pat
             "null_share_passing_differs": float(np.mean(diff)) if diff else float("nan")}
 
 
-def run_check_r(predictor_sets, risk, outcomes, settings=DEFAULTS, outdir=Path("ier_audit_out")):
-    """predictor_sets: {arm name: patients x predictors (numbers, index = patient id)}."""
+def _stderr(line):
+    print(line, file=sys.stderr, flush=True)
+
+
+def run_check_r(predictor_sets, risk, outcomes, settings=DEFAULTS, outdir=Path("ier_audit_out"), progress=_stderr):
+    """predictor_sets: {arm name: patients x predictors (numbers, index = patient id)}. progress gets one line per
+    setting (a full run takes hours)."""
     if not has_med3pa():
         raise MissingDependency(f"check R needs MED3pa: {install_hint()}")
     arms, predictable, differs = {}, [], []
+    total, done = len(predictor_sets) * len(settings["cutoffs"]), 0
     for arm, X in predictor_sets.items():
         rows, params = [], fresh_med3pa_params()
         for q in settings["cutoffs"]:
+            done += 1
+            if progress:
+                progress(f"check R: {arm}, cut-off {q} ({done} of {total})")
             res = run_setting(arm, q, X, risk, outcomes, settings, outdir, params)
             res["no_skill"] = no_skill(arm, q, X, risk, outcomes, res, settings, outdir, params)
             rows.append(res)

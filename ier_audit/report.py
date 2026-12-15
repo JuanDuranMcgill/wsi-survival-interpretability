@@ -48,12 +48,18 @@ def _rows_e(e):
     if "not_run" in e:
         return [_not_run(2, e["not_run"]), _not_run(3, e["not_run"])]
     linked = e["linked"]
-    primary = {n: v for n, v in linked.items() if v["primary"]}
+    short = lambda v: v["not_tested"].split(" (")[0]  # noqa: E731
+    primary = {n: v for n, v in linked.items() if v["primary"] and "not_tested" not in v}
+    untested = {n: v for n, v in linked.items() if v["primary"] and "not_tested" in v}
     further = {n: v for n, v in linked.items() if not v["primary"]}
     notes = [f"alpha {e['alpha_per_family']:g} per family (Benjamini-Hochberg within each family)"]
     if further:
-        notes.append("further families, same alpha: " + ", ".join(f"{n} {v['n_linked']}/{v['n_tested']}"
-                                                                  for n, v in further.items()))
+        notes.append("further families, same alpha: " + ", ".join(
+            f"{n} not tested ({short(v)})" if "not_tested" in v else f"{n} {v['n_linked']}/{v['n_tested']}"
+            for n, v in further.items()))
+    for n, v in linked.items():
+        if v["dropped"]:
+            notes.append(f"{n} dropped: " + ", ".join(map(str, v["dropped"])))
     for n, v in linked.items():
         if v["control"]:
             c = v["control"]
@@ -61,14 +67,29 @@ def _rows_e(e):
                          f"{', protective as expected' if c['protective'] else ', NOT protective'}")
     if primary:
         ok = [v["pass"] for v in primary.values()]
+        counted = f"{sum(ok)} of {len(ok)} primary families"
+        if untested:
+            counted = counted.replace("primary", "tested primary") + "; " + ", ".join(
+                f"{n} not tested: {short(v)}" for n, v in untested.items())
         first = _row(2, grade(ok), ", ".join(f"{n} {v['n_linked']}/{v['n_tested']}" for n, v in primary.items()),
-                     f"{sum(ok)} of {len(ok)} primary families", "; ".join(notes))
+                     counted, "; ".join(notes))
+    elif untested:
+        first = _not_run(2, "no primary family could be tested: " + ", ".join(f"{n}: {short(v)}"
+                                                                             for n, v in untested.items()))
     else:
         first = _not_run(2, "no feature family marked primary")
-    ex = e["explains"]
-    ok = [v["pass"] for v in ex.values()]
-    second = _row(3, grade(ok), ", ".join(f"{n} R2 {_f(v['test_r2'])} (shuffled p95 {_f(v['null_r2_p95'])})"
-                                          for n, v in ex.items()), f"{sum(ok)} of {len(ok)} sets")
+    ex = {n: v for n, v in e["explains"].items() if "not_tested" not in v}
+    skipped = {n: v for n, v in e["explains"].items() if "not_tested" in v}
+    if ex:
+        ok = [v["pass"] for v in ex.values()]
+        counted = f"{sum(ok)} of {len(ok)} sets"
+        if skipped:
+            counted += "; " + ", ".join(f"{n} not tested: {short(v)}" for n, v in skipped.items())
+        second = _row(3, grade(ok), ", ".join(f"{n} R2 {_f(v['test_r2'])} (shuffled p95 {_f(v['null_r2_p95'])})"
+                                              for n, v in ex.items()), counted)
+    else:
+        second = _not_run(3, "no feature set could be tested: " + ", ".join(f"{n}: {short(v)}"
+                                                                           for n, v in skipped.items()))
     return [first, second]
 
 
@@ -136,7 +157,7 @@ class Report:
         groups = o.group if o.group is not None else np.zeros(len(o.time), dtype=int)
         self.summary = {"n_patients": int(len(o.patient_id)), "n_events": int(o.event.sum()),
                         "n_groups": int(len(np.unique(groups))),
-                        "groups_without_comparable_pairs": groups_without_pairs(o.time, o.event, groups)}
+                        "groups_without_error_pairs": groups_without_pairs(o.time, o.event, groups, strict=True)}
 
     def _hashes(self):
         h = {"outcomes": _sha(self.inputs.outcomes.frame()), "risk": _sha(self.inputs.risk.series()),
@@ -175,9 +196,9 @@ class Report:
         lines += [f"- {k}: {v['default']} -> {v['used']}" for k, v in changed.items()] or ["- none"]
         if self.warnings:
             lines += ["", "## Warnings", ""] + [f"- {w}" for w in self.warnings]
-        if s["groups_without_comparable_pairs"]:
-            lines += ["", "Groups with no comparable pair (left out of the C-index and the patient error): "
-                      + ", ".join(s["groups_without_comparable_pairs"])]
+        if s["groups_without_error_pairs"]:
+            lines += ["", "Patients in these groups get no patient error: " + ", ".join(s["groups_without_error_pairs"])
+                      + " (no pair with a strictly shorter time and an event; check R labels them low-error)."]
         md = "\n".join(lines) + "\n"
         if path is not None:
             Path(path).write_text(md)

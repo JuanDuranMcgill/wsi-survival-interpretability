@@ -58,6 +58,10 @@ def linked_to_outcome(family, outcomes, alpha, control=None, min_present=DEFAULT
     F = family.table.set_index("patient_id")
     o = outcomes.frame().loc[F.index]
     Z, dropped = prepare(F, min_present)
+    if Z.shape[1] == 0:
+        return {"family": family.name, "primary": family.primary, "alpha": alpha, "patients": int(len(F)),
+                "events": int(o["event"].sum()), "dropped": dropped, "n_tested": 0, "n_linked": 0, "pass": False,
+                "features": [], "control": None, "not_tested": "no usable features (each was on fewer than half of the patients, or constant)"}
     cox = _cox(Z, o["time"], o["event"], o["group"])
     q = cox["q"].dropna()
     out = {"family": family.name, "primary": family.primary, "alpha": alpha, "patients": int(len(Z)),
@@ -90,7 +94,11 @@ def explains_risk(table, risk, outcomes, n_trees=DEFAULTS["n_trees"], n_null=DEF
     F = table.set_index("patient_id")
     rs = risk.series()
     F = F.loc[F.index.isin(rs.index)]
+    if len(F) == 0:
+        return {"patients": 0, "n_features": 0, "dropped": [], "pass": False, "not_tested": "no patient with a risk score"}
     Z, dropped = prepare(F, min_present)
+    if Z.shape[1] == 0:
+        return {"patients": int(len(F)), "n_features": 0, "dropped": dropped, "pass": False, "not_tested": "no usable features (each was on fewer than half of the patients, or constant)"}
     y = pd.DataFrame({"risk": rs.loc[Z.index], "group": outcomes.frame().loc[Z.index, "group"]})
     r2, top = _forest_r2(Z, y["risk"].to_numpy(), n_trees, test_size, split_seed, importance=True)
     rng = np.random.default_rng(seed)

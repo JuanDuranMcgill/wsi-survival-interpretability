@@ -77,12 +77,23 @@ def patient_error(times, events, risk, groups=None):
     return err, n
 
 
-def groups_without_pairs(times, events, groups):
-    """Groups with no comparable pair (one patient, or no event): they add nothing to the C-index or patient error."""
+def groups_without_pairs(times, events, groups, strict=False):
+    """Groups with no comparable pair (one patient, or no event). strict=False: the C-index rule (an event and a
+    censoring at the same time count as a pair); strict=True: the patient-error rule (the earlier time must be strictly
+    shorter), under which such a group's patients get no patient error."""
     t = np.asarray(times, dtype=float)
     e = np.asarray(events).astype(int)
     s = np.asarray(groups)
-    return sorted(str(g) for g in np.unique(s) if _pairs(t[s == g], e[s == g], np.zeros((s == g).sum()))[1] == 0)
+    out = []
+    for g in np.unique(s):
+        m = s == g
+        if strict:
+            none = (_error_one_group(t[m], e[m].astype(float), np.zeros(m.sum()))[1] == 0).all()
+        else:
+            none = _pairs(t[m], e[m], np.zeros(m.sum()))[1] == 0
+        if none:
+            out.append(str(g))
+    return sorted(out)
 
 
 def bh_fdr(p):

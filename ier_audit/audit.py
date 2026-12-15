@@ -1,10 +1,11 @@
 """Run the whole audit on validated inputs and return the report."""
+import json
 from pathlib import Path
 
 from . import check_r as _r
 from .check_e import prepare, run_check_e
 from .check_i import run_check_i
-from .report import Report
+from .report import Report, _clean, environment
 from .rules import DEFAULTS, check_settings
 
 
@@ -50,5 +51,8 @@ def run_audit(inputs, settings=DEFAULTS, outdir=Path("ier_audit_out")):
     elif not _r.has_med3pa():
         res["check_r"] = {"not_run": f"not run: {_r.install_hint()}"}
     else:
+        partial = {"note": "checks I and E, written before check R started; audit_report.json replaces it",
+                   "environment": environment(), "settings": s, "check_i": res["check_i"], "check_e": res["check_e"]}
+        (outdir / "audit_report.partial.json").write_text(json.dumps(_clean(partial), indent=2))
         res["check_r"] = _r.run_check_r(sets, inputs.risk, inputs.outcomes, s, outdir)
     return Report(inputs, s, warnings, res)
