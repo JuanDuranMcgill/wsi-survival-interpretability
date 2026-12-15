@@ -63,3 +63,7 @@ results/*.npz
 data/
 # aggregate counts only, no patient rows
 !results/pancan/manifest_summary.json
+
+# ---- ier_audit package build and default output ----
+ier_audit.egg-info/
+ier_audit_out/

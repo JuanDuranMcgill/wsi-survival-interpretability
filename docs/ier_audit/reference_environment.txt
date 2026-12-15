@@ -1,0 +1,10 @@
+# Environment of the reference run (Beast, env audit, 2026-12-15): the check R reference arms and the six-row
+# grades test that reproduced the paper's Study 2 grades. Other versions may change numbers in the last digits.
+python 3.12.3
+numpy 2.5.4
+pandas 3.1.1
+scipy 1.18.1
+scikit-learn 1.9.1
+lifelines 0.30.0
+med3pa 1.0.4
+pyyaml 6.0.4

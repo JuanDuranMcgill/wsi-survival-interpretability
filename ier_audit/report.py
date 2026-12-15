@@ -3,6 +3,8 @@ and input hash (audit_report.json)."""
 import hashlib
 import json
 import math
+import platform
+from importlib import metadata
 from pathlib import Path
 
 import numpy as np
@@ -90,6 +92,20 @@ def _rows_r(r):
     return [first, second]
 
 
+def environment():
+    """Versions of Python and of the libraries the numbers depend on (None: not installed)."""
+    def version(dist):
+        try:
+            return metadata.version(dist)
+        except metadata.PackageNotFoundError:
+            return None
+    env = {"python": platform.python_version(), "ier_audit": __version__}
+    for key, dist in (("numpy", "numpy"), ("pandas", "pandas"), ("scipy", "scipy"), ("scikit-learn", "scikit-learn"),
+                      ("lifelines", "lifelines"), ("pyyaml", "PyYAML"), ("med3pa", "med3pa")):
+        env[key] = version(dist)
+    return env
+
+
 def _sha(obj):
     if isinstance(obj, (pd.DataFrame, pd.Series)):
         data = obj.to_csv().encode()
@@ -131,7 +147,8 @@ class Report:
         return h
 
     def to_json(self, path=None):
-        out = _clean({"ier_audit_version": __version__, "rows": self.rows, "settings": self.settings,
+        out = _clean({"ier_audit_version": __version__, "environment": environment(), "rows": self.rows,
+                      "settings": self.settings,
                       "changed_settings": changed_settings(self.settings),
                       "inputs": {**self.summary, "sha256": self._hashes()}, "warnings": self.warnings,
                       **self.results})

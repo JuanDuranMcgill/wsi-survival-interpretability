@@ -17,6 +17,7 @@ import copy
 import importlib.util
 import math
 import re
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -27,6 +28,15 @@ from .rules import DEFAULTS, grade, r_differs, r_predictable
 from .stats import cindex, patient_error
 
 INSTALL = "install ier-audit[med3pa] (Python 3.12 or newer)"
+
+
+def install_hint():
+    """What to do when MED3pa is missing; MED3pa 1.0.4 cannot be installed before Python 3.12."""
+    v = sys.version_info
+    hint = "install ier-audit[med3pa]"
+    if tuple(v[:2]) < (3, 12):
+        hint += f" (MED3pa needs Python 3.12 or newer; this is Python {v[0]}.{v[1]})"
+    return hint
 GRADE = {"G1": 1, "G2": 2, "G3": 3, "G4": 4, "Low Grade": 1, "High Grade": 3, "GB": 1}
 
 
@@ -267,7 +277,7 @@ def no_skill(arm, cutoff, X, risk, outcomes, real, settings=DEFAULTS, outdir=Pat
 def run_check_r(predictor_sets, risk, outcomes, settings=DEFAULTS, outdir=Path("ier_audit_out")):
     """predictor_sets: {arm name: patients x predictors (numbers, index = patient id)}."""
     if not has_med3pa():
-        raise MissingDependency(f"check R needs MED3pa: {INSTALL}")
+        raise MissingDependency(f"check R needs MED3pa: {install_hint()}")
     arms, predictable, differs = {}, [], []
     for arm, X in predictor_sets.items():
         rows, params = [], fresh_med3pa_params()

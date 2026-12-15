@@ -14,4 +14,4 @@ def test_only_ier_audit_is_packaged():
     assert cfg["project"]["name"] == "ier-audit"
     assert cfg["project"]["license"]["text"] == "MIT"
     assert cfg["tool"]["setuptools"]["packages"]["find"]["include"] == ["ier_audit*"]
-    assert "med3pa==1.0.4" in cfg["project"]["optional-dependencies"]["med3pa"]
+    assert cfg["project"]["optional-dependencies"]["med3pa"][0].startswith("med3pa==1.0.4")

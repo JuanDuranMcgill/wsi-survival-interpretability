@@ -48,7 +48,7 @@ def run_audit(inputs, settings=DEFAULTS, outdir=Path("ier_audit_out")):
     if not sets:
         res["check_r"] = {"not_run": "no clinical table and no feature family marked use_in_r"}
     elif not _r.has_med3pa():
-        res["check_r"] = {"not_run": f"not run: {_r.INSTALL}"}
+        res["check_r"] = {"not_run": f"not run: {_r.install_hint()}"}
     else:
         res["check_r"] = _r.run_check_r(sets, inputs.risk, inputs.outcomes, s, outdir)
     return Report(inputs, s, warnings, res)
