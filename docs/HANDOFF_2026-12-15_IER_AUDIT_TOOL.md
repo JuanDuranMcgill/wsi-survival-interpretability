@@ -14,6 +14,16 @@ Read this first when picking up the audit tool. For the paper itself, see the ea
   `docs/superpowers/plans/2026-12-14-ier-audit-release.md`, and its ledger is
   `.superpowers/sdd/2026-12-14-ier-audit-release/progress.md` (git-ignored, laptop only). A task with a
   `Task N: complete` line in the ledger is done; resume at the first one without it.
+- **Plan 3 Tasks 1 to 4 are done** on `ier-audit-release`, committed but not pushed:
+  - versions recorded in the report, and MED3pa installed only on Python 3.12 or newer;
+  - bad configs and inputs fail in seconds, with a clear message;
+  - progress lines during check R, a partial report saved before it starts, and families that can't be tested are
+    named in the report;
+  - tests that run without torch, and a GitHub CI workflow (`.github/workflows/ier-audit-tests.yml`) that first runs
+    on GitHub when the branch is pushed.
+
+  Laptop: 86 passed with torch, and 81 passed in a fresh install without torch. **Tasks 5 to 10 wait on the decisions
+  below.** The final whole-branch review of plan 3 comes after Task 10.
 - **Plan 2 (slides to biomarker tables) is not written.**
 - **`main` does not have the tool.** GitHub shows `main` by default, and the paper work is on `pancan-audit`.
 
