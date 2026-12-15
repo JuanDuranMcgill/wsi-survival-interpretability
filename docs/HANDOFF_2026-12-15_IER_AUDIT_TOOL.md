@@ -1,0 +1,61 @@
+# Handoff 2026-12-15: the `ier_audit` tool
+
+Read this first when picking up the audit tool. For the paper itself, see the earlier handoffs.
+
+## Where things stand
+
+- **Plan 1 (audit core) is done and merged.** PR [#1](https://github.com/JuanDuranMcgill/wsi-survival-interpretability/pull/1),
+  `ier-audit-core` into `pancan-audit`, merge commit `c9644fd`. The package is `ier_audit/` at the repo root. Its tests
+  are in `tests/ier_audit_tests/`.
+- **The tool reproduces the paper.** On the Study 2 main model (`runs_audit/stroma/ours/full_rw1e-2`) it gives the six
+  grades Pass, Pass, Pass, Pass, Pass, Partly. Every check I, E and R number matches the paper (reference test,
+  2026-12-15).
+- **Plan 3 (release) is in progress** on branch `ier-audit-release` (from `pancan-audit`). Its plan is
+  `docs/superpowers/plans/2026-12-14-ier-audit-release.md`, and its ledger is
+  `.superpowers/sdd/2026-12-14-ier-audit-release/progress.md` (git-ignored, laptop only). A task with a
+  `Task N: complete` line in the ledger is done; resume at the first one without it.
+- **Plan 2 (slides to biomarker tables) is not written.**
+- **`main` does not have the tool.** GitHub shows `main` by default, and the paper work is on `pancan-audit`.
+
+## Waiting on Juan (needed before plan 3 Tasks 5 to 10)
+
+1. **Data licence for the Zenodo bundle.** Recommendation: CC BY-NC 4.0 for all of it, since every per-patient number
+   comes from gated models (UNI-2-h, HoVer-Net trained on PanNuke, HistoPLUS).
+2. **HistoPLUS in the bundle.** Recommendation: leave it out unless Owkin's terms allow sharing its outputs. The grades
+   do not change without it.
+3. **Authors and ORCIDs** for CITATION.cff and Zenodo.
+4. **Where the release lives.** Recommendation: tag `v0.1.0` on `main` once the paper branch reaches it.
+5. **The untracked files `hcmp2.sh` and `outputs/`:** delete them, keep them, or ignore them.
+
+Every upload, push, tag and publish is Juan's step and waits for his OK. Juan signs in to Zenodo himself.
+
+## Where the data and results are
+
+- **Beast** (`ssh medomics-beast`; if ssh times out, reopen the laptop Tailscale app first):
+  - `/data/scratch/juan/ier_reference/` holds the exported Study 2 inputs: outcomes, risk, 20 coalition rounds, four
+    families, clinical, `config.yaml`. It is per patient, so it never goes in git.
+  - `/data/scratch/juan/ier_reference/audit_out/` holds the reference results: `check_r_{clinical,tissue,histoatlas}.json`,
+    taking 10 to 15 h per arm, plus `audit_report.md` and `audit_report.json`. Do not rerun check R unless something
+    changes.
+  - `/data/scratch/juan/ier_audit_dev2/` is the code copy used for the last Beast tests. Its env is
+    `/home/users/juan/envs/audit/bin/python` (Python 3.12, MED3pa 1.0.4).
+- **Laptop test env:** MED3pa needs Python 3.12 and the laptop has 3.11, so check R is tested on the Beast only. To
+  rebuild a venv: `python -m venv <dir>`, then `pip install -e .[dev] pyyaml`. Add `pip install torch --index-url
+  https://download.pytorch.org/whl/cpu` for the tests that compare with the paper's code.
+- **Plan 1 ledger** (rulings, the deferred minor issues plan 3 picks up): `.superpowers/sdd/2026-12-14-ier-audit-core/progress.md`
+  (git-ignored).
+
+## Things worth knowing
+
+- **MED3pa run order.** MED3pa writes its tuned grid-search settings back into the settings dict it is given. Within an
+  arm, a run therefore starts from what the earlier runs left, so the paper's check R groups depend on run order. The
+  package copies the paper: fresh settings per arm, carried across that arm's runs (`check_r.fresh_med3pa_params`).
+- **Patient counts.** The reference outcomes have 6,940 patients and 1,999 events, from cohort.csv. Three of those
+  patients have no slide, so no check uses them. Only the report header counts them.
+
+## Other loose ends
+
+- **Paper slides.** `IER_audit_paper_slides.pptx` (repo root, uncommitted) is the 17-slide deck about the paper, in the
+  2026-12-03 template style. Its builder, `paper_figures/build_audit_paper_slides.py`, reads the template and cropped
+  images from a laptop scratch folder, so it will not rerun as is. Edit the deck in PowerPoint instead.
+- **`paper_figures/fig_events.pptx`** shows as modified. An earlier build overwrote it; its PDF and PNG are unchanged.
