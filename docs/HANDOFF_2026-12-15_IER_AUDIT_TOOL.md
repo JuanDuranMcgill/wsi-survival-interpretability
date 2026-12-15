@@ -86,5 +86,10 @@ Every upload, push, tag and publish is Juan's step and waits for his OK. Juan si
   - **Rebuild:** `python paper_figures/build_audit_paper_slides.py` (uncommitted; needs python-pptx and Pillow) reads
     the template from OneDrive and crops the paper figures itself. It overwrites the deck, so edits made in PowerPoint
     are lost on a rebuild.
-  - **Cover date:** still 2026/12/14; change it before presenting.
+  - **Last pass (2026-12-15, evening):** all 31 slides viewed; no overflow. The backup-slide numbers were traced to
+    `results/pancan` and the appendix: all match. Four fixes, made in both the deck and the builder: the cover date is
+    now 2026/12/15; the grading slide no longer names the git tag `pancan-rules-frozen`, which does not exist (only
+    the three `pancan-e-*-frozen` tags do); Study 1's "compartments" became "tissue types"; and the Study 1 event
+    counts on the stress-test slide now say "For comparison". A copy of the deck before these fixes is in
+    `outputs/slides_check/` (git-ignored).
 - **`paper_figures/fig_events.pptx`** shows as modified. An earlier build overwrote it; its PDF and PNG are unchanged.
