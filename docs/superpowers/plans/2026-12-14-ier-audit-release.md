@@ -20,7 +20,7 @@ minors this plan picks up): `.superpowers/sdd/2026-12-14-ier-audit-core/progress
 
 ## Decisions for Juan before Tasks 5 to 10
 
-1. **Data licence.** The spec's call was CC BY 4.0, with HistoAtlas columns under CC BY-NC. Since then I found that
+1. **Data licence. Decided by Juan, 2026-12-15: CC BY-NC 4.0 for the whole bundle.** The spec's call was CC BY 4.0, with HistoAtlas columns under CC BY-NC. Since then I found that
    every per-patient number in the bundle comes from gated models with non-commercial terms: risk scores and tissue
    features from UNI-2-h embeddings, HoVer-Net cell counts from PanNuke-trained weights (CC BY-NC-SA data), HistoPLUS
    from Owkin. **Recommendation: one licence, CC BY-NC 4.0, for the whole bundle**, and ask the lab whether that is

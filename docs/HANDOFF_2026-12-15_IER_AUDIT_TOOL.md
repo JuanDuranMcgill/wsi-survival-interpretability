@@ -29,8 +29,8 @@ Read this first when picking up the audit tool. For the paper itself, see the ea
 
 ## Waiting on Juan (needed before plan 3 Tasks 5 to 10)
 
-1. **Data licence for the Zenodo bundle.** Recommendation: CC BY-NC 4.0 for all of it, since every per-patient number
-   comes from gated models (UNI-2-h, HoVer-Net trained on PanNuke, HistoPLUS).
+1. **Data licence: decided 2026-12-15, CC BY-NC 4.0** for the whole bundle (every per-patient number comes from
+   gated models).
 2. **HistoPLUS in the bundle.** Recommendation: leave it out unless Owkin's terms allow sharing its outputs. The grades
    do not change without it.
 3. **Authors and ORCIDs** for CITATION.cff and Zenodo.
