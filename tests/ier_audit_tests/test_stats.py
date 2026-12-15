@@ -3,7 +3,6 @@ import pytest
 
 from analysis.pancan.metrics import cindex_within, patient_error_within
 from analysis.pathomic_vs_survival import bh_fdr as paper_bh_fdr
-from analysis.patient_bootstrap_shapley import comparable as paper_comparable
 from ier_audit.stats import bh_fdr, cindex, comparable, groups_without_pairs, patient_error
 
 
@@ -34,6 +33,8 @@ def test_patient_error_equals_the_papers(seed):
 
 @pytest.mark.parametrize("seed", [0, 1, 2])
 def test_comparable_equals_the_papers(seed):
+    pytest.importorskip("torch")  # the paper's patient_bootstrap_shapley imports region_shapley, which imports torch
+    from analysis.patient_bootstrap_shapley import comparable as paper_comparable
     t, e, r, g = _data(seed)
     np.testing.assert_array_equal(comparable(t, e), paper_comparable(t, e))
     same = (g[:, None] == g[None, :]).astype(np.float32)

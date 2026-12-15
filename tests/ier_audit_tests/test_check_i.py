@@ -3,7 +3,6 @@ import json
 import numpy as np
 import pytest
 
-from analysis import region_shapley
 from ier_audit.check_i import interaction_from_table, run_check_i, shapley_from_table
 from ier_audit.inputs import CoalitionRound
 from ier_audit.stats import cindex
@@ -15,7 +14,15 @@ def test_shapley_values_add_up_to_full_minus_empty():
     np.testing.assert_allclose(shapley_from_table(v, 4).sum(0), v[-1] - v[0])
 
 
+def _paper_shapley():
+    """The paper's region_shapley imports torch; the comparisons skip without it."""
+    pytest.importorskip("torch")
+    from analysis import region_shapley
+    return region_shapley
+
+
 def test_shapley_and_interactions_equal_the_papers():
+    region_shapley = _paper_shapley()
     v = np.random.default_rng(1).normal(size=(32, 7))
     np.testing.assert_allclose(shapley_from_table(v, 5), region_shapley.shapley_from_table(v, 5))
     np.testing.assert_allclose(interaction_from_table(v, 5), region_shapley.interaction_from_table(v, 5))
@@ -38,6 +45,7 @@ def test_without_weights_the_first_question_is_not_asked():
 
 
 def _write_paper_rounds(inp, d):
+    region_shapley = _paper_shapley()
     o = inp.outcomes.frame()
     R = len(inp.rounds[0].tissue_types)
     for k, rd in enumerate(inp.rounds):
@@ -54,6 +62,7 @@ def _write_paper_rounds(inp, d):
 
 
 def test_bootstrap_equals_the_papers_check_i_bootstrap(tmp_path):
+    _paper_shapley()
     from analysis.pancan.check_i_bootstrap import bootstrap
     inp = make_inputs(n=120, planted=2, seed=3)
     _write_paper_rounds(inp, tmp_path)
