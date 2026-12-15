@@ -35,7 +35,8 @@ Read this first when picking up the audit tool. For the paper itself, see the ea
    counts "datasets created from the HistoPLUS model" as derivatives) do not allow sharing its outputs. The paper
    may still report HistoPLUS results. The grades do not change without it. HoVer-Net stays in, with its file under CC BY-NC-SA 4.0
    (PanNuke-trained weights are BY-NC-SA, share-alike); the rest is CC BY-NC 4.0.
-3. **Authors and ORCIDs** for CITATION.cff and Zenodo.
+3. **Authors: decided 2026-12-15, same as the paper:** Duran (corresponding), Saieg, St-Jean, Enger, Vallières;
+   affiliations as in the Overleaf author block (copied into plan 3). No ORCIDs unless Juan gives them.
 4. **Where the release lives.** Recommendation: tag `v0.1.0` on `main` once the paper branch reaches it.
 5. **The untracked files `hcmp2.sh` and `outputs/`:** delete them, keep them, or ignore them.
 
