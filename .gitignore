@@ -67,3 +67,6 @@ data/
 # ---- ier_audit package build and default output ----
 ier_audit.egg-info/
 ier_audit_out/
+
+# ---- local scratch output (images from pilots) ----
+outputs/
