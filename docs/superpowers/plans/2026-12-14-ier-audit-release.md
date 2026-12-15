@@ -25,7 +25,7 @@ minors this plan picks up): `.superpowers/sdd/2026-12-14-ier-audit-core/progress
    features from UNI-2-h embeddings, HoVer-Net cell counts from PanNuke-trained weights (CC BY-NC-SA data), HistoPLUS
    from Owkin. **Recommendation: one licence, CC BY-NC 4.0, for the whole bundle**, and ask the lab whether that is
    enough.
-2. **Families in the bundle.** **Recommendation: tissue, HoVer-Net and HistoAtlas; leave HistoPLUS out** unless
+2. **Families in the bundle. Decided 2026-12-15: HistoPLUS left out.** Its access terms (CC BY-NC-ND 4.0, and the Hugging Face form: "derivatives, which include ... datasets created from the HistoPLUS model") forbid sharing a table of its outputs without Owkin's permission. Earlier recommendation, kept for the record: **Recommendation: tissue, HoVer-Net and HistoAtlas; leave HistoPLUS out** unless
    Owkin's terms allow sharing its outputs. The six grades do not change without it: check E's first row is graded on
    the primary families (tissue, HoVer-Net), and the "explains" row passes on the two remaining sets.
 3. **Authors and ORCIDs** for CITATION.cff and the Zenodo records.
