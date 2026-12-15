@@ -29,7 +29,7 @@ minors this plan picks up): `.superpowers/sdd/2026-12-14-ier-audit-core/progress
    Owkin's terms allow sharing its outputs. The six grades do not change without it: check E's first row is graded on
    the primary families (tissue, HoVer-Net), and the "explains" row passes on the two remaining sets.
 3. **Authors: decided 2026-12-15, same as the paper (Overleaf author block, in order):** Juan Felipe Duran (corresponding; Medical Physics Unit, Department of Oncology, McGill University, and Lady Davis Institute for Medical Research, Jewish General Hospital), Mauro Saieg (Department of Pathology, McGill University), Guillaume St-Jean (Department of Pathology and Microbiology, Faculty of Veterinary Medicine, Université de Montréal), Shirin A. Enger (Medical Physics Unit, McGill, and Lady Davis Institute), Martin Vallières (Medical Physics Unit, McGill). ORCIDs are not in the paper; leave them out unless Juan gives them.
-4. **Where the release lives.** The repo's default branch is `main`, and the paper's work is on `pancan-audit`.
+4. **Where the release lives. Decided by Juan, 2026-12-15: tag `v0.1.0` on `main`, once the paper branch (`pancan-audit`, with `ier-audit-release` merged into it) is merged into `main`.** The repo's default branch is `main`, and the paper's work is on `pancan-audit`.
    **Recommendation:** merge `ier-audit-core` into `pancan-audit` now, and tag `v0.1.0` on `main` once the paper
    branch reaches `main`. That way visitors see the new README.
 5. **The untracked files** `hcmp2.sh` and `outputs/`: delete them, keep them untracked, or add them to `.gitignore`.

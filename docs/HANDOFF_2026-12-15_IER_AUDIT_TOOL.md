@@ -37,7 +37,8 @@ Read this first when picking up the audit tool. For the paper itself, see the ea
    (PanNuke-trained weights are BY-NC-SA, share-alike); the rest is CC BY-NC 4.0.
 3. **Authors: decided 2026-12-15, same as the paper:** Duran (corresponding), Saieg, St-Jean, Enger, Vallières;
    affiliations as in the Overleaf author block (copied into plan 3). No ORCIDs unless Juan gives them.
-4. **Where the release lives.** Recommendation: tag `v0.1.0` on `main` once the paper branch reaches it.
+4. **Release: decided 2026-12-15, tag `v0.1.0` on `main`** once `pancan-audit` (with this branch) is merged into
+   `main`.
 5. **The untracked files `hcmp2.sh` and `outputs/`:** delete them, keep them, or ignore them.
 
 Every upload, push, tag and publish is Juan's step and waits for his OK. Juan signs in to Zenodo himself.
