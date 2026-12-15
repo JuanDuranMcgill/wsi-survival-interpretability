@@ -20,6 +20,8 @@ minors this plan picks up): `.superpowers/sdd/2026-12-14-ier-audit-core/progress
 
 ## Decisions for Juan before Tasks 5 to 10
 
+**ON HOLD (Juan, 2026-12-15):** the repo may move to the MEDomics lab's GitHub with Martin. Make no big changes and no release decisions until that is settled. Decisions 1 to 3 below stand; decision 4 (where the release lives) is provisional and depends on the move.
+
 1. **Data licence. Decided by Juan, 2026-12-15: CC BY-NC 4.0 for the whole bundle.** The spec's call was CC BY 4.0, with HistoAtlas columns under CC BY-NC. Since then I found that
    every per-patient number in the bundle comes from gated models with non-commercial terms: risk scores and tissue
    features from UNI-2-h embeddings, HoVer-Net cell counts from PanNuke-trained weights (CC BY-NC-SA data), HistoPLUS
@@ -32,7 +34,7 @@ minors this plan picks up): `.superpowers/sdd/2026-12-14-ier-audit-core/progress
 4. **Where the release lives. Decided by Juan, 2026-12-15: tag `v0.1.0` on `main`, once the paper branch (`pancan-audit`, with `ier-audit-release` merged into it) is merged into `main`.** The repo's default branch is `main`, and the paper's work is on `pancan-audit`.
    **Recommendation:** merge `ier-audit-core` into `pancan-audit` now, and tag `v0.1.0` on `main` once the paper
    branch reaches `main`. That way visitors see the new README.
-5. **The untracked files** `hcmp2.sh` and `outputs/`: delete them, keep them untracked, or add them to `.gitignore`.
+5. **The untracked files. Decided 2026-12-15: `hcmp2.sh` deleted, `outputs/` ignored.** Was: delete them, keep them untracked, or add them to `.gitignore`.
 
 ## Global Constraints
 

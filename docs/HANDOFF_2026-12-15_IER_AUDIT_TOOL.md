@@ -27,7 +27,11 @@ Read this first when picking up the audit tool. For the paper itself, see the ea
 - **Plan 2 (slides to biomarker tables) is not written.**
 - **`main` does not have the tool.** GitHub shows `main` by default, and the paper work is on `pancan-audit`.
 
-## Waiting on Juan (needed before plan 3 Tasks 5 to 10)
+## Plan 3 is on hold
+
+**ON HOLD (Juan, 2026-12-15):** the repo may move to the MEDomics lab's GitHub with Martin. Make no big changes and no release decisions until that is settled. Decisions 1 to 3 below stand; decision 4 (where the release lives) is provisional and depends on the move.
+
+## Decisions so far (needed before plan 3 Tasks 5 to 10)
 
 1. **Data licence: decided 2026-12-15, CC BY-NC 4.0** for the whole bundle (every per-patient number comes from
    gated models).
@@ -37,9 +41,9 @@ Read this first when picking up the audit tool. For the paper itself, see the ea
    (PanNuke-trained weights are BY-NC-SA, share-alike); the rest is CC BY-NC 4.0.
 3. **Authors: decided 2026-12-15, same as the paper:** Duran (corresponding), Saieg, St-Jean, Enger, Vallières;
    affiliations as in the Overleaf author block (copied into plan 3). No ORCIDs unless Juan gives them.
-4. **Release: decided 2026-12-15, tag `v0.1.0` on `main`** once `pancan-audit` (with this branch) is merged into
+4. **Release (provisional, see the hold above): tag `v0.1.0` on `main`** once `pancan-audit` (with this branch) is merged into
    `main`.
-5. **The untracked files `hcmp2.sh` and `outputs/`:** delete them, keep them, or ignore them.
+5. **Loose files: done 2026-12-15.** `hcmp2.sh` deleted, `outputs/` added to `.gitignore`.
 
 Every upload, push, tag and publish is Juan's step and waits for his OK. Juan signs in to Zenodo himself.
 
