@@ -7,17 +7,9 @@ from pathlib import Path
 import yaml
 
 from .inputs import InputError, load_inputs
-from .rules import DEFAULTS
+from .rules import check_settings
 
 
-def _settings(cfg):
-    given = cfg.get("settings") or {}
-    unknown = sorted(set(given) - set(DEFAULTS))
-    if unknown:
-        raise InputError(f"unknown setting(s) {unknown}; known: {sorted(DEFAULTS)}")
-    s = {**DEFAULTS, **given}
-    s["cutoffs"] = tuple(float(q) for q in s["cutoffs"])
-    return s
 
 
 def main(argv=None):
@@ -35,9 +27,12 @@ def main(argv=None):
     cfg_path = Path(a.config)
     try:
         cfg = yaml.safe_load(cfg_path.read_text()) or {}
-        settings = _settings(cfg)
+        if not isinstance(cfg, dict):
+            raise InputError("the config must be a mapping of keys (outcomes, risk, rounds, families, clinical, "
+                             "settings); see ier-audit example-config")
+        settings = check_settings(cfg.get("settings") or {})
         report = run_audit(load_inputs(cfg, cfg_path.parent), settings, Path(a.out))
-    except InputError as err:
+    except (InputError, OSError, yaml.YAMLError) as err:
         print(f"ier-audit: {err}", file=sys.stderr)
         return 2
     out = Path(a.out)

@@ -80,6 +80,44 @@ def grade(verdicts):
     return "partly" if any(v) else "fail"
 
 
+COUNTS = ("r_n_tests", "med3pa_runs", "n_null", "null_med3pa_runs", "group_boot", "n_trees", "i_boot_B")
+SEEDS = ("split_seed", "e_null_seed", "i_boot_seed", "n_null_med3pa")      # whole numbers >= 0
+FRACTIONS = ("r_alpha", "e_alpha_total", "test_size", "ref_size", "disc_frac", "min_run_share", "e_test_size")
+
+
+def check_settings(settings=None):
+    """The full settings (defaults filled in, cut-offs as a tuple); InputError for an unknown key or a bad value."""
+    from .inputs import InputError
+    given = dict(settings or {})
+    unknown = sorted(set(given) - set(DEFAULTS))
+    if unknown:
+        raise InputError(f"unknown setting(s) {unknown}; known: {sorted(DEFAULTS)}")
+    s = {**DEFAULTS, **given}
+
+    def bad(key, what):
+        raise InputError(f"setting {key} = {s[key]!r}: {what}")
+
+    def number(v):
+        return not isinstance(v, bool) and isinstance(v, (int, float, np.integer, np.floating))
+
+    for k in COUNTS + SEEDS:
+        v = s[k]
+        if isinstance(v, bool) or not isinstance(v, (int, np.integer)):
+            bad(k, "must be a whole number")
+        if v < (1 if k in COUNTS else 0):
+            bad(k, f"must be at least {1 if k in COUNTS else 0}")
+    for k in FRACTIONS:
+        if not number(s[k]) or not 0 < s[k] < 1:
+            bad(k, "must be a number strictly between 0 and 1")
+    if not number(s["min_present"]) or not 0 < s["min_present"] <= 1:
+        bad("min_present", "must be a number above 0 and at most 1")
+    q = s["cutoffs"]
+    if not isinstance(q, (list, tuple)) or not q or not all(number(x) and 0 < x < 1 for x in q):
+        bad("cutoffs", "must be a list of numbers strictly between 0 and 1, e.g. [0.5, 0.7, 0.8, 0.9]")
+    s["cutoffs"] = tuple(float(x) for x in q)
+    return s
+
+
 def changed_settings(settings):
     return {k: {"default": DEFAULTS[k], "used": settings[k]} for k in DEFAULTS
             if k in settings and settings[k] != DEFAULTS[k]}

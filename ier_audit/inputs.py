@@ -124,6 +124,10 @@ class FeatureFamily:
     explain_with: str | None = None     # check E's second question: join this family with another (e.g. "tissue")
     control: str | None = None          # check E's positive control: a feature expected to be protective (HR < 1)
 
+    def __post_init__(self):
+        if "patient_id" in self.table.columns:
+            self.table = self.table.assign(patient_id=self.table["patient_id"].astype(str))
+
     def features(self):
         return [c for c in self.table.columns if c != "patient_id"]
 
@@ -135,6 +139,10 @@ class AuditInputs:
     rounds: list = field(default_factory=list)
     families: list = field(default_factory=list)
     clinical: pd.DataFrame | None = None
+
+    def __post_init__(self):
+        if self.clinical is not None and "patient_id" in self.clinical.columns:
+            self.clinical = self.clinical.assign(patient_id=self.clinical["patient_id"].astype(str))
 
     def validate(self):
         """Raise InputError for anything that cannot be audited; return warnings (list of str) for the rest."""
@@ -176,6 +184,10 @@ class AuditInputs:
                 raise InputError(f"round {k}: the coalition table has values that are not finite numbers")
             if rd.weights is not None and rd.weights.shape != (R,):
                 raise InputError(f"round {k}: {rd.weights.size} weights for {R} tissue types")
+            if rd.weights is not None and (not np.isfinite(rd.weights).all() or (rd.weights < 0).any()
+                                           or rd.weights.sum() <= 0):
+                raise InputError(f"round {k}: the weights must be finite and not negative, with a positive sum "
+                                 f"(got {rd.weights.tolist()})")
             _unique(rd.patient_ids, f"round {k}")
             _subset(rd.patient_ids, known, f"round {k}", "outcomes")
         if self.rounds and len({rd.weights is None for rd in self.rounds}) > 1:
@@ -248,8 +260,15 @@ def _load_round(path):
     for key in ("patient_ids", "coalition_risks", "tissue_types"):
         if key not in d:
             raise InputError(f"{Path(path).name}: missing array '{key}'")
-    w = d["weights"] if "weights" in d and d["weights"].shape != () else None
-    return CoalitionRound(list(d["tissue_types"]), d["patient_ids"], d["coalition_risks"], w)
+    try:
+        arrays = {k: d[k] for k in d.files}
+    except ValueError as err:
+        raise InputError(f"{Path(path).name}: an array holds Python objects ({err}). Save numbers or text only; when "
+                         f"the model states no weights, omit the weights key (np.savez(..., weights=None) stores "
+                         f"an object)") from None
+    w = arrays.get("weights")
+    w = w if w is not None and w.shape != () else None
+    return CoalitionRound(list(arrays["tissue_types"]), arrays["patient_ids"], arrays["coalition_risks"], w)
 
 
 def load_inputs(config, base_dir):

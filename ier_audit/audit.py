@@ -5,7 +5,7 @@ from . import check_r as _r
 from .check_e import prepare, run_check_e
 from .check_i import run_check_i
 from .report import Report
-from .rules import DEFAULTS
+from .rules import DEFAULTS, check_settings
 
 
 def predictor_sets(inputs, min_present=DEFAULTS["min_present"]):
@@ -24,7 +24,7 @@ def predictor_sets(inputs, min_present=DEFAULTS["min_present"]):
 def run_audit(inputs, settings=DEFAULTS, outdir=Path("ier_audit_out")):
     """Checks I, E and R with the paper's rules. settings: any subset of rules.DEFAULTS to change (listed in the
     report). A check whose inputs are missing, or check R without MED3pa, is reported as not run."""
-    s = {**DEFAULTS, **(settings or {})}
+    s = check_settings(settings)
     warnings = inputs.validate()
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
