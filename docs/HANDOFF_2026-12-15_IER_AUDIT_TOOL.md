@@ -33,7 +33,8 @@ Read this first when picking up the audit tool. For the paper itself, see the ea
    gated models).
 2. **HistoPLUS: decided 2026-12-15, left out of the bundle.** Owkin's terms (CC BY-NC-ND 4.0, and the gated form
    counts "datasets created from the HistoPLUS model" as derivatives) do not allow sharing its outputs. The paper
-   may still report HistoPLUS results. The grades do not change without it.
+   may still report HistoPLUS results. The grades do not change without it. HoVer-Net stays in, with its file under CC BY-NC-SA 4.0
+   (PanNuke-trained weights are BY-NC-SA, share-alike); the rest is CC BY-NC 4.0.
 3. **Authors and ORCIDs** for CITATION.cff and Zenodo.
 4. **Where the release lives.** Recommendation: tag `v0.1.0` on `main` once the paper branch reaches it.
 5. **The untracked files `hcmp2.sh` and `outputs/`:** delete them, keep them, or ignore them.
