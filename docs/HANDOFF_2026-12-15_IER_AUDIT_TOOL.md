@@ -76,8 +76,11 @@ Every upload, push, tag and publish is Juan's step and waits for his OK. Juan si
 - **Paper slides.** `IER_audit_paper_slides.pptx` (repo root, uncommitted) is the deck about the paper, in the style of
   the 2026-12-03 progress-meeting template (OneDrive `ppt_folder/2026-12-03-ProgressMeeting.pptx`).
   - **Structure:** 31 slides. The cover uses Overleaf's title ("Towards Trustworthy Explanations of Whole-Slide Image
-    Survival Models: The IER Audit"), then 15 main slides and "Thank you". After those come **14 hidden backup
-    slides** (bottom bar section "Backup"), one per method: the model, C-index, Shapley values, Spearman and the exact
+    Survival Models: The IER Audit"), then 15 main slides and "Thank you". **14 hidden backup slides** sit right
+    after the main slide they explain (`BACKUP_AFTER` in the builder) and carry its section in the bottom bar
+    (2 after "Two studies", 4 after each "…: the checks" slide for I and R, 3 for E, 1 after "Results at a glance").
+    PowerPoint numbers hidden slides too, so the visible slide numbers jump. The template's PowerPoint sections
+    (Cover, IER audit, WITNESS, JGH data, Two papers, End) are removed. One per method: the model, C-index, Shapley values, Spearman and the exact
     permutation test, the bootstrap, the check I stress tests, Cox and Benjamini-Hochberg, the families and positive
     control, the surrogate forest, patient error, MED3pa, AUROC, Bonferroni and the group C-index, the no-skill
     reference, and grading. They are for questions.
