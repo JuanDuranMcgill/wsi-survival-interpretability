@@ -95,4 +95,12 @@ Every upload, push, tag and publish is Juan's step and waits for his OK. Juan si
     the three `pancan-e-*-frozen` tags do); Study 1's "compartments" became "tissue types"; and the Study 1 event
     counts on the stress-test slide now say "For comparison". A copy of the deck before these fixes is in
     `outputs/slides_check/` (git-ignored).
+  - **Backup slides rewritten (2026-12-16):** Juan found them vague. Each one now teaches its method to someone
+    who has never used it: "In plain words", a worked example, a figure, and "In the audit" (the pass rule).
+    Examples use our data where possible (the Study 2 kidney patient, the 5 tissue types' rankings, the 10
+    HoVer-Net p-values, the kidney and stroma groups); the C-index, Shapley and patient-error slides use toy
+    numbers, labelled as such. The 14 figures come from `paper_figures/build_backup_figs.py` (uncommitted) into
+    `paper_figures/backup_figs/`, reading `results/pancan` and the appendix tables; run it before the deck
+    builder. An outsider reader (sonnet) read all 14; its fixes are in. All 14 viewed, no overflow. The deck
+    before this rewrite is `outputs/slides_check/deck_before_1216.pptx`.
 - **`paper_figures/fig_events.pptx`** shows as modified. An earlier build overwrote it; its PDF and PNG are unchanged.
