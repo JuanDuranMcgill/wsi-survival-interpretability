@@ -103,4 +103,13 @@ Every upload, push, tag and publish is Juan's step and waits for his OK. Juan si
     `paper_figures/backup_figs/`, reading `results/pancan` and the appendix tables; run it before the deck
     builder. An outsider reader (sonnet) read all 14; its fixes are in. All 14 viewed, no overflow. The deck
     before this rewrite is `outputs/slides_check/deck_before_1216.pptx`.
+  - **Study 1 vs Study 2 split (2026-12-16, later):** Juan asked that Study 1 and Study 2 be told apart everywhere.
+    The deck now has 32 slides. New main slide "How each study assigns tissue types" (after "Two studies"): CONCH
+    zero-shot prompts in Study 1 (8 or 9 types) against the UNI-2 classifier in Study 2 (5 types), with a tissue
+    map from each study's case-study patient. The three "…: the checks" slides are rebuilt natively (no more crops
+    of the Study 2 step panels): steps and pass rules for both studies on the left, a Study 1 / Study 2 table on the
+    right (tissue types, 2^R combinations, held-out scores, families, predictors, settings, no-skill check). Every
+    hidden slide's "In the audit" box has a Study 1 and a Study 2 column, and each figure says which study it shows.
+    The per-study facts come from the appendix (Study 1 E rerun with the Study 2 families, lines 1613-1650; Study 1
+    R: clinical or 30 stain-intensity features, 16 tests). Deck before this: `deck_before_1216b.pptx`.
 - **`paper_figures/fig_events.pptx`** shows as modified. An earlier build overwrote it; its PDF and PNG are unchanged.
