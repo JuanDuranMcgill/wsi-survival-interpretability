@@ -125,3 +125,25 @@ rules unchanged. Nothing below was looked at with outcomes before this declarati
   fits on shuffled risk scores. Runs when the risk files are copied from Narval or Juan's Mac.
 - Code: `analysis/pancan/check_e_study1.py`. Results: `results/pancan/check_e_study1_{prognostic,explains}.json`.
   Reported whatever they show; the pass rules are not changed.
+
+## Whole slide as a sixth tissue type (side test, 2026-12-18/19)
+
+Farhood suggested adding "the whole image as another tissue type alongside the others"; Juan: "lets run it".
+`analysis/pancan/whole_bags.py` builds, per slide, a random sample of up to 1,024 tiles drawn from the five tissue
+types in the slide's real proportions (from the bags, so the 'other' tiles, about 14% and mostly necrosis, are not in
+it: their features for 1,499 slides are on medomics-juan only). `train.py --whole` adds it as the last compartment.
+Same model and settings as the Study 2 model (runs_audit/stroma/ours/full_rw1e-2): 20 rounds, 30 epochs, region
+weights at 1e-2. Run: runs_audit/stroma/ours/full_rw1e-2_whole; aggregates in results/pancan/whole_slide/.
+
+| | Paper's model | + whole slide |
+|---|---|---|
+| Within-type OOB C (best mean epoch) | 0.625 | 0.625 |
+| Weight % (tumour/normal/stroma/immune/fat/whole) | 31/17/23/16/13/- | 25/13/18/13/11/20 |
+| Share of the risk score % | 40/11/27/13/9/- | 31/9/21/12/8/20 |
+| Shapley on the C-index, pp | 5.3/0.4/5.0/0.8/1.0/- | 4.0/0.2/3.5/0.5/0.6/3.7 |
+| Check I weights vs use | rho 0.90, p 0.042, pass | rho 0.89, p 0.017, pass |
+| Check I use vs outcome | rho 0.70 [0.50, 1.00], pass | rho 0.77 [0.54, 0.94], pass |
+
+Reading: the whole slide adds no prediction (same C-index); it takes about a fifth of the weight, of the risk score and
+of the C-index credit, mostly from tumour and stroma, which it contains. Tumour and stroma remain the leading tissue
+types and both check I questions still pass. Exploratory side test, not part of the frozen audit.

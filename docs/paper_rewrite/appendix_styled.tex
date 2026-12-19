@@ -277,7 +277,29 @@ weight above zero, so that no tissue type loses its training signal entirely. A 
 turns the patient's summary $z = \sum_r w_r h_r$ into a risk score $\hat{s}$, trained with
 the Cox loss~\cite{zadeh2020bias,katzman2018deepsurv} and evaluated by the
 C-index~\cite{harrell2022regression}. The score $\hat{s}$ orders patients by relative risk
-and is not an individual survival probability.
+and is not an individual survival probability. Figure~\ref{fig:architecture} follows a slide through the model step by step and gives,
+for each step, its equation and how many numbers it produces. The figure shows Study 2, which
+has five tissue types and no graph step.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Figures/fig_architecture}
+\caption{How the model turns a slide into a risk score, shown for Study 2 (five tissue
+types). Each numbered circle in the diagram marks a step, and the box below with the same
+number gives its equation and how many numbers the step produces. A slide is cut into tiles,
+and UNI-2, a pathology image model used without retraining, turns each tile into $1{,}536$
+numbers (steps 1 and 2). The tiles of each tissue type are reduced to $384$ numbers each and
+compared with the other tiles of the same type (steps 3 to 5). A weighted average, whose tile
+weights change from patient to patient, then combines them into one summary of $384$ numbers
+per tissue type (steps 6 and 7). The five summaries are compared with each other (steps 8 and
+9), multiplied by the learned tissue weights, which are the same for every patient (step 10),
+and added up (step 11). A final layer turns this sum into one number, the risk score (step
+12). The three panels at the bottom show what the weight multiplies, how the risk score splits
+into one term per tissue type, and where tissue types depend on each other. Study 1 has eight
+tissue types in bladder cancer and nine in breast cancer. During training only, each of its
+tiles is first mixed with its $16$ most similar tiles (step 5).}
+\label{fig:architecture}
+\end{figure}
 
 \paragraph{Bootstrap rounds}
 In Study 1, each bootstrap round trains a new model from scratch with the AdamW optimiser

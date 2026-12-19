@@ -140,3 +140,68 @@ def test_a_run_folder_refuses_different_settings():
         check_meta(old, {**old, "rw_lr": 1e-2, "beta_lr": None, "comp_drop": 0.0})
     with pytest.raises(SystemExit):
         check_meta({**old, "comp_drop": 0.2}, {**old, "comp_drop": 0.0})
+
+
+# -- whole-slide branch (2026-12-18, Farhood: "add the whole image as another tissue type") --
+
+def _with_whole(tmp_path, t, dim=1536):
+    """Adds a whole-slide bag per slide (feats, coords) and its path as column whole_bag."""
+    rng = np.random.default_rng(1)
+    paths = []
+    for i in range(len(t)):
+        n = int(rng.integers(1, 9))
+        p = tmp_path / f"w{i}.pt"
+        torch.save({"feats": torch.randn(n, dim, dtype=torch.float16),
+                    "coords": torch.from_numpy(rng.integers(0, 5000, (n, 2))), "n_tiles": n, "cap": 1024}, p)
+        paths.append(str(p))
+    return t.assign(whole_bag=paths)
+
+
+def test_the_whole_slide_branch_is_the_last_compartment(tmp_path):
+    from analysis.pancan.train import BagDataset
+    t = _with_whole(tmp_path, _bags(tmp_path, n=3))
+    feats, pos, *_ = BagDataset(t, whole=True)[0]
+    plain, _, *_ = BagDataset(t)[0]
+    w = torch.load(t["whole_bag"].iat[0], weights_only=False)
+    assert len(feats) == len(plain) + 1
+    assert torch.equal(feats[-1], w["feats"])
+    assert pos[-1].shape == (len(w["feats"]), 2) and float(pos[-1].max()) <= 1.0
+
+
+def test_train_and_check_i_run_with_the_whole_slide_branch(tmp_path):
+    from analysis.pancan.check_i import shapley_round
+    from analysis.pancan.train import train_round
+    t = _with_whole(tmp_path, _bags(tmp_path, n=16))
+    rd = tmp_path / "run" / "round_000"
+    train_round("ours", 3, t.iloc[:8], t.iloc[8:], rd, epochs=1, device="cpu", batch_size=4, workers=0, whole=True)
+    assert np.load(rd / "oob.npz")["region_weights"].shape == (1, 3)
+    rec = shapley_round(rd, t, 3, tmp_path / "run" / "shapley", epoch=1, whole=True)
+    assert rec["head_check_max_abs_diff"] < 1e-3 and len(rec["fusion_weights"]) == 3
+
+
+def test_whole_bag_splits_the_cap_in_the_slides_real_proportions():
+    from analysis.pancan.whole_bags import allocate
+    assert allocate([3, 0, 2], cap=10).tolist() == [3, 0, 2]            # small slide: every tile
+    k = allocate([6000, 3000, 1000], cap=1000)
+    assert k.sum() == 1000 and k.tolist() == [600, 300, 100]           # real proportions, not the capped bags'
+    k = allocate([5000, 1, 1], cap=100)
+    assert k.sum() == 100 and (k <= [100, 1, 1]).all()
+
+
+def test_whole_bag_is_written_from_the_slide_bag(tmp_path):
+    import analysis.pancan.whole_bags as wb
+    rng = np.random.default_rng(0)
+    feats = [torch.randn(m, 8, dtype=torch.float16) for m in (6, 2, 0)]
+    coords = [torch.from_numpy(rng.integers(0, 99, (len(f), 2))) for f in feats]
+    bag = tmp_path / "bags" / "BLCA" / "S1.pt"
+    bag.parent.mkdir(parents=True)
+    torch.save({"compartments": ["tumour", "stroma", "fat"], "feats": feats, "coords": coords,
+                "n_tiles": [60, 20, 0]}, bag)
+    out = tmp_path / "whole" / "BLCA" / "S1.pt"
+    assert wb.whole_one((bag, out, 4)) == "bagged"
+    o = torch.load(out, weights_only=False)
+    assert o["take"] == [3, 1, 0] and o["feats"].shape == (4, 8) and o["coords"].shape == (4, 2)
+    assert o["n_tiles"] == 80 and o["cap"] == 4
+    rows = {tuple(r.tolist()) for r in torch.cat(feats).float()}
+    assert all(tuple(r.tolist()) in rows for r in o["feats"].float())
+    assert wb.whole_one((bag, out, 4)) == "skip_done"

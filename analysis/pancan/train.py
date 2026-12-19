@@ -41,8 +41,11 @@ ABMIL_MAX_TILES = 4096  # as in the paper's ABMIL
 
 
 class BagDataset(Dataset):
-    def __init__(self, table):
+    """whole: add the slide's whole-slide bag (whole_bags.py, column whole_bag) as the last compartment."""
+
+    def __init__(self, table, whole=False):
         self.t = table.reset_index(drop=True)
+        self.whole = whole
 
     def __len__(self):
         return len(self.t)
@@ -52,6 +55,12 @@ class BagDataset(Dataset):
         o = torch.load(r["bag"], map_location="cpu", weights_only=False)
         feats = [f if len(f) else None for f in o["feats"]]
         pos = [torch.from_numpy(normalize_xy(np.asarray(c))) if len(c) else None for c in o["coords"]]
+        if self.whole:
+            if "knn" in o:
+                raise ValueError("the whole-slide branch is not set up for graph and context bags")
+            w = torch.load(r["whole_bag"], map_location="cpu", weights_only=False)
+            feats.append(w["feats"] if len(w["feats"]) else None)
+            pos.append(torch.from_numpy(normalize_xy(np.asarray(w["coords"]))) if len(w["coords"]) else None)
         extras = {"patient": r["patient"], "A": None, "ctx": None}
         if "knn" in o:  # graph and context bags (bags.py ... ctx)
             extras["A"] = [_row_normalised(e, len(f)) if len(f) else None for e, f in zip(o["knn"], o["feats"])]
@@ -151,16 +160,18 @@ def stated_weights(model, kind):
 
 
 def train_round(kind, R, train_table, oob_table, out_dir, epochs, device, batch_size=32, workers=8, seed=0,
-                rw_lr=1e-3, beta_lr=None, comp_drop=0.0, aux_weight=0.5):
+                rw_lr=1e-3, beta_lr=None, comp_drop=0.0, aux_weight=0.5, whole=False):
     """comp_drop: compartment dropout in training (fusion.drop_compartments). aux_weight: fusion models' deep
-    supervision, the mean Cox loss of their experts alone."""
+    supervision, the mean Cox loss of their experts alone. whole: the whole-slide bag is the last compartment (R
+    counts it)."""
     set_seed(seed)
     gen = torch.Generator().manual_seed(seed)
     out_dir.mkdir(parents=True, exist_ok=True)
     model = make_model(kind, R).to(device)
     sampler = TypeBatchSampler(train_table["type"].values, batch_size, seed)
-    tl = DataLoader(BagDataset(train_table), batch_sampler=sampler, collate_fn=collate, num_workers=workers)
-    ol = DataLoader(BagDataset(oob_table), batch_size=16, shuffle=False, collate_fn=collate, num_workers=workers)
+    tl = DataLoader(BagDataset(train_table, whole), batch_sampler=sampler, collate_fn=collate, num_workers=workers)
+    ol = DataLoader(BagDataset(oob_table, whole), batch_size=16, shuffle=False, collate_fn=collate,
+                    num_workers=workers)
     opt, sched = optimiser(model, kind, len(sampler), epochs, rw_lr, beta_lr)
     risk, cidx, weights = [], [], []
     for ep in range(1, epochs + 1):
@@ -205,11 +216,15 @@ def train_round(kind, R, train_table, oob_table, out_dir, epochs, device, batch_
     return cidx
 
 
-def patient_table(variant, subset="all", bags=""):
-    """Cohort patients whose bag exists, with their bag path (subset: 'all' or a patient list from curve.py)."""
+def patient_table(variant, subset="all", bags="", whole=False):
+    """Cohort patients whose bag exists, with their bag path (subset: 'all' or a patient list from curve.py).
+    whole: also the whole-slide bag (whole_bags.py, column whole_bag); a patient needs both."""
     c = pd.read_csv(PANCAN / "cohort.csv")
     c["bag"] = [str(PANCAN / f"bags_{variant}{bags}" / t / f"{s}.pt") for t, s in zip(c["type"], c["slide"])]
     c = c[[Path(b).exists() for b in c["bag"]]]
+    if whole:
+        c["whole_bag"] = [str(PANCAN / f"bags_{variant}_whole" / t / f"{s}.pt") for t, s in zip(c["type"], c["slide"])]
+        c = c[[Path(b).exists() for b in c["whole_bag"]]]
     if subset != "all":
         keep = set(pd.read_csv(PANCAN / "curve" / f"{subset}.csv")["patient"])
         c = c[c["patient"].isin(keep)]
@@ -219,7 +234,7 @@ def patient_table(variant, subset="all", bags=""):
 def run_table(meta):
     """The patient table of a run, from its meta.json: label set, subset, and an optional outcome file that
     replaces PFI (the planted-signal test, analysis/pancan/planted.py)."""
-    t = patient_table(meta["variant"], meta["subset"], meta.get("bags", ""))
+    t = patient_table(meta["variant"], meta["subset"], meta.get("bags", ""), meta.get("whole", False))
     if meta.get("outcome"):
         o = pd.read_csv(meta["outcome"]).set_index("patient")
         t = t[t["patient"].isin(o.index)].copy()
@@ -228,7 +243,7 @@ def run_table(meta):
     return t.reset_index(drop=True)
 
 
-META_DEFAULTS = {"outcome": "", "bags": "", "rw_lr": 1e-3, "beta_lr": None, "comp_drop": 0.0}
+META_DEFAULTS = {"outcome": "", "bags": "", "rw_lr": 1e-3, "beta_lr": None, "comp_drop": 0.0, "whole": False}
 
 
 def check_meta(old, new):
@@ -256,16 +271,19 @@ def main(argv=None):
     ap.add_argument("--rw-lr", type=float, default=1e-3, help="learning rate of the region weights (1e-3 = paper)")
     ap.add_argument("--beta-lr", type=float, default=None, help="learning rate of the graph hop weights (none = paper)")
     ap.add_argument("--comp-drop", type=float, default=0.0, help="compartment dropout in training (0 = paper)")
+    ap.add_argument("--whole", action="store_true", help="add the whole-slide bag as the last compartment (ours)")
     a = ap.parse_args(argv)
+    if a.whole and a.model != "ours":
+        raise SystemExit("--whole is set up for the paper's model (--model ours) only")
     meta = {"variant": a.variant, "subset": a.subset, "outcome": a.outcome, "bags": a.bags, "rw_lr": a.rw_lr,
-            "beta_lr": a.beta_lr, "comp_drop": a.comp_drop}
+            "beta_lr": a.beta_lr, "comp_drop": a.comp_drop, "whole": a.whole}
     run_dir = Path(a.out) / a.variant / a.model / (a.tag or a.subset)
     run_dir.mkdir(parents=True, exist_ok=True)
     if (run_dir / "meta.json").exists():
         check_meta(json.loads((run_dir / "meta.json").read_text()), meta)
     (run_dir / "meta.json").write_text(json.dumps(meta))
     table = run_table(meta)
-    R = len(torch.load(table["bag"].iat[0], map_location="cpu", weights_only=False)["compartments"])
+    R = len(torch.load(table["bag"].iat[0], map_location="cpu", weights_only=False)["compartments"]) + int(a.whole)
     cohort = pd.read_csv(PANCAN / "cohort.csv")
     rounds = site_rounds(cohort, N_ROUNDS)  # fixed on the whole cohort, whatever is finished
     lo, hi = (int(x) for x in a.rounds.split(":"))
@@ -280,7 +298,7 @@ def main(argv=None):
         print(f"round {r}: train {len(train_t)} ({train_t['pfi_event'].sum()} events), "
               f"OOB {len(oob_t)} ({oob_t['pfi_event'].sum()} events)", flush=True)
         train_round(a.model, R, train_t, oob_t, out, a.epochs, a.device, a.batch_size, a.workers, seed=r,
-                    rw_lr=a.rw_lr, beta_lr=a.beta_lr, comp_drop=a.comp_drop)
+                    rw_lr=a.rw_lr, beta_lr=a.beta_lr, comp_drop=a.comp_drop, whole=a.whole)
 
 
 if __name__ == "__main__":

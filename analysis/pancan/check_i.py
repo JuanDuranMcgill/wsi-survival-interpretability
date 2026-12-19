@@ -69,15 +69,16 @@ def fusion_coalitions(model, E, device, chunk=4096):
     return out
 
 
-def shapley_round(round_dir, table, R, out_dir, device="cpu", *, epoch, kind="ours"):
-    """epoch: 1-based, the same for every round of a run (main: best mean epoch across rounds)."""
+def shapley_round(round_dir, table, R, out_dir, device="cpu", *, epoch, kind="ours", whole=False):
+    """epoch: 1-based, the same for every round of a run (main: best mean epoch across rounds). whole: the run's
+    whole-slide bag is the last compartment (train.py --whole)."""
     o = np.load(round_dir / "oob.npz")
     oob = table.set_index("patient").loc[o["patient"]].reset_index()
     types = oob["type"].values
     model = make_model(kind, R)
     model.load_state_dict(torch.load(round_dir / f"epoch_{epoch:02d}.pt", map_location="cpu"))
     model.to(device).eval()
-    loader = DataLoader(BagDataset(oob), batch_size=16, shuffle=False, collate_fn=collate)
+    loader = DataLoader(BagDataset(oob, whole), batch_size=16, shuffle=False, collate_fn=collate)
     E, times, events, risk_full = cache_embeddings(model, kind, loader, device)
     tab = fusion_coalitions(model, E, device) if kind in FUSION_KINDS else coalition_risks(model, E, device)
     full = (1 << R) - 1
@@ -123,6 +124,8 @@ def main(argv=None):
     table = run_table(meta)
     variant, subset = meta["variant"], run.name
     comps = torch.load(table["bag"].iat[0], map_location="cpu", weights_only=False)["compartments"]
+    whole = bool(meta.get("whole", False))
+    comps = list(comps) + (["whole slide"] if whole else [])
     kind = run.parent.name
     if kind != "ours" and kind not in GRAPH_KINDS and kind not in FUSION_KINDS:
         raise SystemExit(f"check I needs the paper's model or a graph/context model, not {kind}")
@@ -134,7 +137,7 @@ def main(argv=None):
         done = out / f"{rd.name}.json"
         if done.exists() and json.loads(done.read_text()).get("epoch") == epoch:
             continue
-        r = shapley_round(rd, table, len(comps), out, a.device, epoch=epoch, kind=kind)
+        r = shapley_round(rd, table, len(comps), out, a.device, epoch=epoch, kind=kind, whole=whole)
         print(f"{rd.name}: within-type C {r['baseline_cindex']:.4f} at epoch {epoch}", flush=True)
     aggregate(str(out), comps, str(out / "region_shapley.json"), f"pancan-{variant}-{subset}")
 

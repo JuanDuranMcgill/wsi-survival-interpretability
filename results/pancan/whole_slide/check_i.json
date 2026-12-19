@@ -1,0 +1,63 @@
+{
+  "cohort": "pancan",
+  "n_rounds": 20,
+  "n_patients": 6705,
+  "n_compartments": 6,
+  "B": 1000,
+  "seed": 20261112,
+  "check_max_abs_diff_coalition_cindex": 0.0,
+  "check_max_abs_diff_local_share": 4.1616127210986065e-10,
+  "paper_values": {},
+  "point": {
+    "fusion_weight_vs_shapley": 0.7714285714285715,
+    "local_share_vs_shapley": 0.7714285714285715,
+    "fusion_weight_vs_local_share": 0.8857142857142858
+  },
+  "bootstrap": {
+    "fusion_weight_vs_shapley": {
+      "median": 0.7714285714285715,
+      "ci95": [
+        0.5428571428571429,
+        0.942857142857143
+      ],
+      "n_finite": 1000
+    },
+    "local_share_vs_shapley": {
+      "median": 0.7714285714285715,
+      "ci95": [
+        0.5428571428571429,
+        0.942857142857143
+      ],
+      "n_finite": 1000
+    },
+    "fusion_weight_vs_local_share": {
+      "median": 0.8857142857142858,
+      "ci95": [
+        0.8857142857142858,
+        0.8857142857142858
+      ],
+      "n_finite": 1000
+    }
+  },
+  "compartments": [
+    "tumour",
+    "normal_epithelium",
+    "stroma",
+    "immune",
+    "fat",
+    "whole slide"
+  ],
+  "faithful": {
+    "rho": 0.8857142857142858,
+    "p": 0.016666666666666666,
+    "pass": true
+  },
+  "prognostic": {
+    "rho": 0.7714285714285715,
+    "ci95": [
+      0.5428571428571429,
+      0.942857142857143
+    ],
+    "pass": true
+  }
+}
