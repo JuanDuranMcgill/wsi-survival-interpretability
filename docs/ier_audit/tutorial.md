@@ -10,7 +10,7 @@ gives the paper's six grades.
 Check R needs Python 3.12 or newer.
 
 ```
-pip install "ier-audit[med3pa] @ git+https://github.com/JuanDuranMcgill/wsi-survival-interpretability"
+pip install "ier-audit[med3pa] @ git+https://github.com/MEDomicsLab/ier-audit"
 ```
 
 ## 2. Download the data

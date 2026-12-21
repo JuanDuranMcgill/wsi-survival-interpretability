@@ -2,10 +2,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from analysis.pancan.check_e import cox_per_feature, surrogate
-from analysis.pancan.check_e_cell import _z, keep_present
 from ier_audit.check_e import explain_sets, explains_risk, linked_to_outcome, prepare, run_check_e
 from ier_audit.inputs import AuditInputs, FeatureFamily, InputError
+from tests.ier_audit_tests.paper import paper_module
 from tests.ier_audit_tests.synthetic import make_inputs
 
 
@@ -31,6 +30,9 @@ def test_all_missing_and_constant_columns_are_dropped_and_listed():
 
 
 def test_linked_to_outcome_equals_the_papers_cox_and_bh():
+    cox_per_feature = paper_module("analysis.pancan.check_e").cox_per_feature
+    cell = paper_module("analysis.pancan.check_e_cell")
+    _z, keep_present = cell._z, cell.keep_present
     inp = make_inputs(n=150, seed=4)
     fam = _fam(inp, "tissue")
     F = fam.table.set_index("patient_id")
@@ -45,6 +47,9 @@ def test_linked_to_outcome_equals_the_papers_cox_and_bh():
 
 
 def test_explains_risk_equals_the_papers_surrogate_and_null():
+    surrogate = paper_module("analysis.pancan.check_e").surrogate
+    cell = paper_module("analysis.pancan.check_e_cell")
+    _z, keep_present = cell._z, cell.keep_present
     inp = make_inputs(n=150, seed=5)
     F = _fam(inp, "tissue").table.set_index("patient_id")
     Z = _z(keep_present(F))

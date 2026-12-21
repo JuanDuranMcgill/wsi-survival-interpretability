@@ -5,10 +5,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from analysis.pancan import check_r_core as core
-from analysis import profile_metrics as pm
 from ier_audit import check_r
 from ier_audit.rules import DEFAULTS
+from tests.ier_audit_tests.paper import paper_module
 from tests.ier_audit_tests.synthetic import make_inputs
 
 HAS_MED3PA = importlib.util.find_spec("MED3pa") is not None
@@ -31,6 +30,7 @@ def _tcga():
 
 
 def test_tcga_clinical_matrix_equals_the_papers():
+    core = paper_module("analysis.pancan.check_r_core")
     pd.testing.assert_frame_equal(check_r.clinical_matrix_tcga(_tcga()), core.clinical_matrix(_tcga()))
 
 
@@ -45,6 +45,7 @@ def test_encode_one_hots_categories_and_flags_missing_numbers():
 
 
 def test_split_metrics_and_helpers_equal_the_papers():
+    core, pm = paper_module("analysis.pancan.check_r_core"), paper_module("analysis.profile_metrics")
     rng = np.random.default_rng(0)
     ids, y = np.array([f"p{i}" for i in range(80)]), rng.integers(0, 2, 80)
     for a, b in zip(check_r.discovery_eval_split(ids, 0.6, 20260908, y), pm.discovery_eval_split(ids, 0.6, 20260908, y)):
@@ -80,7 +81,7 @@ def test_check_r_runs_every_cutoff_per_arm(tmp_path):
 
 @needs_med3pa
 def test_one_setting_equals_the_papers_r_check(tmp_path):
-    from analysis.pancan.check_r import r_check
+    r_check = paper_module("analysis.pancan.check_r").r_check
     inp = make_inputs(n=250, seed=7)
     X = check_r.encode(inp.clinical).sort_index()
     o = inp.outcomes.frame().loc[X.index]

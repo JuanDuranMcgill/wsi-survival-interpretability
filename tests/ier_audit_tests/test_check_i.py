@@ -6,6 +6,7 @@ import pytest
 from ier_audit.check_i import interaction_from_table, run_check_i, shapley_from_table
 from ier_audit.inputs import CoalitionRound
 from ier_audit.stats import cindex
+from tests.ier_audit_tests.paper import paper_module
 from tests.ier_audit_tests.synthetic import make_inputs
 
 
@@ -17,8 +18,7 @@ def test_shapley_values_add_up_to_full_minus_empty():
 def _paper_shapley():
     """The paper's region_shapley imports torch; the comparisons skip without it."""
     pytest.importorskip("torch")
-    from analysis import region_shapley
-    return region_shapley
+    return paper_module("analysis.region_shapley")
 
 
 def test_shapley_and_interactions_equal_the_papers():
@@ -63,7 +63,7 @@ def _write_paper_rounds(inp, d):
 
 def test_bootstrap_equals_the_papers_check_i_bootstrap(tmp_path):
     _paper_shapley()
-    from analysis.pancan.check_i_bootstrap import bootstrap
+    bootstrap = paper_module("analysis.pancan.check_i_bootstrap").bootstrap
     inp = make_inputs(n=120, planted=2, seed=3)
     _write_paper_rounds(inp, tmp_path)
     info, boot = bootstrap(tmp_path, B=60, seed=11, chunk=25)

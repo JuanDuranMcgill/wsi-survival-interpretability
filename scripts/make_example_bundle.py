@@ -22,7 +22,7 @@ import yaml
 
 NAME = "ier_audit_example_study2"
 PAPER = ("Towards Trustworthy Explanations of Whole-Slide Image Survival Models: The IER Audit")
-REPO = "https://github.com/JuanDuranMcgill/wsi-survival-interpretability"   # update if the repo moves
+REPO = "https://github.com/MEDomicsLab/ier-audit"
 # Check R at quick settings. n_null stays at 20: check E's second question uses it too, and the quick run keeps
 # checks I and E exact (plan 3 Task 5, ruling in the ledger).
 QUICK = {"med3pa_runs": 20, "cutoffs": [0.5], "n_null_med3pa": 1, "null_med3pa_runs": 5}

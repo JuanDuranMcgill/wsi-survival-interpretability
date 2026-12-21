@@ -1,4 +1,5 @@
 from ier_audit.rules import DEFAULTS, changed_settings, faithful, family_passes, grade, r_predictable
+from tests.ier_audit_tests.paper import paper_module
 
 
 def test_faithful_with_five_types_needs_rho_090():
@@ -31,5 +32,5 @@ def test_defaults_are_the_papers():
 
 
 def test_paper_scripts_still_import_the_rules():
-    from analysis.pancan import verdicts
+    verdicts = paper_module("analysis.pancan.verdicts")
     assert verdicts.r_predictable is r_predictable

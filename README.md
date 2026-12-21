@@ -24,7 +24,7 @@ to get wrong and describes them as groups. MED3pa needs Python 3.12 or newer; on
 I and E and says that check R was skipped.
 
 ```
-pip install "ier-audit[med3pa] @ git+https://github.com/JuanDuranMcgill/wsi-survival-interpretability"
+pip install "ier-audit[med3pa] @ git+https://github.com/MEDomicsLab/ier-audit"
 ```
 
 The audit reads tables with one row per patient (CSV or Parquet, with a `patient_id` column).

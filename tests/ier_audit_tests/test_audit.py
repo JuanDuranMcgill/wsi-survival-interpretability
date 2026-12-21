@@ -5,6 +5,7 @@ import pytest
 from ier_audit import check_r
 from ier_audit.audit import run_audit
 from ier_audit.rules import DEFAULTS
+from tests.ier_audit_tests.paper import paper_module
 from tests.ier_audit_tests.synthetic import make_inputs
 
 FAST = {**DEFAULTS, "i_boot_B": 60, "n_trees": 30, "n_null": 2, "med3pa_runs": 3, "n_null_med3pa": 1,
@@ -58,7 +59,8 @@ def test_a_model_without_weights_skips_only_the_first_question(tmp_path, no_med3
 
 
 def test_r_arms_clinical_encoded_and_families_prepared_as_check_e():
-    from analysis.pancan.check_e_cell import _z, keep_present
+    cell = paper_module("analysis.pancan.check_e_cell")
+    _z, keep_present = cell._z, cell.keep_present
     from ier_audit.audit import predictor_sets
     inp = make_inputs(n=80)
     sets = predictor_sets(inp)

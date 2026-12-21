@@ -4,6 +4,7 @@ import pytest
 
 from ier_audit.inputs import (AuditInputs, CoalitionRound, FeatureFamily, InputError, Outcomes, Risk,
                               coalition_table_from_function, load_inputs)
+from tests.ier_audit_tests.paper import paper_module
 from tests.ier_audit_tests.synthetic import make_inputs
 
 
@@ -69,7 +70,7 @@ def test_table_from_a_score_function():
 def test_risk_with_rounds_is_standardised_within_group_per_round_then_averaged():
     """As the paper's check_r_core.oob_risk: each round's risks z-scored within group (0 when a group has one patient
     or no spread in that round), then averaged per patient."""
-    from analysis.pancan.check_r_core import _z_within
+    _z_within = paper_module("analysis.pancan.check_r_core")._z_within
     rng = np.random.default_rng(0)
     df = pd.DataFrame({"patient_id": [f"p{i}" for i in rng.integers(0, 30, 120)], "round": np.repeat(range(4), 30),
                        "risk": rng.normal(size=120)}).drop_duplicates(["patient_id", "round"])
