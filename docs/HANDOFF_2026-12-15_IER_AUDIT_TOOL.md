@@ -2,6 +2,34 @@
 
 Read this first when picking up the audit tool. For the paper itself, see the earlier handoffs.
 
+## Update 2026-12-21: plan 3 Tasks 5, 7, 8 done; Task 9 half done; next is Juan's Zenodo step
+
+Juan (2026-12-21): "Start 5-9 now". Task 10 (GitHub release, software DOI) still waits on the repo move. Commits on
+`ier-audit-release`, not pushed: 68e9005 (Task 5), 13d6cc7 (Task 7), 195e93d (Task 8, Juan approved the drafts),
+4d50652 (Task 9 step 1). Rulings in the ledger `.superpowers/sdd/2026-12-14-ier-audit-release/progress.md`.
+
+- **Task 5, data bundle.** `scripts/make_example_bundle.py`. Built on the Beast: `/data/scratch/juan/ier_example/`
+  (`ier_audit_example_study2.zip`, 8.9 MB, 30 files in MANIFEST.sha256; `ZENODO_METADATA.md` next to it). Families
+  tissue, hovernet (CC BY-NC-SA 4.0), histoatlas; everything else CC BY-NC 4.0. DATA_README documents all 107 columns
+  (from the code; HistoAtlas paraphrased from its dataset card). Code copy used: `/data/scratch/juan/ier_audit_dev3`
+  (run scripts with `PYTHONPATH=$PWD`; the audit env has no installed ier_audit). Quick config keeps n_null at 20 so
+  check E stays exact.
+- **Task 7.** `ier-audit download-example DEST` (`ier_audit/example_data.py`). `RECORD_ID` and `DOI` are None until
+  the record is published; then set them.
+- **Task 8.** New README; old one moved to `docs/STUDY1_PIPELINE.md`; `docs/ier_audit/guide.md` and `tutorial.md`;
+  `tests/ier_audit_tests/test_docs.py`. Check R takes 10 to 15 h per arm at paper settings (measured).
+- **Task 9 step 1.** `tests/ier_audit_tests/test_tutorial.py` on the unzipped bundle on the Beast: 3 passed in 57 min.
+  Checks I and E equal the paper; quick check R passes both tests at the median cut-off of each arm.
+- **Next, in order:**
+  1. Task 6 (Juan): zip and form text are in `C:\Users\sorkw\ier_example\`. Juan signs in to Zenodo, creates a
+     Dataset upload with the zip, fills the form from ZENODO_METADATA.md, clicks "Reserve DOI", does NOT publish, and
+     gives the record id and DOI.
+  2. Rebuild the bundle with `--doi <DOI>` (README's citation line), replace the zip in the Zenodo draft.
+  3. Juan publishes (his OK; a published record cannot be deleted). Then set `RECORD_ID`/`DOI` in
+     `ier_audit/example_data.py`, run Task 9 step 2 (`ier-audit download-example /data/scratch/juan/ier_dl` on the
+     Beast, then the tutorial test on it), mark Task 9 complete.
+  4. Task 10 after the repo move is settled; the final whole-branch review of plan 3 comes after it.
+
 ## Where things stand
 
 - **Plan 1 (audit core) is done and merged.** PR [#1](https://github.com/JuanDuranMcgill/wsi-survival-interpretability/pull/1),
