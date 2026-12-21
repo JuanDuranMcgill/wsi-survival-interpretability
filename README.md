@@ -1,175 +1,81 @@
-# Multi-Scale Interpretability for Graph-Based Survival Prediction in Whole-Slide Images
+# The IER audit of whole-slide survival models
 
-Code accompanying the paper:  
-**"Towards Trustworthy Explanations of Whole-Slide Image Survival Models: The IER Audit"**
+This repository holds the code of the paper "Towards Trustworthy Explanations of Whole-Slide Image Survival Models:
+The IER Audit" (Duran, Saieg, St-Jean, Enger and Vallières; manuscript in preparation). It also holds `ier_audit`, a
+Python package that runs the paper's audit on any survival model built on whole-slide images.
 
----
+A model of this kind reads a patient's tissue slide and gives a risk score. Its explanations say which tissue types
+drive that score. The audit asks whether those explanations can be trusted, with three checks.
 
-## Overview
+- **I, interpretability.** Does the model use each tissue type as much as its weights say, and does what it uses
+  match what predicts the outcome?
+- **E, explainability.** Are features a pathologist can name, such as tissue arrangement and cell counts, linked to
+  the outcome, and do they explain the risk scores?
+- **R, reliability.** Can the patients the model ranks wrongly be picked out in advance, and does the model work
+  differently for them?
 
-This repository contains the core scripts for a three-level interpretability framework applied to a graph-based survival prediction model for whole-slide images (WSIs), validated on TCGA-BLCA (bladder cancer, N=379) and TCGA-BRCA (breast cancer, N=1,060).
+Each check has two tests, so the report has six rows. Each row is graded Pass, Partly or Fail with the paper's rules,
+which the [guide](docs/ier_audit/guide.md) explains.
+
+## Audit your own model
+
+The package needs Python 3.10 or newer. Check R uses MED3pa, a method that learns which patients a model is likely
+to get wrong and describes them as groups. MED3pa needs Python 3.12 or newer; on older Python the audit runs checks
+I and E and says that check R was skipped.
 
 ```
-WSI → Tiling → CONCH (region classification) → UNI-2 (embedding)
-    → Region-specific graphs → Graph attention → Cross-region attention
-    → ReLU fusion → Risk score (Cox loss)
-         │
-         ├── Analysis 1: Region fusion weights
-         ├── Analysis 2: Bootstrap RF feature importance
-         └── Analysis 3: MED3PA reliability profiling
+pip install "ier-audit[med3pa] @ git+https://github.com/JuanDuranMcgill/wsi-survival-interpretability"
 ```
 
----
+The audit reads tables with one row per patient (CSV or Parquet, with a `patient_id` column).
 
-## Running the IER audit on your own model
+| Input | What it holds | Used by |
+|---|---|---|
+| Outcomes | Follow-up time, event (1) or censoring (0), and an optional group such as the cancer type | All checks |
+| Risk scores | The model's risk score for each patient, from patients it was not trained on | All checks |
+| Coalition tables | One file per training round: the risk score with every combination of tissue types hidden, and the model's tissue weights if it has them (the guide shows an example) | I |
+| Feature tables | One table per family of named features, such as tissue arrangement or cell counts | E, and R if you ask |
+| Clinical table | Clinical variables such as age and stage | R |
 
-The audit was built on our TCGA runs, and the scripts still show it: some defaults
-point at our cluster paths and TCGA files. A packaged tool is in progress. Until
-then, most checks need only one file from your model, and the rest need a way to
-re-score it with tissue compartments removed.
+Print the example config, change its paths to your files, and run the audit.
 
-### 1. Export your model's held-out risk scores
+```
+ier-audit example-config > audit.yaml
+ier-audit run audit.yaml --out ier_audit_out
+```
 
-Write one `.npz` file with one entry per patient. The predictions must be held
-out (out-of-bag or cross-validated), never on patients the model was trained on.
+The run writes `audit_report.md`, the six graded rows, and `audit_report.json`, every number behind them. The
+[guide](docs/ier_audit/guide.md) explains each input, how to build the coalition tables from your model, the six
+tests and their rules, the settings, and how to read the report.
 
-| Key | Content |
+## Reproduce the paper
+
+The [tutorial](docs/ier_audit/tutorial.md) downloads the per-patient numbers of the paper's Study 2 (TCGA, 17
+carcinoma types) and runs the audit on them: first a quick run of about an hour, then the full run, which gives the
+paper's grades. The scripts behind the paper's other results are in `analysis/`. The pipeline of the paper's first
+study is described in [docs/STUDY1_PIPELINE.md](docs/STUDY1_PIPELINE.md).
+
+## Folders
+
+| Folder | What is in it |
 |---|---|
-| `patient_ids` | patient identifiers (matched on their first 12 characters, the length of a TCGA barcode) |
-| `mean_risk` | the held-out risk score, higher meaning higher risk |
-| `pfi_time` | follow-up time |
-| `pfi_event` | 1 if the event occurred, 0 if censored |
-| `oob_count` | number of held-out predictions averaged per patient (1 for a single cross-validation) |
+| `ier_audit/` | The audit package |
+| `tests/` | Tests of the package (`tests/ier_audit_tests/`) and of the paper's analysis code |
+| `docs/` | The guide and tutorial, and the paper's working notes |
+| `analysis/` | The paper's analysis scripts; `analysis/pancan/` is Study 2 |
+| `preprocessing/` | Tiling, tissue labels and tile embeddings for the slides |
+| `model/` | Study 1's survival models |
+| `results/` | Summary results behind the paper's numbers |
+| `paper_figures/`, `visualization/` | The paper's figures and the scripts that draw them |
+| `scripts/` | Export of the paper's inputs for the package, and the example-data bundle |
+| `slurm/`, `envs/` | Job scripts and environment notes for the computing clusters used |
 
-`analysis/oob_risk.py` shows how we build this file from bootstrap rounds.
+## How to cite
 
-### 2. Checks that need only that file and feature tables
-
-| Leg | Check | Script | Also needs |
-|---|---|---|---|
-| Context | C-index with interval; clinical-only Cox; risk added to clinical variables | `analysis/cohort_and_baseline.py` | `--clinical-csv` |
-| Context | integrated Brier score against Kaplan–Meier | `analysis/integrated_brier.py` | — |
-| E | surrogate importance (random forest on the risk score) | `analysis/*_radiomic_linear_med3pa.py` (writes `radiomic_importance.csv`) | `--radiomics-csv` |
-| E | second estimator: permutation importance | `analysis/permutation_importance.py` | `--radiomics-csv`, `--importance-csv` |
-| E | each feature against observed outcome, with false-discovery-rate control | `analysis/pathomic_vs_survival.py` | `--radiomics-csv`, `--importance-csv` |
-| R | censoring-aware error per patient | `analysis/patient_error.py` | survival table (currently the TCGA-CDR spreadsheet, `--cdr-xlsx`) |
-| R | MED3pa profiles; C-index inside each profile | `analysis/*_linear_med3pa.py`, `analysis/profile_metrics.py` | error file from the row above; feature CSV |
-| R | per-patient conformal bounds; coverage by subgroup | `analysis/conformal_survival.py` | `--clinical-csv` |
-
-Feature tables are CSV files indexed by patient ID. Pathomic feature names start
-with their compartment, for example `adipose_E_original_firstorder_Mean_mean`.
-For the subgroup coverage, the clinical table can hold `pathologic_stage`,
-`pathologic_n` and `pathologic_t`; missing columns are skipped.
-
-### 3. The interpretability check: re-score your model without compartments
-
-Exact Shapley values over compartments re-score the model with every
-combination of compartments removed (with 8 or 9 compartments, 256 or 512
-combinations). This step needs your model:
-
-- **Multiple-instance models:** removing a compartment means dropping its tiles
-  from the bag. `analysis/abmil_compartment_shapley.py` does this for ABMIL and is
-  the template to adapt. It reads one folder of tile features per compartment
-  (see `analysis/compartment_common.py`) and survival from a CSV with columns
-  `bcr_patient_barcode`, `PFI` and `PFI.time` (`--surv-csv`).
-- **Our region-fusion model:** `analysis/region_shapley.py`.
-- **Known-signal test:** `analysis/planted_signal.py` plants a signal in one
-  compartment and retrains the model, so it needs your training procedure.
-- **Tissue labels:** every tile needs a compartment label;
-  `analysis/label_confidence_audit.py` checks how decisively they were assigned.
-
-The figures in the paper are built from the outputs by
-`visualization/make_audit_panels.py`; `tests/test_figure_data.py` checks each
-plotted number against the paper.
-
----
+Please cite the paper. Citation files, and DOIs for the package and for the example data, come with the first
+release.
 
 ## Licence
 
-MIT; see [LICENSE](LICENSE).
-
----
-
-## Repository Structure
-
-```
-preprocessing/
-    classify_all_tiles_multi_6.py   # Tile WSIs and classify regions with CONCH
-    embed_all_tiles_uni2.py         # Encode tiles with UNI-2 (1536-dim)
-
-model/
-    interpret_graphtrans_late_int_sparse_m3save.py
-                                    # Main model (BLCA, 8 regions): per-region GAT,
-                                    # cross-region self-attention, ReLU fusion, Cox loss,
-                                    # bootstrap training + region weight recording
-    interpret_graphtrans_late_int_sparse_m3save_BRCA.py
-                                    # Same model, parameterized for BRCA (9 regions)
-
-analysis/
-    compute_patient_error.py        # BLCA: per-patient concordance/discordance error
-                                     # from mean_risk vs TCGA-CDR PFI/PFI.time — this is
-                                     # the "backbone_error" MED3PA labels are built from
-    compute_patient_error_BRCA.py   # Same, for BRCA
-    blca_clinical_linear_med3pa.py  # BLCA: clinical feature importance + MED3PA
-    brca_clinical_linear_med3pa.py  # BRCA: clinical feature importance + MED3PA
-    blca_radiomic_linear_med3pa.py  # BLCA: radiomic feature importance + MED3PA
-    brca_radiomic_linear_med3pa.py  # BRCA: radiomic feature importance + MED3PA
-
-slurm/
-    submit_bootstrap.sh             # BLCA: 6 jobs x 17 rounds = 102 bootstrap rounds
-    submit_bootstrap_BRCA.sh        # BRCA: 10 jobs x 10 rounds = 100 bootstrap rounds
-    submit_bootstrap_BRCA_top_up.sh # BRCA: 11 extra jobs, 52 more rounds (seeds 101-152)
-    blca_clinical.sh, blca_radiomic.sh,
-    brca_clinical.sh, brca_radiomic.sh
-                                    # Launch the analysis/*_linear_med3pa.py scripts
-                                    # with the actual flags used: --fi-n-bootstrap 500000
-                                    # (500k RF resamples) --med3pa-n-runs 1000
-    submit_radiomics.sh, submit_radiomics_BRCA.sh
-                                    # Launch pyradiomics feature extraction batches
-                                    # (depend on find_pairs.py / find_pairs_BRCA.py,
-                                    # not yet in this repo — see note below)
-
-visualization/
-    generate_wsi_highlights.py      # WSI thumbnails with top-2 regions highlighted
-    analyze_med3pa_results.py       # Per-arm figures and tables (feature importance,
-                                    # MED3PA accuracy-coverage, profile stability)
-    generate_paper_figures.py       # Combined cross-arm paper figures and tables
-```
-
----
-
-## Key Components
-
-### Model (`model/`)
-- **AGTLayer**: graph attention layer with multi-head attention and 3-hop diffusion
-- **IPGGraphFormer** (multi-region): per-region GAT + attention pooling, cross-region `nn.MultiheadAttention`, learnable ReLU-normalized fusion weights
-- **Bootstrap training**: 102 rounds, region weights averaged at best epoch
-- **Cox partial log-likelihood loss**
-
-### Analysis 2 — Feature Importance (`analysis/`)
-Bootstrap Random Forest regressor (500,000 resamples) trained to predict the WSI-derived survival risk score from clinical or radiomic features. Spearman correlations quantify individual feature–survival associations.
-
-### Analysis 3 — MED3PA (`analysis/`)
-1,000 bootstrap runs of a secondary Random Forest classifier trained to predict backbone model error (high/low label at 80th percentile). Stable profiles (≥5% of runs) are classified as Trust (accuracy ≥0.80) or Caution (<0.80). Significance assessed by two-sided t-test vs chance (0.50).
-
----
-
-## Dependencies
-
-```
-torch, pycox, openslide-python, Pillow, numpy, pandas,
-scikit-learn, scipy, matplotlib, joblib
-```
-
-Tissue classification requires [CONCH](https://github.com/mahmoodlab/CONCH) and tile embedding requires [UNI-2](https://github.com/mahmoodlab/UNI).
-
----
-
-## Note
-
-This repository is intended as a code reference. Raw WSI data (TCGA-BLCA, TCGA-BRCA) must be independently obtained through the [GDC Data Portal](https://portal.gdc.cancer.gov/).
-
-All SLURM scripts assume `module load gcc opencv/4.12.0 && source ~/envs/conch_env/bin/activate` and `--account=def-senger`, and reference absolute cluster paths under `/home/sorkwos/links/scratch/...` — update these for any other environment.
-
-### Known gaps (found during a repo/scratch audit, not yet ported in)
-Still living only on `/scratch` and not yet in this repo: `find_pairs.py` / `find_pairs_BRCA.py` (feeds `submit_radiomics*.sh`), `extract_radiomics.py` / `_BRCA.py`, `filter_radiomics*.py`, `merge_bootstrap.py` / `_BRCA.py`, `prepare_clinical.py` / `_BRCA.py`. Ask if you want these pulled in too.
+The code is under the MIT licence ([LICENSE](LICENSE)). The example data on Zenodo has its own licence, CC BY-NC 4.0,
+described in its `DATA_README.md`.

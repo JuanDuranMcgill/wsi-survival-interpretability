@@ -10,9 +10,7 @@ from .inputs import InputError, load_inputs
 from .rules import check_settings
 
 
-
-
-def main(argv=None):
+def build_parser():
     ap = argparse.ArgumentParser(prog="ier-audit", description="The IER audit of a whole-slide survival model.")
     sub = ap.add_subparsers(dest="cmd", required=True)
     run = sub.add_parser("run", help="run the audit from a config file")
@@ -21,7 +19,11 @@ def main(argv=None):
     sub.add_parser("example-config", help="print an example config")
     dl = sub.add_parser("download-example", help="download the paper's Study 2 example data from Zenodo")
     dl.add_argument("dest")
-    a = ap.parse_args(argv)
+    return ap
+
+
+def main(argv=None):
+    a = build_parser().parse_args(argv)
     if a.cmd == "example-config":
         print(resources.files("ier_audit").joinpath("example_config.yaml").read_text())
         return 0
