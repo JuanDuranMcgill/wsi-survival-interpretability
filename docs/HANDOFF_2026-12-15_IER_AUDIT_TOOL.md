@@ -2,6 +2,20 @@
 
 Read this first when picking up the audit tool. For the paper itself, see the earlier handoffs.
 
+## Update 2026-12-21 (later): the tool has its own repo, MEDomicsLab/ier-audit
+
+Juan: "can we make one like that [MEDomicsLab/healthcare-agentic-kg], for this work? so that we can put that link in
+the paper"; then "yes". **https://github.com/MEDomicsLab/ier-audit** (public, MIT, branch `main`, first commit
+0324dd3) holds a clean copy: `ier_audit/`, `tests/ier_audit_tests/`, `docs/ier_audit/` (guide, tutorial),
+`scripts/make_example_bundle.py`, `results/pancan/reference_study2.json`, a light CI workflow, its own README.
+Local clone: `C:\Users\sorkw\projects\ier-audit`. Fresh install there: 88 passed, 33 skipped (the 14 comparisons
+with the paper's code skip via `tests/ier_audit_tests/paper.py`; they still run here, a8d8a8d).
+- **From now on, change the tool in MEDomicsLab/ier-audit**; this repo's `ier_audit/` is the copy it came from.
+- The paper links to MEDomicsLab/ier-audit; its README links back to this repo's `pancan-audit` branch for the
+  paper's code. Task 10 (release, software DOI) happens there; a lab GitHub admin must switch on Zenodo for it.
+- Zenodo zip rebuilt with the new install link and the DOI (sha256 2144f6eec088ab40...); Juan swaps it into
+  the draft (third zip; earlier ones are in `C:\Users\sorkw\ier_example\old\`).
+
 ## Update 2026-12-21: plan 3 Tasks 5, 7, 8 done; Task 9 half done; next is Juan's Zenodo step
 
 Juan (2026-12-21): "Start 5-9 now". Task 10 (GitHub release, software DOI) still waits on the repo move. Commits on
