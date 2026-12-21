@@ -29,7 +29,9 @@ Juan (2026-12-21): "Start 5-9 now". Task 10 (GitHub release, software DOI) still
   3. Juan publishes (his OK; a published record cannot be deleted). Then set `RECORD_ID`/`DOI` in
      `ier_audit/example_data.py`, run Task 9 step 2 (`ier-audit download-example /data/scratch/juan/ier_dl` on the
      Beast, then the tutorial test on it), mark Task 9 complete.
-  4. Task 10 after the repo move is settled; the final whole-branch review of plan 3 comes after it.
+  4. Task 10 after the repo move is settled; the final whole-branch review of plan 3 comes after it. Juan
+     (2026-12-21): the code will live as a branch in the MEDomics lab's GitHub (details with Martin). The release
+     and the software DOI then come from there; the lab's GitHub admin has to switch on Zenodo for that repo.
 
 ## Where things stand
 
