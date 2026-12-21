@@ -61,8 +61,9 @@ Checks I and E give exactly the paper's numbers, in both runs. The last column s
 | E, explains the risk | HistoAtlas: held-out R² | 0.26 | `check_e.explains.histoatlas.test_r2` |
 | E, explains the risk | the same on shuffled scores, 95th percentile | -0.01 | `check_e.explains.histoatlas.null_r2_p95` |
 
-All four rows of checks I and E pass. Check R's numbers in the quick run differ from the paper's, because it uses
-fewer MED3pa runs and one cut-off.
+All four rows of checks I and E pass. Check R's numbers in the quick run are not the paper's, because it uses fewer
+MED3pa runs and one cut-off. On our workstation the quick run took 57 minutes, and both check R tests passed in all
+three of its settings (the median cut-off for each arm), with AUROCs from 0.59 to 0.61.
 
 ## The full run
 
