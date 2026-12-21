@@ -24,7 +24,8 @@ Juan (2026-12-21): "Start 5-9 now". Task 10 (GitHub release, software DOI) still
   1. Task 6 (Juan): zip and form text are in `C:\Users\sorkw\ier_example\`. Juan signs in to Zenodo, creates a
      Dataset upload with the zip, fills the form from ZENODO_METADATA.md, clicks "Reserve DOI", does NOT publish, and
      gives the record id and DOI.
-  2. Rebuild the bundle with `--doi <DOI>` (README's citation line), replace the zip in the Zenodo draft.
+  2. Done 2026-12-21: DOI reserved **10.5281/zenodo.25499773** (record 25499773, draft, not published). Bundle
+     rebuilt with `--doi` (zip in `C:\Users\sorkw\ier_example\`, old one in `old\`); Juan replaces the zip in the draft.
   3. Juan publishes (his OK; a published record cannot be deleted). Then set `RECORD_ID`/`DOI` in
      `ier_audit/example_data.py`, run Task 9 step 2 (`ier-audit download-example /data/scratch/juan/ier_dl` on the
      Beast, then the tutorial test on it), mark Task 9 complete.
