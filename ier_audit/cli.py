@@ -1,4 +1,4 @@
-"""ier-audit run CONFIG.yaml [--out DIR] | ier-audit example-config"""
+"""ier-audit run CONFIG.yaml [--out DIR] | ier-audit example-config | ier-audit download-example DEST"""
 import argparse
 import sys
 from importlib import resources
@@ -19,9 +19,20 @@ def main(argv=None):
     run.add_argument("config")
     run.add_argument("--out", default="ier_audit_out")
     sub.add_parser("example-config", help="print an example config")
+    dl = sub.add_parser("download-example", help="download the paper's Study 2 example data from Zenodo")
+    dl.add_argument("dest")
     a = ap.parse_args(argv)
     if a.cmd == "example-config":
         print(resources.files("ier_audit").joinpath("example_config.yaml").read_text())
+        return 0
+    if a.cmd == "download-example":
+        from . import example_data
+        try:
+            folder = example_data.fetch(Path(a.dest), example_data.RECORD_ID, example_data.API)
+        except InputError as err:
+            print(f"ier-audit: {err}", file=sys.stderr)
+            return 2
+        print(f"downloaded and checked {folder}")
         return 0
     from .audit import run_audit
     cfg_path = Path(a.config)
